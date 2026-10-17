@@ -76,21 +76,21 @@ export function decidedMetadataProblems(publication, manifest, licenseBytes) {
 /** Source tree checks shared by candidate and release mode. */
 export async function sourceProblems(root, publication, { release = false } = {}) {
   const problems = [], manifest = await readJson(path.join(root, 'package.json'));
-  const lock = await readJson(path.join(root, 'npm-shrinkwrap.json')), state = decisionState(publication);
+  const lock = await readJson(path.join(root, 'package-lock.json')), state = decisionState(publication);
   const { name, version, files } = publication.package ?? {};
   if (publication.schema !== 'wolf-agents-mcp-publication-1') problems.push('publication_schema_invalid');
   if (manifest.name !== name || manifest.version !== version) problems.push('package_identity_mismatch');
   if (!exact.test(version ?? '') || !Array.isArray(files) || !files.includes('package.json')) problems.push('publication_package_invalid');
   const rootLock = lock.packages?.[''] ?? {};
-  if (lock.name !== manifest.name || lock.version !== manifest.version || lock.lockfileVersion !== 3) problems.push('shrinkwrap_identity_mismatch');
+  if (lock.name !== manifest.name || lock.version !== manifest.version || lock.lockfileVersion !== 3) problems.push('lockfile_identity_mismatch');
   for (const key of ['name', 'version', 'license', 'dependencies', 'devDependencies', 'bin', 'engines'])
-    if (!isDeepStrictEqual(rootLock[key], manifest[key])) problems.push(`shrinkwrap_root_${key}_mismatch`);
+    if (!isDeepStrictEqual(rootLock[key], manifest[key])) problems.push(`lockfile_root_${key}_mismatch`);
   for (const [dependency, range] of Object.entries({ ...manifest.dependencies, ...manifest.devDependencies }))
     if (!exact.test(range)) problems.push(`dependency_not_exact:${dependency}`);
   for (const [location, entry] of Object.entries(lock.packages ?? {})) {
     if (!location) continue;
-    if (!entry.resolved?.startsWith(`${publication.package.registry}`) || !/^sha512-[A-Za-z0-9+/]{86}==$/u.test(entry.integrity ?? '')) problems.push(`shrinkwrap_entry_unbound:${location}`);
-    if (entry.hasInstallScript) problems.push(`shrinkwrap_install_script:${location}`);
+    if (!entry.resolved?.startsWith(`${publication.package.registry}`) || !/^sha512-[A-Za-z0-9+/]{86}==$/u.test(entry.integrity ?? '')) problems.push(`lockfile_entry_unbound:${location}`);
+    if (entry.hasInstallScript) problems.push(`lockfile_install_script:${location}`);
   }
   for (const script of lifecycle) if (manifest.scripts?.[script] !== undefined) problems.push(`lifecycle_script_present:${script}`);
   if (manifest.publishConfig?.registry !== publication.package.registry || manifest.publishConfig?.access !== 'public') problems.push('publish_config_mismatch');
@@ -152,7 +152,7 @@ export function contextProblems(env, publication, report, expected) {
   if (env.GITHUB_REF !== tagRef) problems.push('context_ref_not_release_tag');
   if (!hex(expected.commit, 40) || env.GITHUB_SHA !== expected.commit) problems.push('context_commit_mismatch');
   if (!repository || (env.GITHUB_WORKFLOW_REF ?? '').toLowerCase() !== `${repository}/${workflow}@${tagRef}`.toLowerCase()) problems.push('context_workflow_mismatch');
-  // npm stage needs >= 11.15.0; npm 12 no longer packs npm-shrinkwrap.json.
+  // Keep release packing on the explicitly qualified npm 11 toolchain.
   if (!exact.test(expected.npmVersion ?? '') || compareVersions(expected.npmVersion, minimumNpm) < 0
       || compareVersions(expected.npmVersion, maximumNpm) >= 0) problems.push('npm_version_unsupported');
   return problems;
@@ -174,13 +174,13 @@ export function publishedProblems(publication, report, { integrity, tarSha256, n
   return problems;
 }
 
-/** Writes recorded owner decisions into package.json, shrinkwrap and LICENSE. */
+/** Writes recorded owner decisions into package.json, development lockfile and LICENSE. */
 export async function applyDecisions(root, publication, licenseBytes) {
   const state = decisionState(publication);
   if (state.pending.length || state.problems.length) throw new Error(`decisions_incomplete:${[...state.pending, ...state.problems].join(',')}`);
   const { license, repository, mcp_registry: registry } = publication.decisions;
   if (!Buffer.isBuffer(licenseBytes) || sha256(licenseBytes) !== license.license_sha256) throw new Error('license_file_hash_mismatch');
-  const manifestFile = path.join(root, 'package.json'), lockFile = path.join(root, 'npm-shrinkwrap.json');
+  const manifestFile = path.join(root, 'package.json'), lockFile = path.join(root, 'package-lock.json');
   const { private: _private, mcpName: _mcpName, repository: _repository, homepage: _homepage, ...manifest } = await readJson(manifestFile);
   const ordered = {};
   for (const [key, value] of Object.entries(manifest)) {

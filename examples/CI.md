@@ -2,7 +2,7 @@
 
 `wolf-agents-ci` benutzt denselben REST-Client wie MCP. Es führt ausschließlich
 einen ausdrücklich konfigurierten Scan aus und erstellt keinen Report.
-Die Beispiele installieren die exakte Registry-Fassung `@wolf-agents/mcp@1.0.0`;
+Die Beispiele installieren die exakte Registry-Fassung `@wolf-agents/mcp@1.0.1`;
 alternativ eine bereitgestellte Paketdatei mit geprüftem SHA-256 verwenden.
 Diese Beispiele sind Dokumentation; sie aktivieren keinen Workflow.
 
@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Install pinned client
-        run: npm install --prefix /tmp/wolf-client --ignore-scripts --save-exact @wolf-agents/mcp@1.0.0
+        run: npm install --prefix /tmp/wolf-client --ignore-scripts --save-exact @wolf-agents/mcp@1.0.1
       - name: Measure authorized target
         env:
           WOLF_AGENTS_API_ORIGIN: ${{ vars.WOLF_AGENTS_API_ORIGIN }}
@@ -61,7 +61,7 @@ wolf_platform_check:
     WOLF_AGENTS_MIN_SCORE: '80'
     WOLF_AGENTS_BUDGET_SECONDS: '120'
   script:
-    - npm install --prefix /tmp/wolf-client --ignore-scripts --save-exact @wolf-agents/mcp@1.0.0
+    - npm install --prefix /tmp/wolf-client --ignore-scripts --save-exact @wolf-agents/mcp@1.0.1
     - export WOLF_AGENTS_RUN_ID="gitlab:${CI_SERVER_HOST}:${CI_PROJECT_ID}:${CI_PIPELINE_ID}:platform-check"
     - /tmp/wolf-client/node_modules/.bin/wolf-agents-ci
 ```

@@ -12,19 +12,22 @@ personal API key. Install into a separate user-controlled directory with an exac
 version and without install scripts:
 
 ```sh
-npm install --prefix /absolute/path/wolf-client --save-exact --ignore-scripts @wolf-agents/mcp@1.0.0
+npm install --prefix /absolute/path/wolf-client --save-exact --ignore-scripts @wolf-agents/mcp@1.0.1
 ```
 
-`npm view @wolf-agents/mcp@1.0.0 version` shows whether this version is available
+`npm view @wolf-agents/mcp@1.0.1 version` shows whether this version is available
 in the npm registry. Alternatively, the final argument is the absolute path to a
-supplied package file `wolf-agents-mcp-1.0.0.tgz`; compare its SHA-256 with the
+supplied package file `wolf-agents-mcp-1.0.1.tgz`; compare its SHA-256 with the
 value you were given. Direct runtime dependencies are pinned exactly; acceptance
 in a separate empty installation directory produced `@modelcontextprotocol/server`
 2.3.1, `@modelcontextprotocol/core` 2.3.1 and `zod` 4.6.7. `npm ls --all --prefix …`
-shows what was actually installed. The bundled `npm-shrinkwrap.json` records
-this tree with checksums; npm 12 and installations from a package file do not
-apply it as a lock. It therefore does not guarantee an immutable customer
-dependency tree over time. After a
+shows what was actually installed. The source repository's `package-lock.json`
+locks development and CI installations; it is not published in the customer
+package. Your installation directory receives its own lockfile. Transitive
+dependencies can change on a new installation; no permanently immutable customer
+tree is promised. Version 1.0.0 also installed development dependencies through
+its shrinkwrap on npm 11 registry installs. Version 1.0.1 stops shipping that
+development shrinkwrap. After a
 registry installation, `npm audit signatures --prefix …` verifies registry
 signatures and, where present, provenance attestations. No global installation,
 no `npx` download at startup and no MCP web server required.

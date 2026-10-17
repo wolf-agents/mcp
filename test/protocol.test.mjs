@@ -19,7 +19,7 @@ test('packed npm installation serves real SDK stdio calls, schemas, restart and 
   const temp = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), 'wolf-mcp-packed-'));
   t.after(() => fs.rm(temp, { recursive: true, force: true }));
   const packed = JSON.parse((await exec('npm', ['pack', '--json', '--ignore-scripts', '--pack-destination', temp], { cwd: packageRoot })).stdout)[0];
-  assert.ok(packed.files.some(file => file.path === 'npm-shrinkwrap.json'));
+  assert.ok(packed.files.every(file => !['npm-shrinkwrap.json', 'package-lock.json'].includes(file.path)));
   assert.ok(packed.files.every(file => !file.path.startsWith('test/') && !file.path.includes('.env')));
   await exec('npm', ['install', '--prefix', temp, '--ignore-scripts', '--no-audit', '--no-fund', path.join(temp, packed.filename)]);
   const entry = path.join(temp, 'node_modules/@wolf-agents/mcp/bin/mcp.mjs');

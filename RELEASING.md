@@ -31,15 +31,20 @@ npm ci --ignore-scripts && npm run check && npm test
 npm pack --ignore-scripts --pack-destination /leerer/ordner
 node scripts/release-check.mjs candidate --tarball /leerer/ordner/<datei>.tgz
 node scripts/acceptance.mjs --tarball /leerer/ordner/<datei>.tgz
+node scripts/registry-fixture.mjs --tarball /leerer/ordner/<datei>.tgz
 ```
 
-`apply` übernimmt die Werte in `package.json`, `npm-shrinkwrap.json` und `LICENSE`
+`apply` übernimmt die Werte in `package.json`, `package-lock.json` und `LICENSE`
 und entfernt `private`. Jede Metadatenänderung ergibt ein neues Tarball mit neuer
 Inhaltsbindung (`inventory.tar.sha256`); geprüfte Bytes werden nie umetikettiert.
 
-Werkzeug: Node.js **24.22.0** mit npm **11.19.1**. npm 12 packt
-`npm-shrinkwrap.json` nicht mehr mit und wertet sie nicht mehr aus; die exakte
-Dateiliste lässt ein solches Tarball scheitern.
+Werkzeug: Node.js **24.22.0** mit npm **11.19.1**. npm 12 bleibt ein gesondert
+geprüfter Kundeninstaller. Die Entwicklungs-Lockdatei bleibt ausschließlich in
+der Quelle. Eine veröffentlichte Entwicklungsshrinkwrap kann mit npm 11 zusätzliche
+Entwicklungsabhängigkeiten installieren, auch wenn die Dateiinstallation sauber war.
+Die lokale Registry-Fixture prüft diesen Installationsweg mit echten npm-Installern
+und festen Paketbytes. Sie ersetzt nicht die anschließende Abnahme aus der echten
+npm-Registry. Beide Wege müssen Entwicklungsabhängigkeiten beim Kunden ausschließen.
 
 ## 2. Erste Version (Paket existiert noch nicht)
 

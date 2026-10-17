@@ -12,19 +12,22 @@ persönlicher API-Schlüssel. In einen eigenen, vom Benutzer kontrollierten Ordn
 mit exakter Version und ohne Installationsskripte installieren:
 
 ```sh
-npm install --prefix /absoluter/pfad/wolf-client --save-exact --ignore-scripts @wolf-agents/mcp@1.0.0
+npm install --prefix /absoluter/pfad/wolf-client --save-exact --ignore-scripts @wolf-agents/mcp@1.0.1
 ```
 
 Ob diese Fassung in der npm-Registry verfügbar ist, zeigt
-`npm view @wolf-agents/mcp@1.0.0 version`. Alternativ ist das letzte Argument der
-absolute Pfad einer bereitgestellten Paketdatei `wolf-agents-mcp-1.0.0.tgz`; deren
+`npm view @wolf-agents/mcp@1.0.1 version`. Alternativ ist das letzte Argument der
+absolute Pfad einer bereitgestellten Paketdatei `wolf-agents-mcp-1.0.1.tgz`; deren
 SHA-256 mit dem mitgeteilten Wert vergleichen. Die direkten Laufzeitabhängigkeiten sind
 exakt festgelegt; bei der Abnahme im leeren Installationsordner entstand der Baum
 `@modelcontextprotocol/server` 2.3.1, `@modelcontextprotocol/core` 2.3.1 und
 `zod` 4.6.7. `npm ls --all --prefix …` zeigt den tatsächlich installierten Stand.
-Die mitgelieferte `npm-shrinkwrap.json` beschreibt diesen Baum mit Prüfsummen;
-npm 12 und Installationen aus einer Paketdatei werten sie nicht als Sperre aus.
-Sie garantiert deshalb keinen dauerhaft unveränderlichen Kundenabhängigkeitsbaum.
+Die `package-lock.json` im Quellrepository bindet Entwicklungs- und CI-Installationen;
+sie wird nicht mit dem Kundenpaket veröffentlicht. Ihr eigener Installationsordner
+erhält eine eigene Lockdatei. Transitive Abhängigkeiten können sich bei einer neuen
+Installation ändern; zugesagt ist kein dauerhaft unveränderlicher Kundenbaum.
+Version 1.0.0 zog bei npm-11-Registryinstallationen zusätzlich Entwicklungsabhängigkeiten
+ein. Ab 1.0.1 wird die dafür verantwortliche Entwicklungsshrinkwrap nicht mehr ausgeliefert.
 Nach einer Registry-Installation prüft
 `npm audit signatures --prefix …` Registrysignaturen und, soweit vorhanden,
 Herkunftsnachweise. Keine globale Installation, kein `npx`-Abruf beim Start und

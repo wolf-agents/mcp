@@ -2,7 +2,7 @@
 name: wolf-agents
 description: Run an authorized Wolf-Agents platform scan, resume its result, explicitly redeem an existing paid Studio report right, or download delivered originals through the local Wolf-Agents MCP adapter or authenticated REST API. Use when the user requests those platform operations.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   compatibility: Requires configured Wolf-Agents REST access and a local stdio MCP client or Node 24 CI client. Skill discovery and installation are client-specific; no browser-only MCP transport is provided.
 ---
 

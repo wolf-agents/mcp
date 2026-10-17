@@ -54,7 +54,7 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           # Bundles npm 11.19.1: trusted publishing (>= 11.5.1), npm stage
-          # (>= 11.15.0) and npm 11 still packs npm-shrinkwrap.json.
+          # (>= 11.15.0); packing remains on the qualified npm 11 toolchain.
           node-version: '24.22.0'
       # Pack and bind before any dependency code runs in this job.
       - name: Pack exactly once from the pristine checkout

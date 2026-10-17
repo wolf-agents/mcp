@@ -117,7 +117,7 @@ async function filesBelow(root, prefix = '') {
 /** Runs all checks; returns a report without absolute local paths or credentials. */
 /** installSpec installs that registry spec instead of the file (after publication);
  * tarball is then the registry tarball fetched with `npm pack <spec>` for comparison. */
-export async function accept({ tarball, workdir, keep = false, npmCli, installSpec }) {
+export async function accept({ tarball, workdir, keep = false, npmCli, installSpec, npmEnv = {} }) {
   const bytes = await fs.readFile(tarball), archive = inspectTarball(bytes);
   const manifest = JSON.parse(archive.entries.find(entry => entry.path === 'package.json').data.toString('utf8'));
   const base = workdir ?? await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), 'wolf-mcp-acceptance-'));
@@ -132,7 +132,10 @@ export async function accept({ tarball, workdir, keep = false, npmCli, installSp
     await fs.mkdir(install, { mode: 0o700 }); await fs.mkdir(originals, { mode: 0o700 }); await fs.mkdir(shared, { mode: 0o755 });
     await fs.chmod(shared, 0o755);
     // npmCli selects a specific npm-cli.js (for example a customer's npm major) under this Node.
-    const npm = (args, options) => (npmCli ? run(process.execPath, [npmCli, ...args], options) : run('npm', args, options));
+    const npm = (args, options = {}) => {
+      const configured = { ...options, env: { ...process.env, ...options.env, ...npmEnv } };
+      return npmCli ? run(process.execPath, [npmCli, ...args], configured) : run('npm', args, configured);
+    };
     const npmVersion = (await npm(['--version'], { cwd: install })).stdout.trim();
     await npm(['install', '--prefix', install, '--registry', 'https://registry.npmjs.org/', '--ignore-scripts', '--no-audit', '--no-fund',
       '--save-exact', '--loglevel', 'error', installSpec ?? path.resolve(tarball)], { cwd: install, env: { ...process.env, npm_config_update_notifier: 'false' }, maxBuffer: 8 << 20 });
@@ -140,21 +143,30 @@ export async function accept({ tarball, workdir, keep = false, npmCli, installSp
     const installedFiles = await filesBelow(packageDir);
     check('installed_files_equal_tarball', installedFiles.size === archive.entries.length
       && archive.entries.every(entry => installedFiles.get(entry.path) === entry.sha256));
-    const shrinkwrap = JSON.parse(await fs.readFile(path.join(packageDir, 'npm-shrinkwrap.json'), 'utf8'));
+    // The development lock belongs to the checked source, never to the customer
+    // archive. A published shrinkwrap can install its development subtree in npm 11.
+    const reference = JSON.parse(await fs.readFile(new URL('../package-lock.json', import.meta.url), 'utf8'));
+    check('development_lock_not_published', !installedFiles.has('npm-shrinkwrap.json') && !installedFiles.has('package-lock.json'));
     const lock = JSON.parse(await fs.readFile(path.join(install, 'package-lock.json'), 'utf8'));
     const installedDependencies = [];
-    for (const [location, entry] of Object.entries(shrinkwrap.packages)) {
+    for (const [location, entry] of Object.entries(reference.packages)) {
       if (!location) continue;
       const name = location.slice(location.lastIndexOf('node_modules/') + 'node_modules/'.length);
       const found = [path.posix.join('node_modules', manifest.name, location), location].find(candidate => lock.packages[candidate]);
       if (entry.dev) { check(`dev_dependency_absent:${name}`, !found); continue; }
       const actual = found && lock.packages[found];
       const onDisk = found && JSON.parse(await fs.readFile(path.join(install, found, 'package.json'), 'utf8')).version;
-      // Equality with the shipped shrinkwrap; npm applies the file itself only for registry installs with npm 11.
-      check(`dependency_matches_shrinkwrap:${name}`, actual && actual.version === entry.version && actual.integrity === entry.integrity
+      // This compares today's actual resolution, not a promise that future
+      // customer installs are permanently locked by the source lockfile.
+      check(`dependency_matches_reference:${name}`, actual && actual.version === entry.version && actual.integrity === entry.integrity
         && actual.resolved === entry.resolved && onDisk === entry.version, { expected: entry.version, installed: actual?.version ?? null });
       if (actual) installedDependencies.push({ name, version: actual.version, integrity: actual.integrity, nested: found !== location });
     }
+    const expectedRuntime = Object.entries(reference.packages).filter(([location, entry]) => location && !entry.dev)
+      .map(([location]) => location.slice(location.lastIndexOf('node_modules/') + 'node_modules/'.length)).sort();
+    const actualRuntime = Object.keys(lock.packages).filter(location => location && location !== `node_modules/${manifest.name}`)
+      .map(location => location.slice(location.lastIndexOf('node_modules/') + 'node_modules/'.length)).sort();
+    check('installed_dependency_inventory_matches_reference', JSON.stringify(actualRuntime) === JSON.stringify(expectedRuntime), actualRuntime);
     const binDir = path.join(install, 'node_modules', '.bin'), entry = {};
     for (const [command, file] of Object.entries(manifest.bin)) {
       const link = path.join(binDir, command), resolved = await fs.realpath(link).catch(() => null);

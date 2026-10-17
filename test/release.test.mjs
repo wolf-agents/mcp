@@ -10,10 +10,12 @@ import { gzipSync } from 'node:zlib';
 import { inspectTarball, sensitiveFindings } from '../scripts/tarball.mjs';
 import { applyDecisions, contextProblems, decisionState, loadPublication, packageRoot, publishedProblems, sourceProblems, tarballProblems } from '../scripts/release-check.mjs';
 import { accept } from '../scripts/acceptance.mjs';
+import { acceptFromRegistryFixture } from '../scripts/registry-fixture.mjs';
 
 const run = promisify(execFile);
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const commit = 'a'.repeat(40);
+const version = (await loadPublication()).package.version;
 
 function entry(name, data = Buffer.from('x'), { type = '0', mode = 0o644, linkname = '', corrupt = false } = {}) {
   const header = Buffer.alloc(512), octal = (value, length) => `${value.toString(8).padStart(length - 1, '0')}\0`;
@@ -42,7 +44,7 @@ async function pack(root, destination) {
 // A self-contained copy: the package files, release metadata and scripts, never node_modules.
 async function copyPackage(t) {
   const root = await temporary(t, 'wolf-mcp-release-'), publication = await loadPublication();
-  for (const file of [...publication.package.files, 'release/publication.json', 'scripts/tarball.mjs', 'scripts/release-check.mjs', 'scripts/acceptance.mjs']) {
+  for (const file of [...publication.package.files, 'package-lock.json', 'release/publication.json', 'scripts/tarball.mjs', 'scripts/release-check.mjs', 'scripts/acceptance.mjs']) {
     await fs.mkdir(path.dirname(path.join(root, file)), { recursive: true });
     await fs.copyFile(path.join(packageRoot, file), path.join(root, file));
     await fs.chmod(path.join(root, file), (await fs.stat(path.join(packageRoot, file))).mode & 0o777);
@@ -60,7 +62,7 @@ const pendingPublication = publication => ({ ...publication, decisions: {
   npm_owner: { status: 'pending', account: null, reference: null },
   mcp_registry: { status: 'pending', mcp_name: null, reference: null } } });
 const releaseEnv = { GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REPOSITORY: 'example-owner/example-repo',
-  GITHUB_REF: 'refs/tags/v1.0.0', GITHUB_SHA: commit, GITHUB_WORKFLOW_REF: 'example-owner/example-repo/.github/workflows/publish.yml@refs/tags/v1.0.0' };
+  GITHUB_REF: `refs/tags/v${version}`, GITHUB_SHA: commit, GITHUB_WORKFLOW_REF: `example-owner/example-repo/.github/workflows/publish.yml@refs/tags/v${version}` };
 
 test('tarball reader accepts only regular files below package/ and rejects escapes, links and tampering', () => {
   const valid = inspectTarball(archive(entry('package/package.json', Buffer.from('{}')), entry('package/bin/a.mjs', Buffer.from('a'), { mode: 0o755 })));
@@ -100,16 +102,37 @@ test('candidate tarball equals the current source tree', async t => {
   assert.deepEqual(report.entries.map(item => item.path), [...publication.package.files].sort());
 });
 
+test('registry installer excludes development packages and detects a published development shrinkwrap', async t => {
+  const root = await copyPackage(t), destination = await temporary(t, 'wolf-mcp-registry-pack-');
+  const candidate = await pack(root, destination);
+  const accepted = await acceptFromRegistryFixture({ tarball: candidate.file });
+  assert.equal(accepted.ok, true, JSON.stringify(accepted.checks.filter(check => !check.ok)));
+  assert.equal(accepted.install_source, 'loopback_registry_fixture');
+  // Reproduce the real npm 11 failure: registry metadata advertises the actual
+  // tarball's shrinkwrap, so npm follows the registry path instead of a file install.
+  await fs.copyFile(path.join(root, 'package-lock.json'), path.join(root, 'npm-shrinkwrap.json'));
+  const manifest = JSON.parse(await fs.readFile(path.join(root, 'package.json'), 'utf8'));
+  manifest.files.push('npm-shrinkwrap.json');
+  await fs.writeFile(path.join(root, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  const bad = await pack(root, destination);
+  assert.ok(bad.report.entries.some(entry => entry.path === 'npm-shrinkwrap.json'));
+  const rejected = await acceptFromRegistryFixture({ tarball: bad.file });
+  assert.equal(rejected.ok, false);
+  assert.ok(rejected.checks.some(check => check.id === 'dev_dependency_absent:@modelcontextprotocol/client' && !check.ok));
+  assert.ok(rejected.checks.some(check => check.id === 'installed_dependency_inventory_matches_reference' && !check.ok));
+  assert.ok(rejected.registry_fixture.metadata > 0 && rejected.registry_fixture.tarball > 0);
+});
+
 test('pending owner decisions block release and published modes, even without a private flag', async t => {
   const root = await copyPackage(t), destination = await temporary(t, 'wolf-mcp-pack-');
   const publication = pendingPublication(await loadPublication(root));
   const manifest = JSON.parse(await fs.readFile(path.join(root, 'package.json'), 'utf8'));
   manifest.private = true; manifest.license = 'UNLICENSED';
   for (const key of ['repository', 'homepage', 'mcpName']) delete manifest[key];
-  const lock = JSON.parse(await fs.readFile(path.join(root, 'npm-shrinkwrap.json'), 'utf8'));
+  const lock = JSON.parse(await fs.readFile(path.join(root, 'package-lock.json'), 'utf8'));
   lock.packages[''].license = 'UNLICENSED';
   await fs.writeFile(path.join(root, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
-  await fs.writeFile(path.join(root, 'npm-shrinkwrap.json'), `${JSON.stringify(lock, null, 2)}\n`);
+  await fs.writeFile(path.join(root, 'package-lock.json'), `${JSON.stringify(lock, null, 2)}\n`);
   const { report } = await pack(root, destination);
   assert.deepEqual(await sourceProblems(root, publication), []);
   assert.deepEqual(decisionState(publication).pending, ['license', 'repository', 'npm_owner', 'mcp_registry']);
@@ -135,22 +158,22 @@ test('recorded decisions are applied centrally; release mode then binds name, ve
   const manifest = await applyDecisions(root, publication, licenseText);
   assert.equal(manifest.private, undefined); assert.equal(manifest.license, 'MIT'); assert.equal(manifest.mcpName, undefined);
   assert.deepEqual(manifest.repository, { type: 'git', url: 'git+https://github.com/example-owner/example-repo.git' });
-  assert.equal(JSON.parse(await fs.readFile(path.join(root, 'npm-shrinkwrap.json'), 'utf8')).packages[''].license, 'MIT');
+  assert.equal(JSON.parse(await fs.readFile(path.join(root, 'package-lock.json'), 'utf8')).packages[''].license, 'MIT');
   assert.deepEqual(await sourceProblems(root, publication, { release: true }), []);
   const { report } = await pack(root, destination);
   assert.deepEqual(await tarballProblems(root, publication, report), []);
-  const expected = { name: '@wolf-agents/mcp', version: '1.0.0', commit, tarSha256: report.tar.sha256, npmVersion: '11.19.1' };
+  const expected = { name: '@wolf-agents/mcp', version, commit, tarSha256: report.tar.sha256, npmVersion: '11.19.1' };
   assert.deepEqual(contextProblems(releaseEnv, publication, report, expected), []);
   const rejected = (env, change) => contextProblems({ ...releaseEnv, ...env }, publication, report, { ...expected, ...change });
   assert.deepEqual(rejected({}, { name: '@wolf-agents/other' }), ['expected_name_mismatch']);
-  assert.deepEqual(rejected({}, { version: '1.0.1' }), ['expected_version_mismatch']);
+  assert.deepEqual(rejected({}, { version: '0.0.0' }), ['expected_version_mismatch']);
   assert.deepEqual(rejected({ GITHUB_SHA: 'b'.repeat(40) }, {}), ['context_commit_mismatch']);
   assert.deepEqual(rejected({}, { commit: 'main' }), ['expected_commit_invalid', 'context_commit_mismatch']);
   assert.deepEqual(rejected({}, { tarSha256: 'c'.repeat(64) }), ['expected_tar_sha256_mismatch']);
   assert.deepEqual(rejected({ GITHUB_REF: 'refs/heads/main', GITHUB_WORKFLOW_REF: 'example-owner/example-repo/.github/workflows/publish.yml@refs/heads/main' }, {}),
     ['context_ref_not_release_tag', 'context_workflow_mismatch']);
   assert.deepEqual(rejected({ GITHUB_REPOSITORY: 'someone/fork' }, {}), ['context_repository_mismatch']);
-  assert.deepEqual(rejected({ GITHUB_WORKFLOW_REF: 'example-owner/example-repo/.github/workflows/ci.yml@refs/tags/v1.0.0' }, {}), ['context_workflow_mismatch']);
+  assert.deepEqual(rejected({ GITHUB_WORKFLOW_REF: `example-owner/example-repo/.github/workflows/ci.yml@refs/tags/v${version}` }, {}), ['context_workflow_mismatch']);
   assert.deepEqual(rejected({ GITHUB_EVENT_NAME: 'push' }, {}), ['context_not_manual_actions_run']);
   assert.deepEqual(rejected({ GITHUB_ACTIONS: undefined }, {}), ['context_not_manual_actions_run']);
   assert.deepEqual(rejected({}, { npmVersion: '11.14.0' }), ['npm_version_unsupported']);
@@ -160,7 +183,7 @@ test('recorded decisions are applied centrally; release mode then binds name, ve
   assert.deepEqual(publishedProblems(publication, report, approved), []);
   assert.deepEqual(publishedProblems(publication, report, { ...approved, integrity: 'sha512-other' }), ['published_integrity_mismatch']);
   assert.deepEqual(publishedProblems(publication, report, { ...approved, tarSha256: 'd'.repeat(64) }), ['published_content_mismatch']);
-  assert.deepEqual(publishedProblems(publication, report, { ...approved, version: '1.0.1' }), ['published_expected_identity_mismatch']);
+  assert.deepEqual(publishedProblems(publication, report, { ...approved, version: '0.0.0' }), ['published_expected_identity_mismatch']);
   const otherLicense = { ...publication, decisions: { ...publication.decisions, license: { ...publication.decisions.license, spdx: 'Apache-2.0' } } };
   assert.deepEqual(publishedProblems(otherLicense, report, approved), ['decided_license_mismatch']);
   const reopened = { ...publication, decisions: { ...publication.decisions, license: { status: 'pending', spdx: null, license_sha256: null, reference: null } } };
