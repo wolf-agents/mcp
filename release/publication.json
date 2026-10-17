@@ -1,0 +1,59 @@
+{
+  "schema": "wolf-agents-mcp-publication-1",
+  "package": {
+    "name": "@wolf-agents/mcp",
+    "version": "1.0.0",
+    "registry": "https://registry.npmjs.org/",
+    "files": [
+      "CHANGELOG.md",
+      "LICENSE",
+      "README.en.md",
+      "README.md",
+      "SECURITY.md",
+      "bin/ci.mjs",
+      "bin/mcp.mjs",
+      "examples/CI.md",
+      "examples/sdk-probe.mjs",
+      "npm-shrinkwrap.json",
+      "package.json",
+      "skills/wolf-agents/SKILL.md",
+      "src/ci.mjs",
+      "src/client.mjs",
+      "src/config.mjs",
+      "src/errors.mjs",
+      "src/files.mjs",
+      "src/server.mjs",
+      "src/summary.mjs"
+    ]
+  },
+  "decisions": {
+    "license": {
+      "status": "decided",
+      "spdx": "Apache-2.0",
+      "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "reference": "Owner decision 2026-10-17, release 1.0.0, E3"
+    },
+    "repository": {
+      "status": "decided",
+      "url": "https://github.com/wolf-agents/mcp",
+      "reference": "Owner decision 2026-10-17, release 1.0.0, E2"
+    },
+    "npm_owner": {
+      "status": "decided",
+      "account": "wolf-agents",
+      "reference": "Owner decision 2026-10-17, release 1.0.0, E1 (namespace choice)"
+    },
+    "mcp_registry": {
+      "status": "decided",
+      "mcp_name": "io.github.wolf-agents/mcp",
+      "reference": "Owner decision 2026-10-17, release 1.0.0, E4 (metadata only)"
+    }
+  },
+  "release": {
+    "tag_prefix": "v",
+    "workflow": ".github/workflows/publish.yml",
+    "environment": "npm-publish",
+    "minimum_npm": "11.15.0",
+    "maximum_npm_exclusive": "12.0.0"
+  }
+}

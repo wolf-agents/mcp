@@ -1,0 +1,104 @@
+{
+  "url": "https://api.beispiel.test/v1",
+  "scanTime": "2026-08-18T12:00:00.000Z",
+  "score": {
+    "startScore": 100,
+    "totalDeductions": 0,
+    "finalScore": 100,
+    "deductionsByCategory": {
+      "cors": 0,
+      "tls": 0,
+      "headers": 0,
+      "errorHandling": 0,
+      "serverInfo": 0,
+      "rateLimit": 0,
+      "httpMethods": 0
+    },
+    "gradeCapped": false
+  },
+  "grade": {
+    "grade": "A+",
+    "label": "Sehr gut",
+    "color": "#059669",
+    "description": "x"
+  },
+  "allFindings": [],
+  "appliedGradeCaps": [],
+  "rawHeaders": {},
+  "scanReliability": "normal",
+  "meta": {
+    "scanDurationMs": 10,
+    "ssrfChecked": true
+  },
+  "cors": {
+    "requestFailed": false,
+    "isConfigured": true,
+    "allowOrigin": null,
+    "hasWildcard": false,
+    "hasWildcardWithCredentials": false,
+    "hasOriginReflection": false,
+    "acceptsNullOrigin": false,
+    "allowMethods": [],
+    "allowHeaders": [],
+    "allowCredentials": false,
+    "maxAge": null,
+    "quality": "good",
+    "findings": []
+  },
+  "rateLimit": {
+    "requestFailed": false,
+    "isConfigured": true,
+    "limit": null,
+    "remaining": null,
+    "reset": null,
+    "ietfLimit": null,
+    "ietfPolicy": null,
+    "retryAfter": null,
+    "type": "none",
+    "quality": "good",
+    "findings": []
+  },
+  "serverInfo": {
+    "requestFailed": false,
+    "serverHeader": null,
+    "serverVersion": null,
+    "poweredBy": null,
+    "cpeString": null,
+    "knownCves": [],
+    "versionExposed": false,
+    "quality": "good",
+    "findings": []
+  },
+  "httpMethods": {
+    "requestFailed": false,
+    "allowedMethods": [],
+    "traceEnabled": false,
+    "trackEnabled": false,
+    "optionsSupported": true,
+    "dangerousMethods": [],
+    "quality": "good",
+    "findings": []
+  },
+  "apiHeaders": {
+    "requestFailed": false,
+    "hasNosniff": true,
+    "cacheControl": null,
+    "isCacheable": false,
+    "contentType": null,
+    "hasProperContentType": true,
+    "quality": "good",
+    "findings": []
+  },
+  "errorHandling": {
+    "requestFailed": false,
+    "statusCode": 200,
+    "leakages": [],
+    "hasStackTrace": false,
+    "hasDatabaseError": false,
+    "hasInternalPath": false,
+    "wasAborted": false,
+    "quality": "good",
+    "findings": []
+  },
+  "catalogVersion": "1.4"
+}
