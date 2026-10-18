@@ -1,10 +1,17 @@
-# Ausführbares CI-Rezept / executable CI recipe
+# Executable CI recipe
 
-`wolf-agents-ci` benutzt denselben REST-Client wie MCP. Es führt ausschließlich
-einen ausdrücklich konfigurierten Scan aus und erstellt keinen Report.
-Die Beispiele installieren die exakte Registry-Fassung `@wolf-agents/mcp@1.0.1`;
-alternativ eine bereitgestellte Paketdatei mit geprüftem SHA-256 verwenden.
-Diese Beispiele sind Dokumentation; sie aktivieren keinen Workflow.
+`wolf-agents-ci` uses the same authenticated REST client as MCP. It performs only
+the explicitly configured platform scan and does not create a report. The
+platform applies the same account rights, shared quota and operating limits.
+
+These examples install the exact version `@wolf-agents/mcp@1.0.2` and require
+that version to be available from npm. If it is not yet available, evaluate a
+local candidate by replacing the installation argument with the absolute path
+to the maintainer-provided
+`wolf-agents-mcp-1.0.2.tgz` after verifying its SHA-256, as described in the
+[English README](../README.md#installation) or [German README](../README.de.md#installation).
+These examples are documentation; they do not activate a workflow or open
+platform access or sales.
 
 Provide `WOLF_AGENTS_API_ORIGIN` through protected configuration and
 `WOLF_AGENTS_API_KEY` as a masked/protected secret with **scan only**. Never put
@@ -29,7 +36,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Install pinned client
-        run: npm install --prefix /tmp/wolf-client --ignore-scripts --save-exact @wolf-agents/mcp@1.0.1
+        run: npm install --prefix /tmp/wolf-client --ignore-scripts --save-exact @wolf-agents/mcp@1.0.2
       - name: Measure authorized target
         env:
           WOLF_AGENTS_API_ORIGIN: ${{ vars.WOLF_AGENTS_API_ORIGIN }}
@@ -42,9 +49,9 @@ jobs:
         run: /tmp/wolf-client/node_modules/.bin/wolf-agents-ci
 ```
 
-`run_id` bleibt bei einem Rerun gleich; ein neuer geplanter Lauf erhält eine neue
-ID. `run_attempt` wird absichtlich nicht in die Auftragsidentität aufgenommen.
-So bleibt ein Rerun nach Antwortverlust dieselbe Bestellung.
+`run_id` stays the same on a rerun; a new scheduled run receives a new ID.
+`run_attempt` is deliberately excluded from the request identity, so a rerun
+after a lost response resumes the same operation.
 [GitHub variable semantics](https://docs.github.com/en/actions/reference/workflows-and-actions/variables).
 
 ## GitLab CI example
@@ -61,7 +68,7 @@ wolf_platform_check:
     WOLF_AGENTS_MIN_SCORE: '80'
     WOLF_AGENTS_BUDGET_SECONDS: '120'
   script:
-    - npm install --prefix /tmp/wolf-client --ignore-scripts --save-exact @wolf-agents/mcp@1.0.1
+    - npm install --prefix /tmp/wolf-client --ignore-scripts --save-exact @wolf-agents/mcp@1.0.2
     - export WOLF_AGENTS_RUN_ID="gitlab:${CI_SERVER_HOST}:${CI_PROJECT_ID}:${CI_PIPELINE_ID}:platform-check"
     - /tmp/wolf-client/node_modules/.bin/wolf-agents-ci
 ```
@@ -71,7 +78,7 @@ masked and protected. The pipeline ID persists across a retried job; a new
 scheduled pipeline has a new ID. Do not use the changing job ID for replay.
 [GitLab predefined variables](https://docs.gitlab.com/ci/variables/predefined_variables/).
 
-## Identität, Ergebnis und Fortsetzung / identity, outcome and resume
+## Identity, outcome and resume
 
 The key is SHA-256 over a fixed JSON identity containing logical run ID,
 operation, kind, normalized target and `{fresh}` selection. The
@@ -82,7 +89,7 @@ is insufficient. Explicitly persist the original run ID when resuming in a
 different pipeline. Each invocation has a maximum 120-second total budget;
 HTTP retries and polling share that deadline, with no unbounded retry loop.
 
-| Exit | Meaning / Bedeutung |
+| Exit | Meaning |
 | --- | --- |
 | `0` | Complete, integrity-checked, supported measurement and the chosen score threshold passed. |
 | `1` | Definitive API/configuration error, released/incomplete/unsupported measurement or failed score threshold. |

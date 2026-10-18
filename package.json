@@ -1,6 +1,6 @@
 {
   "name": "@wolf-agents/mcp",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Local stdio MCP adapter and bounded CI client for the Wolf-Agents REST API",
   "mcpName": "io.github.wolf-agents/mcp",
   "keywords": [
@@ -32,6 +32,7 @@
     "skills",
     "examples",
     "README.md",
+    "README.de.md",
     "README.en.md",
     "CHANGELOG.md",
     "SECURITY.md",

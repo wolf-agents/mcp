@@ -94,15 +94,18 @@ export async function sourceProblems(root, publication, { release = false } = {}
   }
   for (const script of lifecycle) if (manifest.scripts?.[script] !== undefined) problems.push(`lifecycle_script_present:${script}`);
   if (manifest.publishConfig?.registry !== publication.package.registry || manifest.publishConfig?.access !== 'public') problems.push('publish_config_mismatch');
-  for (const document of ['README.md', 'README.en.md']) {
+  // Check executable registry recipes, not incidental version mentions in
+  // prose. A README can describe the new version while still installing an old one.
+  const packageReference = new RegExp(`${name.replace(/[.*+?^${}()|[\]\\/]/gu, '\\$&')}(?=@|\\s|$)(?:@([^\\s;]+))?`, 'gu');
+  for (const document of ['README.md', 'README.de.md', 'examples/CI.md']) {
     const text = await readFile(path.join(root, document), 'utf8');
-    if (!text.includes(`${name}@${version}`)) problems.push(`install_reference_missing:${document}`);
+    const code = [...text.matchAll(/^(`{3,}|~{3,})[^\n]*\n([\s\S]*?)^\1\s*$/gmu)].map(match => match[2]).join('\n');
+    const references = code.split('\n').filter(line => /\bnpm\s+(?:install|i)\b/u.test(line))
+      .flatMap(line => [...line.matchAll(packageReference)]);
+    if (!references.length) problems.push(`install_reference_missing:${document}`);
+    if (references.some(match => match[1] !== version)) problems.push(`install_reference_version_mismatch:${document}`);
   }
-  for (const document of ['README.md', 'README.en.md', 'examples/CI.md']) {
-    const text = await readFile(path.join(root, document), 'utf8');
-    for (const match of text.matchAll(new RegExp(`${name.replace(/[.*+?^${}()|[\]\\/]/gu, '\\$&')}@([0-9][0-9A-Za-z.+-]*)`, 'gu')))
-      if (match[1] !== version) problems.push(`install_reference_version_mismatch:${document}`);
-  }
+  problems.push(...await documentationProblems(root, publication));
   const skill = await readFile(path.join(root, 'skills/wolf-agents/SKILL.md'), 'utf8');
   if (!skill.includes(`version: "${version}"`)) problems.push('skill_version_mismatch');
   problems.push(...state.problems);
@@ -112,6 +115,37 @@ export async function sourceProblems(root, publication, { release = false } = {}
   }
   if (release || !state.pending.length)
     problems.push(...decidedMetadataProblems(publication, manifest, await readFile(path.join(root, 'LICENSE')).catch(() => undefined)));
+  return problems;
+}
+
+/** Public relative links must also work in the installed package. Source-only
+ * release instructions are checked in the source tree, never silently shipped. */
+export async function documentationProblems(root, publication) {
+  const problems = [], packed = new Set(publication.package.files);
+  const documents = [...packed].filter(file => file.endsWith('.md'));
+  for (const document of [...documents, 'RELEASING.md']) {
+    const text = await readFile(path.join(root, document), 'utf8');
+    const prose = text.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\s*$/gmu, '');
+    const links = [...prose.matchAll(/\[[^\]]*\]\((<[^>]+>|[^()\s]+)(?:\s+"[^"]*")?\)/gu)]
+      .map(match => match[1].replace(/^<|>$/gu, ''));
+    for (const href of links) {
+      if (/^(?:[a-z][a-z0-9+.-]*:|#)/iu.test(href)) continue;
+      let relative;
+      try { relative = decodeURIComponent(href.split(/[?#]/u)[0]); }
+      catch { problems.push(`documentation_link_invalid:${document}`); continue; }
+      const target = path.posix.normalize(path.posix.join(path.posix.dirname(document), relative));
+      if (path.posix.isAbsolute(relative) || target.startsWith('../')
+          || !(await readFile(path.join(root, target)).catch(() => null)))
+        problems.push(`documentation_link_missing:${document}:${target}`);
+      else if (packed.has(document) && !packed.has(target))
+        problems.push(`documentation_link_not_packaged:${document}:${target}`);
+    }
+    const languageTargets = document === 'README.md' ? ['README.de.md']
+      : document === 'README.de.md' ? ['README.md'] : document === 'README.en.md' ? ['README.md', 'README.de.md'] : [];
+    for (const target of languageTargets)
+      if (!links.some(href => href.replace(/^\.\//u, '').split('#')[0] === target))
+        problems.push(`documentation_language_link_missing:${document}:${target}`);
+  }
   return problems;
 }
 

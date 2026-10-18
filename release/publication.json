@@ -2,11 +2,12 @@
   "schema": "wolf-agents-mcp-publication-1",
   "package": {
     "name": "@wolf-agents/mcp",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "registry": "https://registry.npmjs.org/",
     "files": [
       "CHANGELOG.md",
       "LICENSE",
+      "README.de.md",
       "README.en.md",
       "README.md",
       "SECURITY.md",

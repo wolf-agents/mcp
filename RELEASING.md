@@ -1,118 +1,200 @@
-# Release-Ablauf / Releasing
+# Releasing
 
-**English summary.** Releases are packed once, bound by the SHA-256 of the
-uncompressed package tar, accepted from a fresh install and then *staged* on
-npm. A version becomes public only when a maintainer inspects the staged
-tarball and approves it with 2FA. Future CI releases use npm trusted publishing (OIDC) without
-long-lived tokens; the trusted publisher may only stage. Owner decisions live
-in `release/publication.json`; while any is pending the package stays
-`"private": true`, which `npm publish` and `npm stage publish` refuse.
+This guide belongs to the source repository and is not included in the npm
+package. Run its commands from the package source root. Replace example paths,
+stage IDs and hash placeholders with the actual reviewed values before running
+commands.
 
-Diese Datei gehört zum Quellrepository und nicht zum npm-Paket.
+This procedure prepares version 1.0.2 of the existing `@wolf-agents/mcp` package.
+Check the actual registry versions and dist-tags before uploading; never
+overwrite a published version. Candidate preparation does not deprecate 1.0.1
+or authorize a registry change. Keep current approval and publication evidence
+in the operator's release record, separately from immutable package contents.
 
-## 1. Entscheidungen und Kandidat
+The release path is **local `npm stage publish`**, followed by download and
+verification of the staged tarball, explicit release approval and interactive
+2FA approval. Use **Node.js 24.22.0 with npm 11.19.1** for packing and staging.
+The CI trusted-publishing template remains inactive; connecting it and obtaining
+CI provenance are separate future decisions.
 
-`release/publication.json` ist die einzige Stelle für Paketname, Version, die
-exakte Dateiliste des Pakets und die Entscheidungen zu Lizenz, öffentlicher
-Quelle, npm-Inhaber und optionaler MCP-Registry. Solange eine Entscheidung
-`pending` ist, bleibt das Paket `private`, die Lizenzangabe `UNLICENSED` und die
-Datei `LICENSE` erklärt ausdrücklich, dass keine Rechte erteilt sind.
+## 1. Prepare and bind the candidate
 
-`npm_owner.account` dokumentiert die Wahl des npm-Namensraums. Der Eintrag
-beweist weder Kontobesitz noch Ownerrolle oder 2FA. Diese Voraussetzungen und
-die konkrete Uploadfreigabe sind vor jedem erstmaligen Upload gesondert zu
-prüfen. Ein lokal gültiger Kandidat ist keine Veröffentlichungserlaubnis.
+`release/publication.json` records the package name, candidate version, exact
+package file list and existing decisions on the license, public source, npm
+namespace and optional MCP Registry metadata. Preserve the established
+Apache-2.0 license text and author. Installation recipes must select the
+documented package version and describe registry availability conditionally.
+The metadata does not query npm or prove that a candidate is published.
 
-Nach dokumentierter Entscheidung (mit Fundstelle in `reference`):
+The recorded npm namespace is not proof of current account ownership, publisher
+rights or 2FA. Verify those prerequisites and obtain approval for the concrete
+candidate bytes before a registry upload. An absent `private` flag or a valid
+local release check is not upload permission. Do not rerun the metadata/license
+`apply` command as a routine release step; the initial license and source
+choices have already been applied.
+
+Verify the selected toolchain:
 
 ```sh
-node scripts/release-check.mjs apply --license-file /pfad/zum/gewählten/LICENSE
-npm ci --ignore-scripts && npm run check && npm test
-npm pack --ignore-scripts --pack-destination /leerer/ordner
-node scripts/release-check.mjs candidate --tarball /leerer/ordner/<datei>.tgz
-node scripts/acceptance.mjs --tarball /leerer/ordner/<datei>.tgz
-node scripts/registry-fixture.mjs --tarball /leerer/ordner/<datei>.tgz
+node --version
+npm --version
 ```
 
-`apply` übernimmt die Werte in `package.json`, `package-lock.json` und `LICENSE`
-und entfernt `private`. Jede Metadatenänderung ergibt ein neues Tarball mit neuer
-Inhaltsbindung (`inventory.tar.sha256`); geprüfte Bytes werden nie umetikettiert.
-
-Werkzeug: Node.js **24.22.0** mit npm **11.19.1**. npm 12 bleibt ein gesondert
-geprüfter Kundeninstaller. Die Entwicklungs-Lockdatei bleibt ausschließlich in
-der Quelle. Eine veröffentlichte Entwicklungsshrinkwrap kann mit npm 11 zusätzliche
-Entwicklungsabhängigkeiten installieren, auch wenn die Dateiinstallation sauber war.
-Die lokale Registry-Fixture prüft diesen Installationsweg mit echten npm-Installern
-und festen Paketbytes. Sie ersetzt nicht die anschließende Abnahme aus der echten
-npm-Registry. Beide Wege müssen Entwicklungsabhängigkeiten beim Kunden ausschließen.
-
-## 2. Erste Version (Paket existiert noch nicht)
-
-npm erlaubt Trusted Publishing erst für ein bestehendes Paket. Die erste
-Version legt deshalb ein Maintainer lokal mit interaktiver Sitzung an:
+The expected outputs are `v24.22.0` and `11.19.1`. From the intended source
+commit, install locked development dependencies, run the package checks and
+pack exactly once into an empty output directory:
 
 ```sh
-npm login                                                  # Sitzung, 2FA
-npm stage publish ./wolf-agents-mcp-<version>.tgz --access public
+npm ci --ignore-scripts
+npm run check
+npm test
+npm pack --ignore-scripts --pack-destination /absolute/path/empty-release-directory
+node scripts/release-check.mjs candidate --tarball /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.2.tgz
+node scripts/acceptance.mjs --tarball /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.2.tgz
+node scripts/registry-fixture.mjs --tarball /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.2.tgz
+```
+
+Retain the source commit, successful check results and candidate inventory:
+
+- `inventory.tgz.sha256` identifies the exact compressed file distributed to
+  users or uploaded to staging.
+- `inventory.tgz.integrity` is the SHA-512 integrity value of that file.
+- `inventory.tar.sha256` binds the uncompressed package tar, including its
+  contents and file metadata.
+
+Any source or metadata change requires a newly packed and accepted candidate;
+never relabel already checked bytes. The approved local tarball is the file to
+stage. A later documentation update about publication must not rewrite an
+already published package.
+
+The development `package-lock.json` stays in source only. No development
+shrinkwrap is included in the customer package. A published development
+shrinkwrap can install development-only packages through npm 11 even when a
+local tarball installation appeared correct. The registry fixture checks this
+path with a real npm installer and fixed package bytes. It does not replace
+acceptance from the real npm registry after publication. Both paths must exclude
+development-only dependencies from customer installations. npm 12 is a
+separately qualified customer installer, not the release packer; where required,
+repeat the installation checks using `--npm-cli /absolute/path/to/npm-cli.js`
+for that installer.
+
+## 2. Stage the existing package locally
+
+After upload approval, authenticate interactively with the authorized npm
+account. Keep credentials out of commands, logs and artifacts. Do not use a
+long-lived token to bypass 2FA. Inspect the account and package settings; retain
+the existing setting **"Require two-factor authentication and disallow bypass 2fa tokens"**.
+
+```sh
+npm login
+npm stage publish /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.2.tgz --access public --registry=https://registry.npmjs.org/ --tag=latest --ignore-scripts
 npm stage list @wolf-agents/mcp
-npm stage download <stage-id>
-node scripts/release-check.mjs published --tarball <heruntergeladen>.tgz \
-  --integrity <integrity des geprüften Kandidaten> --expect-tar-sha256 <genehmigter Wert>
-npm stage approve <stage-id>                               # 2FA
+```
+
+Identify the stage for the exact package and version. Download it and inspect
+its identity, file inventory and content binding against the approved local
+candidate. In the following template, replace the stage ID, downloaded file
+path, candidate integrity and approved uncompressed-tar SHA-256:
+
+```sh
+npm stage download 'REPLACE_WITH_STAGE_ID'
+node scripts/release-check.mjs published --tarball /absolute/path/downloaded-stage.tgz \
+  --integrity 'REPLACE_WITH_CANDIDATE_SHA512_INTEGRITY' \
+  --expect-tar-sha256 'REPLACE_WITH_APPROVED_TAR_SHA256'
+```
+
+The check must pass before final approval. Confirm package name, version,
+license, intended source commit and the staged content again. Only after the
+concrete staged candidate is approved for publication:
+
+```sh
+npm stage approve 'REPLACE_WITH_STAGE_ID'
 npm logout
 ```
 
-Beim Anlegen veröffentlicht npm einen Platzhalter `0.0.0-stage`. Diese erste
-Version trägt keine Provenance, nur die Registry-Signatur. Danach in den
-Paketeinstellungen „Require two-factor authentication and disallow tokens“ setzen.
+`npm stage approve` requires interactive 2FA. This local path does not establish
+GitHub Actions provenance; registry signatures and provenance attestations are
+different evidence. The package already exists, so no new-package placeholder
+or bootstrap publication is required.
 
-## 3. Folgeversionen aus GitHub Actions
+## 3. Accept the real registry installation
 
-1. `release/publish.yml.example` als `.github/workflows/publish.yml` übernehmen.
-2. Environment `npm-publish` mit dem Owner als Required Reviewer und der
-   Deployment-Regel „nur Tags `v*`“ anlegen („Prevent self-review“ bei nur einer
-   Person nicht aktivieren).
-3. Ruleset für Tags `v*`: Anlegen nur durch Maintainer, kein Ändern oder Löschen.
-4. Unmittelbar vor dem ersten Lauf den npm Trusted Publisher anlegen: dieses
-   Repository, Workflow-Datei `publish.yml`, Environment `npm-publish`, nur
-   `npm stage publish`. Eine ungenutzte neue Bindung verfällt nach zwei Tagen.
-5. Tag `v<version>` auf den genehmigten Commit setzen, Workflow auf diesem Tag
-   starten und Name, Version, Commit-SHA und Inhaltsbindung eingeben.
-6. Gestagtes Tarball wie in Abschnitt 2 herunterladen und mit
-   `release-check.mjs published` prüfen, dann `npm stage approve` mit 2FA. Als
-   `--integrity` gilt hier der Wert aus der Ausgabe des Prüfjobs
-   (`inventory.tgz.integrity`): CI packt selbst, die gzip-Schicht kann vom
-   lokalen Kandidaten abweichen; die Inhaltsbindung bleibt gleich.
-
-Der Prüfjob läuft ohne OIDC-Recht und packt und prüft, bevor Abhängigkeitscode
-läuft. Der Stage-Job erhält `id-token: write`, führt keinen Repositorycode aus,
-prüft selbst die Inhaltsbindung gegen die Eingabe und lädt nur das geprüfte
-Artefakt hoch.
-Provenance entsteht nur aus einem öffentlichen Repository, dessen Adresse exakt
-`repository.url` entspricht.
-
-## 4. Nach der Veröffentlichung
+After approval, fetch the published version and its registry integrity. Verify
+the downloaded bytes against that value and the approved uncompressed-tar hash.
+Use a new empty directory for the registry download and another for the customer
+installation:
 
 ```sh
-npm view @wolf-agents/mcp@<version> dist.integrity --json
-npm pack @wolf-agents/mcp@<version> --pack-destination /leerer/ordner
-node scripts/release-check.mjs published --tarball /leerer/ordner/<datei>.tgz \
-  --integrity <dist.integrity> --expect-tar-sha256 <genehmigter Wert>
-node scripts/acceptance.mjs --tarball /leerer/ordner/<datei>.tgz --install-spec @wolf-agents/mcp@<version>
-npm install --prefix /leerer/kundenordner --save-exact --ignore-scripts @wolf-agents/mcp@<version>
-npm ls --all --json --prefix /leerer/kundenordner
-npm audit signatures --prefix /leerer/kundenordner
+npm view @wolf-agents/mcp@1.0.2 dist.integrity --json
+npm view @wolf-agents/mcp dist-tags --json
+npm pack @wolf-agents/mcp@1.0.2 --pack-destination /absolute/path/empty-registry-directory
+node scripts/release-check.mjs published --tarball /absolute/path/empty-registry-directory/wolf-agents-mcp-1.0.2.tgz \
+  --integrity 'REPLACE_WITH_REGISTRY_DIST_INTEGRITY' \
+  --expect-tar-sha256 'REPLACE_WITH_APPROVED_TAR_SHA256'
+node scripts/acceptance.mjs --tarball /absolute/path/empty-registry-directory/wolf-agents-mcp-1.0.2.tgz --install-spec @wolf-agents/mcp@1.0.2
+npm install --prefix /absolute/path/empty-customer-directory --save-exact --ignore-scripts @wolf-agents/mcp@1.0.2
+npm ls --all --json --prefix /absolute/path/empty-customer-directory
+npm audit signatures --prefix /absolute/path/empty-customer-directory
 ```
 
-`npm ls` darf nur das Paket, `@modelcontextprotocol/server`,
-`@modelcontextprotocol/core` und `zod` in den Fassungen der Shrinkwrap zeigen,
-keine Entwicklungsabhängigkeiten.
+Check the observed `latest` tag rather than inferring it from a successful
+upload. Acceptance must exercise the installed registry package, including its
+stdio tools, CI entry point, replay behavior, report confirmation and downloads.
 
-## 5. Rückweg
+`npm ls` must show the package and its accepted runtime dependency tree, without
+development-only packages. For this candidate the reference runtime tree is
+`@modelcontextprotocol/server` 2.3.1, `@modelcontextprotocol/core` 2.3.1 and `zod`
+4.6.7. The acceptance script compares the actual resolution against the
+non-development entries in the source `package-lock.json`; **there is no
+published shrinkwrap fixing the customer tree**. Customers receive their own
+installation lockfile, and transitive dependencies may resolve differently on a
+future installation. A changed tree needs assessment, not an assumption that the
+old acceptance still applies.
 
-Veröffentlichte Versionen bleiben unveränderlich. Ein fehlerhaftes Release
-wird mit `npm deprecate @wolf-agents/mcp@<version> "<Grund>"` markiert und durch
-eine neue Version ersetzt; `latest` kann mit `npm dist-tag` auf eine geprüfte
-Version zurückgesetzt werden. Kundinnen und Kunden installieren exakte
-Versionen und wechseln bewusst. Bereits angenommene Plattformaufträge bleiben
-über dieselben Request-Keys fortsetzbar.
+Record publication and registry-acceptance evidence separately from candidate
+checks. Keep live publication status in the release record; a later source
+documentation update cannot change the immutable published tarball.
+Do not claim CI provenance unless its actual attestation has been verified.
+
+## 4. Optional future CI trusted publishing — inactive
+
+`release/publish.yml.example` in the public source export is an inactive
+example, not an installed workflow. In the parent repository its source is
+`release/github/publish.yml.example`; the export moves it to the public path.
+The current local release does not activate that template or create a trusted
+publisher binding.
+
+A future switch requires a separate owner decision and qualification of the
+complete workflow and registry setup. It would include:
+
+1. Install the reviewed template as `.github/workflows/publish.yml` in the
+   public source repository.
+2. Create the protected `npm-publish` environment with the owner as required
+   reviewer and a deployment rule allowing only `v*` tags. For a sole reviewer,
+   do not enable a setting that prevents that person from reviewing their own
+   dispatch.
+3. Protect `v*` tags against unauthorized creation, changes and deletion.
+4. Configure npm trusted publishing for the exact repository, workflow and
+   environment, allowing staging only. Keep final publication behind download,
+   content verification and interactive 2FA approval.
+5. Bind the manually dispatched tag, commit, package name, version and expected
+   content hash. The verification job must pack and check before dependency
+   code runs. Only the staging job receives `id-token: write`, verifies the
+   approved artifact independently and uploads those bytes without executing
+   repository code.
+
+CI provenance requires a qualifying public repository matching `repository.url`
+and the corresponding trusted-publishing run. A template file, successful local
+checks or a registry signature alone do not provide it. If CI packs a future
+candidate, use its verified `inventory.tgz.integrity` for the staged-file check;
+the gzip representation may differ from a separately packed local file, while
+the approved `inventory.tar.sha256` content binding must still match.
+
+## 5. Recovery
+
+Published versions are immutable. A confirmed defective release can be replaced
+by a new version; deprecation or a `latest` tag change requires its own approved
+registry action. Preparing this candidate is not grounds to deprecate 1.0.1,
+which remains supported. Customers install exact versions and choose when to
+switch. Already accepted platform operations remain resumable with their
+original request keys.

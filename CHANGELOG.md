@@ -1,29 +1,44 @@
-# Änderungen / Changelog
+# Changelog
+
+## 1.0.2
+
+Version 1.0.1 remains supported.
+
+- Make `README.md` the complete English default and retain the complete German
+  documentation in `README.de.md`. Keep `README.en.md` as a short compatibility
+  pointer for existing links.
+- Use English consistently in the public CI recipe, Agent Skill, security
+  policy, changelog and release guide. Preserve API field names, error codes,
+  report languages, rights and the existing Apache-2.0 license and author.
+- Document registry installation of 1.0.2 when available and a local candidate
+  alternative, with shared absolute Node/stdio configuration. Keep these
+  instructions usable before and after publication.
+- Update the release guide for the existing npm package and local staging with
+  Node.js 24.22.0, npm 11.19.1 and 2FA approval. Keep CI trusted publishing and
+  provenance as a separately decided future integration; its template remains
+  inactive.
+- Include the German README in the package and public source export, and check
+  packaged documentation links and version references. REST/tool permissions
+  and runtime dependencies remain unchanged.
 
 ## 1.0.1
 
-- Entwicklungs-Lockdatei nur noch als `package-lock.json` in der Quelle;
-  das Kundenpaket enthält keine Entwicklungsshrinkwrap mehr. Dadurch installiert
-  npm 11 aus der Registry keine zusätzlichen Entwicklungsabhängigkeiten. /
-  Keep the development lockfile in source only, preventing npm 11 registry
-  installations from pulling in development-only packages.
-- Registry-Installationsregression mit dem echten npm-Installer und einer lokalen
-  Fixture vor Veröffentlichung; unveränderte REST-/Toolrechte und direkte
-  Laufzeitabhängigkeiten. / Add a pre-publication registry-install regression;
-  REST/tool permissions and direct runtime dependencies are unchanged.
+- Keep the development lockfile as `package-lock.json` in source only. Stop
+  shipping the development shrinkwrap, preventing npm 11 registry installations
+  from pulling in development-only packages.
+- Add a pre-publication registry-install regression with real npm installers
+  and a local fixture. REST/tool permissions and direct runtime dependencies
+  are unchanged.
 
 ## 1.0.0
 
-Erste Fassung / first version.
+First version.
 
-- Lokaler stdio-MCP-Server `wolf-agents-mcp` mit neun Werkzeugen für Scan,
-  Status, Rohbefund, Kontingent, Reportoptionen, ausdrückliche Studio-Einlösung,
-  Erwerbe und sichere Originaldownloads. / Local stdio MCP server with nine
-  tools for scans, status, raw results, quota, report options, explicit Studio
-  redemption, acquisitions and safe original downloads.
-- CI-Client `wolf-agents-ci` mit vorab ausgegebener stabiler Auftragsidentität
-  und Exitcodes 0/1/2. / CI client with a stable request identity emitted before
-  the first mutation and exit codes 0/1/2.
-- Exakte Direktabhängigkeiten; `npm-shrinkwrap.json` beschreibt den geprüften
-  Laufzeitbaum. / Exact direct dependencies; `npm-shrinkwrap.json` records the
-  verified runtime tree.
+- Local stdio MCP server `wolf-agents-mcp` with nine tools for scans, status, raw
+  results, quota, report options, explicit Studio redemption, acquisitions and
+  safe original downloads.
+- CI client `wolf-agents-ci` with a stable request identity emitted before the
+  first mutation and exit codes 0/1/2.
+- Exact direct dependencies. The initial package also included a development
+  `npm-shrinkwrap.json`; the resulting npm 11 registry-install issue was
+  corrected in 1.0.1.

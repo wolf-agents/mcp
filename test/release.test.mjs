@@ -8,7 +8,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { gzipSync } from 'node:zlib';
 import { inspectTarball, sensitiveFindings } from '../scripts/tarball.mjs';
-import { applyDecisions, contextProblems, decisionState, loadPublication, packageRoot, publishedProblems, sourceProblems, tarballProblems } from '../scripts/release-check.mjs';
+import { applyDecisions, contextProblems, decisionState, documentationProblems, loadPublication, packageRoot, publishedProblems, sourceProblems, tarballProblems } from '../scripts/release-check.mjs';
 import { accept } from '../scripts/acceptance.mjs';
 import { acceptFromRegistryFixture } from '../scripts/registry-fixture.mjs';
 
@@ -44,7 +44,7 @@ async function pack(root, destination) {
 // A self-contained copy: the package files, release metadata and scripts, never node_modules.
 async function copyPackage(t) {
   const root = await temporary(t, 'wolf-mcp-release-'), publication = await loadPublication();
-  for (const file of [...publication.package.files, 'package-lock.json', 'release/publication.json', 'scripts/tarball.mjs', 'scripts/release-check.mjs', 'scripts/acceptance.mjs']) {
+  for (const file of [...publication.package.files, 'RELEASING.md', 'package-lock.json', 'release/publication.json', 'scripts/tarball.mjs', 'scripts/release-check.mjs', 'scripts/acceptance.mjs']) {
     await fs.mkdir(path.dirname(path.join(root, file)), { recursive: true });
     await fs.copyFile(path.join(packageRoot, file), path.join(root, file));
     await fs.chmod(path.join(root, file), (await fs.stat(path.join(packageRoot, file))).mode & 0o777);
@@ -100,6 +100,38 @@ test('candidate tarball equals the current source tree', async t => {
   assert.deepEqual(await sourceProblems(packageRoot, publication), []);
   assert.deepEqual(await tarballProblems(packageRoot, publication, report), []);
   assert.deepEqual(report.entries.map(item => item.path), [...publication.package.files].sort());
+});
+
+test('documentation preserves language navigation and rejects broken or unpackaged relative links', async t => {
+  const root = await copyPackage(t), publication = await loadPublication(root);
+  assert.deepEqual(await documentationProblems(root, publication), []);
+  const readme = path.join(root, 'README.md'), original = await fs.readFile(readme, 'utf8');
+  await fs.writeFile(readme, `${original}\n[Missing](missing.md)\n[Source only](package-lock.json)\n`);
+  const problems = await documentationProblems(root, publication);
+  assert.ok(problems.includes('documentation_link_missing:README.md:missing.md'));
+  assert.ok(problems.includes('documentation_link_not_packaged:README.md:package-lock.json'));
+  await fs.writeFile(readme, original);
+  await fs.writeFile(path.join(root, 'README.en.md'), '# English\n\nThe documentation has moved.\n');
+  assert.deepEqual(await documentationProblems(root, publication), [
+    'documentation_language_link_missing:README.en.md:README.md',
+    'documentation_language_link_missing:README.en.md:README.de.md',
+  ]);
+});
+
+test('registry installation recipes select the documented version even when prose mentions other releases', async t => {
+  const root = await copyPackage(t), publication = await loadPublication(root);
+  for (const document of ['README.md', 'README.de.md', 'examples/CI.md']) {
+    const file = path.join(root, document), original = await fs.readFile(file, 'utf8');
+    await fs.appendFile(file, `\nEarlier release: ${publication.package.name}@1.0.1\n`);
+    assert.deepEqual(await sourceProblems(root, publication), []);
+    for (const wrong of ['1.0.1', 'latest', '']) {
+      const changed = original.split('\n').map(line => /\bnpm\s+install\b/u.test(line)
+        ? line.replace(`${publication.package.name}@${publication.package.version}`, `${publication.package.name}${wrong ? `@${wrong}` : ''}`) : line).join('\n');
+      await fs.writeFile(file, changed);
+      assert.ok((await sourceProblems(root, publication)).includes(`install_reference_version_mismatch:${document}`), `${document}: ${wrong || 'unpinned'}`);
+    }
+    await fs.writeFile(file, original);
+  }
 });
 
 test('registry installer excludes development packages and detects a published development shrinkwrap', async t => {

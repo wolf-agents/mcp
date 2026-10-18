@@ -2,14 +2,11 @@
 name: wolf-agents
 description: Run an authorized Wolf-Agents platform scan, resume its result, explicitly redeem an existing paid Studio report right, or download delivered originals through the local Wolf-Agents MCP adapter or authenticated REST API. Use when the user requests those platform operations.
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
   compatibility: Requires configured Wolf-Agents REST access and a local stdio MCP client or Node 24 CI client. Skill discovery and installation are client-specific; no browser-only MCP transport is provided.
 ---
 
-DE: Wolf-Agents misst auf der Plattform. Ein Report wird nur ausdrücklich mit
-einem bestehenden bezahlten Studio-Reportrecht erzeugt.
-
-EN: Measurements run on the platform. Create a report only when explicitly
+Measurements run on the platform. Create a report only when explicitly
 requested, using an existing paid Studio report right.
 
 Use only the user's authorized public targets. Obtain the bearer key from the
@@ -37,7 +34,8 @@ authorization for its exact measurement/edition/context confirmation. Call
 `studio_report_redeem` with the own complete scan ID, offered context and edition,
 `confirm_selection:true`, and the retained report key. It consumes one existing
 paid Studio right at provisioning. It does not charge a card or create a second
-scan. `reports:create` must be explicitly issued; `reports` alone is read-only.
+scan or start checkout. `reports:create` must be explicitly issued; `reports`
+alone is read-only. `scan` and historical `*` keys do not gain creation rights.
 Do not automatically request a report after each scan or invent buyer data.
 
 Poll `report_status`. Preserve the distinction between processing state and
@@ -59,3 +57,8 @@ target/pool timing and monthly quota. Keys expire after 90 days; ordinary scan
 data and scan aliases after seven days. Do not silently restart an old unresolved
 operation after retention. Paid original archives have separate current rights
 and expiry. API-only subscriptions do not grant report rights.
+
+The client package license does not grant API usage or free server access.
+Client publication does not open platform access or sales. Documentation
+language does not change API field names, error codes or report languages; use
+the current choices returned by `report_options`.
