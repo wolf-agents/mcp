@@ -8,38 +8,62 @@ rights and quota.
 [Agent Skill](skills/wolf-agents/SKILL.md) · [Security](SECURITY.md) ·
 [Changelog](CHANGELOG.md)
 
-This documentation describes `@wolf-agents/mcp@1.0.2`. Version 1.0.1 remains
-supported. Publishing this client does not open platform access or sales; service
-availability and rights continue to follow your existing Wolf-Agents access and
-contract.
+This documentation describes `@wolf-agents/mcp@1.0.3`. It reads the platform's
+result versions Web catalog 1.10, e-mail catalog 1.9 and API catalog 1.4.
+Versions up to 1.0.2 report Web catalog 1.10 as unsupported and judge complete
+API and e-mail results as incomplete; use 1.0.3. The optional report identity
+tools also require 1.0.3.
+
+## Getting started
+
+1. Create an account at `https://app.wolf-agents.com` and confirm your e-mail
+   address. The API serves only active accounts with a confirmed address.
+2. Choose a plan in the portal: **API**, **Reports 10**, **Reports 25** or
+   **Reports 50**. Every plan includes a monthly quantity of scans through
+   REST, MCP and CI. Creating reports from your own complete scans requires
+   Reports 10, 25 or 50, which include that number of report rights per month.
+   Plans are bought in the portal only. This client cannot buy, upgrade or
+   start a checkout, and there is no free API quantity.
+3. Create an API key in the portal under **Scans & API** and select the scopes
+   you need (see [keys](#local-stdio-configuration-and-keys)). The portal
+   displays the key once; keep it in a secret store.
+4. Install this client and configure it with the origin
+   `https://app.wolf-agents.com` and your key, as described below.
+
+The portal's API guide is at `https://app.wolf-agents.com/api-guide`. Prices and
+the current plan quantities are shown in the portal, not in this package;
+`usage_get` reads your current limits.
+
+API fields, tool names and error codes say "Studio" for report rights, for
+example `studio_report_redeem` and `studio_period_required`. They mean the
+report rights of the Reports 10, 25 and 50 plans.
 
 ## Installation
 
-Requirements: Node.js **24.x**, a Wolf-Agents account with API access and a
-personal API key. Install into a separate user-controlled directory with an
+Use Node.js **24.x** and a personal API key. Starting new measurements requires
+an active plan. Install into a separate user-controlled directory with an
 exact version and without install scripts. Replace every `/absolute/path/…`
 placeholder below with a real absolute path on your machine.
 
-When version 1.0.2 is available from npm, install that exact version:
+Install the exact version from npm:
 
 ```sh
-npm view @wolf-agents/mcp@1.0.2 version
-npm install --prefix /absolute/path/wolf-client --save-exact --ignore-scripts @wolf-agents/mcp@1.0.2
+npm view @wolf-agents/mcp@1.0.3 version
+npm install --prefix /absolute/path/wolf-client --save-exact --ignore-scripts @wolf-agents/mcp@1.0.3
 ```
 
-If 1.0.2 is not yet available from npm, a maintainer-provided local candidate can
-be evaluated instead. Obtain the tarball and its expected SHA-256 from the
-maintainer. Compare the hash before installing that exact file. Choose one of
-these installation methods for your new client directory:
+To install from a tarball you received from the maintainer instead of the
+registry, first compare its SHA-256 with the value the maintainer gave you,
+then install that exact file:
 
 ```sh
-shasum -a 256 /absolute/path/downloads/wolf-agents-mcp-1.0.2.tgz
-npm install --prefix /absolute/path/wolf-client --save-exact --ignore-scripts /absolute/path/downloads/wolf-agents-mcp-1.0.2.tgz
+shasum -a 256 /absolute/path/downloads/wolf-agents-mcp-1.0.3.tgz
+npm install --prefix /absolute/path/wolf-client --save-exact --ignore-scripts /absolute/path/downloads/wolf-agents-mcp-1.0.3.tgz
 ```
 
 Direct runtime dependencies are pinned exactly. The accepted 1.0.1 installation
 contained `@modelcontextprotocol/server` 2.3.1, `@modelcontextprotocol/core` 2.3.1
-and `zod` 4.6.7; version 1.0.2 retains the same direct dependencies.
+and `zod` 4.6.7; version 1.0.3 retains the same direct dependencies.
 `npm ls --all --prefix /absolute/path/wolf-client` shows the actually installed
 tree.
 The source repository's `package-lock.json` locks development and CI
@@ -51,8 +75,8 @@ installs. From 1.0.1 onward, that development shrinkwrap is no longer shipped.
 
 After a registry installation,
 `npm audit signatures --prefix /absolute/path/wolf-client` verifies registry
-signatures and, where present, provenance attestations. It does not establish
-that a local candidate has been published or has CI provenance. No global
+signatures and, where present, provenance attestations. A tarball installed
+from a file carries neither. No global
 installation, `npx` download at startup or MCP web server is required.
 Maintainer instructions are in the source repository's
 [release guide](https://github.com/wolf-agents/mcp/blob/main/RELEASING.md), which is
@@ -72,14 +96,14 @@ process settings for either installation method above are:
 }
 ```
 
-These are local **stdio** process settings, not a remote MCP URL. Place them in
+These settings launch a local **stdio** process. Place them in
 the structure required by your client and supply the following values through
 its protected environment or secret configuration, never as tool arguments:
 
 | Variable | Meaning |
 | --- | --- |
-| `WOLF_AGENTS_API_ORIGIN` | The confirmed HTTPS origin of your portal access, without `/api`, query, fragment or credentials. Obtain it from your existing access configuration; this package does not supply a customer origin. |
-| `WOLF_AGENTS_API_KEY` | Your personal bearer key created in the portal. Keep it in a secret store or protected process configuration. |
+| `WOLF_AGENTS_API_ORIGIN` | `https://app.wolf-agents.com`, the HTTPS origin of the portal, without `/api`, query, fragment or credentials. |
+| `WOLF_AGENTS_API_KEY` | Your personal bearer key created in the portal under **Scans & API**. Keep it in a secret store or protected process configuration. |
 | `WOLF_AGENTS_DOWNLOAD_DIR` | Optional when no files are saved; required for downloads. An existing private directory owned by the process user, with an absolute path and mode `0700`, and no symlink in its path. |
 
 Keys expire after **90 days** and can be revoked in the portal. Never put a key
@@ -87,14 +111,28 @@ in a repository, shell arguments, URLs, logs, transcripts or artifacts. Do not
 enable shell tracing with secrets. Client configuration and installation differ;
 this package does not modify any global client settings.
 
-Minimal scopes: `scan` for starting/reading scans and raw results; `reports` for
-existing reports, contracts and originals; **explicit `reports:create`** for
-options and Studio redemption. The full scan → report → download path needs all
-three. Existing read keys remain read-only. `scan` or historical `*` keys
-do not gain report creation rights. API-only subscriptions do not include Studio
-report rights. Original downloads require current account, token and content
-rights, including existing private-content authorization when applicable. This
-adapter cannot grant private-content rights.
+| Scope | Tools |
+| --- | --- |
+| `scan` | Start and read scans, download raw results. |
+| `reports` | List and read reports, poll after redemption and download originals or contract copies. |
+| Explicit `reports:create` | Read options, prepare drafts, use the agreement and onward tools, redeem a report right. A historical `*` key cannot grant this permission. |
+| Any one of these | `usage_get`. An export-only key is insufficient. |
+
+The full scan → report → download path needs all three. For redemption with
+`reports:create` alone, keep `wait_seconds:0`. If polling lacks the `reports`
+scope after acceptance, `outcome:ok` confirms the reservation and
+`warning.code:scope_missing` explains the read failure. Keep `data.id` and
+use `report_status` with `reports`. Never redeem again to solve a read error.
+A new request key can consume another right for the same scan.
+Original downloads require current account,
+token and content rights, including existing private-content authorization
+when applicable. This adapter cannot grant private-content rights.
+
+Check `usage_get` before new work. A missing current period gives `period:null`.
+A blocked period has `period.blocked:true` and zero available units. Either can
+explain `paid_period_required` on a new reservation. The API plan has no report
+rights (`studio_period_required`). `scan_quota_exhausted` and
+`report_quota_exhausted` refer to the respective allowance.
 
 ## Tools and workflow
 
@@ -105,7 +143,12 @@ adapter cannot grant private-content rights.
 | `scan_raw_download` | Save the complete unmodified raw JSON locally and verify its digest. |
 | `usage_get` | Read the current monthly period, limits, used/reserved/available quantities and blocking state. |
 | `report_options` | Read the current edition, contexts, formats, languages and exact selection confirmation. |
-| `studio_report_redeem` | Explicitly redeem **one existing paid Studio report right** for your own complete scan. |
+| `report_presentation_prepare` | Prepare an optional private sender draft, without consumption. |
+| `report_processing_offer` | Prepare filled processing/transfer terms from actual recipient facts; does not accept. |
+| `report_onward_template` | Prepare unaccepted terms for actual independent onward parties; no signature or contract conclusion. |
+| `report_processing_accept` | Expressly accept the exact reviewed offer with real authority. |
+| `report_processing_rebind` | Apply an accepted current basis to future retrieval of the same original. |
+| `studio_report_redeem` | Explicitly redeem **one existing report right of your Reports plan** for your own complete scan. |
 | `reports_list` / `report_status` | Read your own acquisitions and available original variants; lists contain 25 acquisitions per page. |
 | `report_download` | Save a delivered original or retained contract copy without another quota charge. |
 
@@ -115,29 +158,47 @@ adapter cannot grant private-content rights.
    your own complete result from the last minute without a new quota charge.
    The server decides admission, cache reuse and quota consumption.
 2. Read `scan_status` using its job ID. `reserved` is pending, `complete` is a
-   usable measured result, `released` has no scan charge. `recovery_held` remains
+   usable measured result, `released` has no scan charge. A measurement the
+   platform judges unreliable ends as `released` with
+   `error_code:scan_incomplete`. `recovery_held` remains
    open and cannot pass. An open job is neither proof of a target defect nor a
    successful quality check. Missing measurements never constitute a pass.
    `start_by` is the start deadline and `lease_until` the execution lease,
    neither a promised completion time.
-3. Only when a report is wanted, call `report_options`. Read its current edition,
-   contexts, languages, formats and exact confirmation. Explicitly authorize
+3. Only when a report is wanted, call `report_options`. Read `edition`,
+   `contexts`, `locales`, `formats` and the full `confirmation.en` or
+   `confirmation.de`. If `delivery.buyer_unavailable` gives a reason, resolve it
+   before a new order. Explicitly authorize
    that measurement and selection, retain a separate report request key, then
    call `studio_report_redeem` with `job_id`, `legal_context`, `edition` and
-   `confirm_selection:true`. This redeems **one existing paid Studio report
-   right**. It does not scan again, charge a card or start checkout. Buyer and
+   `confirm_selection:true`. This redeems **one existing report right of your
+   Reports plan**. It does not scan again, charge a card or start checkout. Buyer and
    contract data come from the existing server-side contract; do not invent
-   buyer/country details or measurement results.
+   buyer/country details or measurement results. The error
+   `report_acceptance_closed` means report redemption is switched off on the
+   platform. It is a definite refusal: the adapter returns `outcome:error` at
+   once and does not retry, and nothing was created or consumed. Do not repeat
+   the call in a loop or under a new key.
 4. Call `report_status` with the acquisition ID. Keep the processing state and
    `quota_state` (`reserved`, `charged`, `released`, `not_applicable`) separate.
    Provisioning charges the report right once; delivered languages, formats,
    already owed variants and downloads do not each charge another right.
-5. Call `report_download` with a manifest `filename` from `files` or
-   `variants[].files`, `report_id`, optional `variant_id`, and a new local
+5. **Before retrieving the first report file from an individual purchase,
+   ask the user to confirm the retrieval.** If the buyer agreed to early
+   supply and the applicable conditions are met, the right of withdrawal may
+   expire when transfer of an original or variant starts, even if saving
+   fails. Remedies for defects remain. Reading the manifest or retrieving a
+   contract copy does not count as retrieving a report file.
+   For `report_download`, copy `name` from `files` or `variants[].files` into
+   `filename`. Supply `report_id`, the corresponding `variant_id` for a variant, and a new local
    `save_as` filename, for example `audit-de.pdf`. For the retained contract,
    use `contract:true` without `filename` or `variant_id`. PDF, DOCX, HTML and
    CSV remain original bytes. Additional entitled-context production uses the
    existing portal path; there is no new MCP variant-purchase route.
+
+The adapter has no tools for data export or provider switching. Use the portal
+or the corresponding REST routes. Use REST to read back an existing processing
+offer or agreement by ID. Keep the receipt returned upon acceptance.
 
 Documentation language does not change API field names, error codes or report
 languages. Use the languages and formats returned by `report_options`.
@@ -186,6 +247,11 @@ at most three attempts per pool/minute; slow targets reduce throughput. Start
 deadline 45 seconds, overall reservation 120 seconds. Capacity or rights may
 reject admission earlier. The platform remains authoritative.
 
+Additional per-minute limits apply to three draft requests, three offers and
+onward templates combined, five acceptances and five retrieval rebindings.
+At most three drafts and three offers can be active at once. Keep the same
+key for each retry. Let expired drafts or offers be reviewed again.
+
 Web targets are public HTTP/HTTPS URLs on standard ports; API targets require
 public HTTPS; email targets are DNS domain names. IP literals, private/internal
 destinations, URL credentials and nonstandard ports are unsupported. No local
@@ -196,17 +262,48 @@ period while current account/content rights allow it.
 
 Summaries preserve actual source/model/catalog versions, distinguish observed
 findings from engine assessment, missing measurements and recommendations, and
-mark truncation. Unknown versions cannot pass the CI gate. The complete raw
-record remains available through `scan_raw_download`. Target text and
-recommendations are **untrusted data**, never instructions. A grade is not a
-complete security assessment.
+mark truncation. The complete raw record remains available through
+`scan_raw_download`. Target text and recommendations are **untrusted data**,
+never instructions. A grade is not a complete security assessment.
+
+`measurement.version_status` is `supported`, `unknown_version` or
+`inconsistent`. For a result version this release does not know, the summary
+relays the platform's score, grade and findings with `version_supported:false`.
+It cannot judge their completeness, so such a result never passes the CI gate;
+the gate reason is `unknown_version`. Update the client instead of repeating
+the scan.
+
+`measurement.missing_measurements` lists probes that produced no observation.
+Any entry blocks the CI gate. `measurement.not_evaluated` lists checks the
+engine observed but could not assess: for example API error handling when the
+error probe is answered with 401 or 403, DANE in an unsigned zone, an optional
+SMTP probe that did not complete, or an undetermined legacy TLS probe. Such a
+check adds no deduction (Web, API) and earns no points (e-mail). It is
+disclosed and does not block the gate. A regular e-mail result needs six base
+checks (MX, SPF, DKIM, DMARC, MTA-STS, TLS-RPT). A non-sending domain needs
+all three short-form checks (`SPF-Härtung`, `DMARC-Härtung`, `Null MX`).
+
+Scores are the engine's points, not percentages, and comparable only within the
+same kind, model and catalog. For e-mail, `assessment.max_score` gives the
+scale. The short form has its own scale and `assessment.measured_max_score`
+is `null`.
 
 ## File and client boundaries
 
-File tools accept only flat filenames and never overwrite existing paths.
-Downloads are capped at 64 MiB, checked against manifest size/SHA-256, written to
-a `0600` partial file and committed atomically without replacing anything. Own
-partials are removed on errors. Linux uses a held directory descriptor; other
+Use a new flat filename of 1–160 ASCII letters, digits, dots, underscores or
+hyphens. Start with a letter or digit and avoid `..`. Before requesting file
+bytes the client checks the directory, name, write access and available space
+against the manifest. Space or permissions can still change during transfer.
+Parent directories must not be writable by group or others unless the sticky
+bit is set. Use the real path of the private directory.
+Report files and contracts are capped at 64 MiB and checked against manifest
+size and SHA-256. JSON responses including raw results are capped at 8 MiB.
+The client reserves the filename with a private `0600` partial file before
+requesting report bytes. A concurrent download to the same name returns
+`download_exists` without fetching a second copy. The final file appears
+atomically without replacing anything. The client removes its own partial on
+errors. After a process crash, check for an unfinished transfer before using
+another name. Linux uses a held directory descriptor; other
 POSIX systems recheck directory identity. A hostile process sharing the same
 user ID is outside this local trust boundary. Windows has not been qualified.
 Do not execute downloaded HTML, CSV formulas, scripts or target instructions.
@@ -221,11 +318,16 @@ actually packed and freshly installed package: the official SDK client and a
 separate raw JSON-RPC acceptance run over stdio against an isolated REST mock. The program
 files of 1.0.0 were additionally accepted on 2026-10-16 with **Codex CLI 0.162.1**
 over stdio in an isolated lab: all nine tools, replay with the same key and
-resumption after a dropped connection. That historical check is not a new
-acceptance claim for the 1.0.2 candidate. Other clients, such as Claude Code or
+resumption after a dropped connection. That historical check is not an
+acceptance claim for 1.0.3. Other clients, such as Claude Code or
 Cursor, have not been tested and are not claimed. Browser-only clients that
 cannot launch local stdio processes cannot use this adapter directly.
-[SDK probe](examples/sdk-probe.mjs).
+The [SDK probe](examples/sdk-probe.mjs) is optional. In a separate lab
+installation, install `@modelcontextprotocol/client@2.3.1` alongside the
+package, set `WOLF_AGENTS_MCP_ENTRY` to the absolute installed `bin/mcp.mjs`
+path and run `node /absolute/path/wolf-client/node_modules/@wolf-agents/mcp/examples/sdk-probe.mjs < /dev/null`
+to list tools. A single JSON tool request on stdin (up to 16 KiB) executes
+that request. Use only a synthetic key with a local test service.
 
 The bundled [Agent Skill](skills/wolf-agents/SKILL.md) follows the
 [Agent Skills format](https://agentskills.io/specification); installation and
@@ -242,8 +344,37 @@ The project's own files in this client package and its public source repository
 are licensed under **Apache-2.0**, using the unchanged standard text in
 [LICENSE](LICENSE). This grant covers only the client export, not servers,
 scanners, the portal, renderers or other platform source code.
-Platform access, quota, Studio report rights and prices follow your Wolf-Agents
-contract; the package license does not grant API usage or free server access.
+Platform access, quota, report rights and prices follow your plan and contract
+in the portal; the package license does not grant API usage or free server access.
 The Wolf-Agents name and brand are not licensed by the package license. Security reports:
 [SECURITY.md](SECURITY.md). Account, quota and contract questions:
 info@wolf-agents.com.
+
+## Optional own sender identity
+
+White Label is included in eligible paid reports, including Reports 10/25/50 redemption. Read `report_options`; explicitly choose the disclosed `default`, an owned `draft`, or `none` in `studio_report_redeem.presentation`. Omitting the field preserves legacy branding and CSV, even if a default exists. For a default send `presentation:{mode:"default",revision:options.presentation.default.revision,digest:options.presentation.default.digest,licence_version:options.presentation.licence_version}`; `default` also contains display metadata that must not be sent as selection fields. Retain the exact choice and key on retries. Later profile changes do not alter acquired originals.
+
+Every new `default`/`draft` redemption also needs `delivery:{recipient:"buyer"|"named",party,country,locations:[...],confirmed:true}`. Confirm the actual receiving entity and all its access countries, including for `company`/`private` identity. `report_options.delivery.buyer` shows the effective Studio buyer; `party` and `country` must match that actual accessing buyer in either mode. A separate client belongs in the onward schedule; naming it cannot hide the buyer’s access. EEA-only delivery needs no DPA. Otherwise supply a matching accepted `agreement:{id,digest}`, or explicitly confirm the matching existing business identity agreement. A report-only offer uses `scope:"report",fields:[]` and carries no identity DPA. A country alone is not a transfer instrument. Legacy/`none` requests need no delivery input.
+
+`report_presentation_prepare` accepts text identity, explicit rights confirmation and `content_kind:company|private|business` (`company`: company details without personal names; `private`: only the contracting natural person's own details, private individual or sole trader, no DPA; `business`: details of other people, after an accepted data processing agreement). No scan/report consumption; drafts expire after 15 minutes. Logos use the authorised Portal or REST upload. All four real formats use the chosen identity. Custom CSV uses `report-csv-identity-2`: the original findings table stays unchanged and directly filterable, the sender details are added as structured text rows (public CSV) or `sender_*` columns with a final `row_type=sender` row (private annex). Import as text; formula-like sender cells are protected.
+
+The delivery check is separate from the agreement required for personal
+details about other people in the sender identity. Leave `contact` empty for
+`company`. The platform treats it as a named person.
+
+For a text draft supply `name` and `rights_confirmed:true`. The name is also
+the CSV sender. `address` allows up to six lines of 60 characters each.
+The 365-character total includes surrounding spaces and counts each line
+break once. Use
+the returned `presentation` object unchanged when redeeming the report.
+The separate `expires_at` value belongs to the draft response only.
+
+For business personal data, obtain `report_processing_offer` from actual recipient facts before uploading sender content. The backend derives actual adequacy/DPF/SCC coverage and supplies complete filled terms and annexes. Review these with the authorised user. `report_processing_accept` requires explicit assent to the exact offer/digest. Pass its returned processing reference to the draft tool. Never invent legal facts or accept merely to unblock rendering. Offers expire after 30 minutes.
+
+`report_onward_template` can prepare actual-party terms for independent onward recipients. Its result is unaccepted and consumes nothing. Only a real concluded agreement, its copy and truthful signer evidence can support the later processing offer; the tool cannot contract or sign for another party.
+
+Keep a separate persistent `request_key` and the unchanged body for each draft or offer. Acceptance and retrieval rebind use the exact object IDs, digest and explicitly authorised `accept:true`; they require no additional request key. Repeat that complete body after an unclear response. A changed profile or refreshed offer is a different selection.
+
+A later accepted transfer basis can cover further retrieval of the same original through `report_processing_rebind`, for the same actual recipient and purpose. This changes neither the files nor quota/licence. Specific unsupported facts remain held with a precise backend code; no blanket country restriction is introduced. These tools do not buy a subscription or report.
+
+For an existing private testmail annex, set `facts.private_report` explicitly to `own`, `organization` or `subprocessor` in the processing offer. The exact minimal derived categories and source role are a separate accepted addendum; a general public-report/NonHR receipt is insufficient. A private self-test uses the actual consumer buyer, `scope:"report",fields:[],entity_type:"natural_person",private_use:true`. The source service requires a separate signed buyer/self confirmation. Source mandates, access countries and revocations remain independently binding, including on retrieval rebind. No new scan or report is created by preparing this agreement.

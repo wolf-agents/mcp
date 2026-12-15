@@ -1,0 +1,469 @@
+{
+ "note": "Engine run: findings present; the error probe returned 401, so the engine did not evaluate error handling (wasAborted).",
+ "chargeable": true,
+ "envelope": {
+  "id": "0a6f7c1e-4b1d-4f0a-9c55-3d2e1f0a0002",
+  "kind": "api",
+  "target": "https://api.fixture.test/v1",
+  "measuredAt": "2026-12-07T09:00:00.000Z",
+  "sourceExpiresAt": "2026-12-14T09:00:00.000Z",
+  "provenance": "fresh",
+  "digest": "de502d70d3ca8ec212dd267f3d835af991e22238c3da593147b234ec8a7a4df7",
+  "versions": {
+   "publicSource": "4b9dd5605c308ba496656625c133be78eab86a5f",
+   "model": "1.4",
+   "catalog": "1.4"
+  }
+ },
+ "result": {
+  "catalogVersion": "1.4",
+  "url": "https://api.fixture.test/v1",
+  "scanTime": "2026-12-07T09:00:00.000Z",
+  "score": {
+   "startScore": 100,
+   "totalDeductions": 19,
+   "finalScore": 81,
+   "deductionsByCategory": {
+    "cors": 0,
+    "tls": 0,
+    "headers": 1,
+    "errorHandling": 0,
+    "serverInfo": 18,
+    "rateLimit": 0,
+    "httpMethods": 0
+   },
+   "gradeCapped": false
+  },
+  "grade": {
+   "grade": "A-",
+   "label": "Gut",
+   "color": "#84cc16",
+   "description": "Gute passive API-Konfigurationssignale im geprüften Scope"
+  },
+  "cors": {
+   "isConfigured": true,
+   "allowOrigin": "*",
+   "hasWildcard": true,
+   "hasWildcardWithCredentials": false,
+   "hasOriginReflection": false,
+   "acceptsNullOrigin": false,
+   "allowMethods": [
+    "GET",
+    "POST"
+   ],
+   "allowHeaders": [],
+   "allowCredentials": false,
+   "maxAge": null,
+   "quality": "good",
+   "findings": [
+    {
+     "id": "cors-wildcard",
+     "category": "cors",
+     "severity": "info",
+     "technical": {
+      "title": "CORS: Wildcard Origin",
+      "description": "Access-Control-Allow-Origin: * erlaubt Browsern das Lesen der Antwort ohne Credentials von jeder Herkunft. Für bewusst öffentliche API-Daten ist dies eine übliche Konfiguration und kein belegter Sicherheitsmangel.",
+      "recommendation": "Prüfen Sie, ob diese Daten öffentlich lesbar sein sollen. Falls ja, kann * bleiben. Schützen Sie vertrauliche Daten mit Authentifizierung und Berechtigungen; für eingeschränkte Browser-Nutzung verwenden Sie eine konkrete Origin-Allowlist.",
+      "cweId": "CWE-942"
+     },
+     "business": {
+      "title": "Jede Website kann Daten von Ihrer API abrufen",
+      "description": "Die API erlaubt beliebigen Webseiten, ihre öffentliche Antwort im Browser zu lesen. Das kann für offene Daten beabsichtigt sein; eine Preisgabe geschützter Daten ist damit nicht belegt.",
+      "impact": "Bei absichtlich öffentlichen Daten kein zusätzlicher Sicherheitsmangel. Vertrauliche Daten benötigen unabhängig von CORS eine Zugriffskontrolle.",
+      "recommendation": "Prüfen Sie, ob der Wildcard beabsichtigt ist (z.B. für öffentliche APIs). Falls nicht, implementieren Sie eine Whitelist."
+     },
+     "compliance": {
+      "owasp": [
+       "API8:2023"
+      ]
+     },
+     "deductionPoints": 0,
+     "_detectedValue": "*"
+    }
+   ]
+  },
+  "rateLimit": {
+   "isConfigured": false,
+   "limit": null,
+   "remaining": null,
+   "reset": null,
+   "ietfLimit": null,
+   "ietfPolicy": null,
+   "rateLimitField": null,
+   "httpStatus": 200,
+   "retryAfter": null,
+   "type": "none",
+   "quality": "missing",
+   "findings": [
+    {
+     "id": "no-rate-limiting",
+     "category": "rateLimit",
+     "severity": "info",
+     "technical": {
+      "title": "Keine Rate-Limit-Header erkannt",
+      "description": "In der Antwort wurden keine unterstützten Rate-Limit-Signale erkannt. Daraus lässt sich nicht ableiten, ob eine Drosselung fehlt: Limits können unsichtbar, nutzerabhängig oder erst bei Überschreitung erkennbar sein.",
+      "recommendation": "Prüfen und dokumentieren Sie vorhandene Quoten und den Client-Backoff. Der aktive IETF-Entwurf draft-ietf-httpapi-ratelimit-headers-11 (23.05.2026) verwendet RateLimit und RateLimit-Policy; er ist noch kein RFC. Retry-After kann bei HTTP 429 die Wartezeit als Sekunden oder HTTP-Datum nennen.",
+      "cweId": "CWE-770"
+     },
+     "business": {
+      "title": "Drosselung aus dieser Antwort nicht ableitbar",
+      "description": "Der Check kann vorhandene Drosselung aus dieser Antwort nicht erkennen. Dies ist ein Informationshinweis ohne Punktabzug; die Wirksamkeit von Limits wurde nicht getestet.",
+      "impact": "Nur falls wirksame Begrenzungen fehlen, können automatisierte Anfragen Kosten oder Überlastung verursachen. Dieser Scan weist das Fehlen solcher Begrenzungen nicht nach.",
+      "recommendation": "Lassen Sie vorhandene Limits und ihre Ausnahmen anhand der Gateway- oder Anwendungskonfiguration prüfen. Wählen Sie Quoten passend zu Ressourcenbedarf, Nutzeridentität und Geschäftsablauf; ein universelles Anfragenlimit gibt es nicht."
+     },
+     "compliance": {
+      "owasp": [
+       "API4:2023"
+      ]
+     },
+     "deductionPoints": 0,
+     "_attackScenario": "api-dos-attack"
+    }
+   ]
+  },
+  "serverInfo": {
+   "serverHeader": "nginx/1.18.0",
+   "serverVersion": {
+    "product": "nginx",
+    "version": "1.18.0",
+    "fullString": "nginx/1.18.0"
+   },
+   "poweredBy": "Express",
+   "cpeString": "cpe:2.3:a:f5:nginx:1.18.0:*:*:*:*:*:*:*",
+   "knownCves": [
+    {
+     "id": "CVE-2021-23017",
+     "severity": "high",
+     "cvssScore": 7.7,
+     "description": "DNS resolver off-by-one heap write allows crash or code execution via crafted DNS response",
+     "publishedDate": "2021-06-01"
+    },
+    {
+     "id": "CVE-2022-41741",
+     "severity": "high",
+     "cvssScore": 7.8,
+     "description": "Memory corruption in mp4 module allows local code execution via crafted mp4 file",
+     "publishedDate": "2022-10-19"
+    },
+    {
+     "id": "CVE-2024-7347",
+     "severity": "medium",
+     "cvssScore": 4.7,
+     "description": "Out-of-bounds read in ngx_http_mp4_module when processing a crafted mp4 file may crash the worker process (requires the mp4 directive enabled; not compiled in by default)",
+     "publishedDate": "2024-08-14"
+    }
+   ],
+   "versionExposed": true,
+   "quality": "weak",
+   "findings": [
+    {
+     "id": "server-version-exposed",
+     "category": "serverInfo",
+     "severity": "low",
+     "technical": {
+      "title": "Server-Version exponiert",
+      "description": "Der Server-Header enthält Versionsinformationen: \"nginx/1.18.0\". Erkannter Server: nginx v1.18.0.",
+      "recommendation": "Minimieren Sie den Server-Header:\n- nginx: server_tokens off;\n- Apache: ServerTokens Prod + ServerSignature Off\n- IIS: Remove Server header via URL Rewrite\n- Express: app.disable('x-powered-by')",
+      "cweId": "CWE-200"
+     },
+     "business": {
+      "title": "Angreifer können gezielt nach Schwachstellen suchen",
+      "description": "Die exponierte Server-Version ermöglicht es Angreifern, gezielt nach bekannten Sicherheitslücken (CVEs) für diese spezifische Version zu suchen.",
+      "impact": "Erhöhtes Angriffsrisiko bei bekannten Vulnerabilities, vereinfachte Reconnaissance für Angreifer",
+      "recommendation": "Konfigurieren Sie Ihren Webserver, um keine Versionsinformationen preiszugeben. Dies ist eine einfache Änderung mit sofortiger Wirkung."
+     },
+     "compliance": {
+      "owasp": [
+       "API8:2023"
+      ]
+     },
+     "deductionPoints": 5,
+     "_attackScenario": "version-fingerprinting",
+     "_detectedValue": "nginx/1.18.0"
+    },
+    {
+     "id": "powered-by-exposed",
+     "category": "serverInfo",
+     "severity": "low",
+     "technical": {
+      "title": "X-Powered-By Header exponiert",
+      "description": "Der X-Powered-By Header verrät die verwendete Technologie: \"Express\" (erkannt: EXPRESS).",
+      "recommendation": "Entfernen Sie den X-Powered-By Header:\n- PHP: expose_php = Off in php.ini\n- Express: app.disable('x-powered-by')\n- ASP.NET: <httpRuntime enableVersionHeader=\"false\" />\n- Django/Flask: Wird nicht standardmäßig gesendet",
+      "cweId": "CWE-200"
+     },
+     "business": {
+      "title": "Verwendete Technologie ist öffentlich sichtbar",
+      "description": "Die Information über die verwendete Technologie hilft Angreifern, gezielte Angriffe vorzubereiten.",
+      "impact": "Erhöhtes Angriffsrisiko, vereinfachte Reconnaissance",
+      "recommendation": "Entfernen Sie den Header in Ihrer Server-Konfiguration. Aufwand: Wenige Minuten."
+     },
+     "compliance": {
+      "owasp": [
+       "API8:2023"
+      ]
+     },
+     "deductionPoints": 5,
+     "_attackScenario": "version-fingerprinting",
+     "_detectedValue": "Express"
+    },
+    {
+     "id": "known-cve",
+     "category": "serverInfo",
+     "severity": "high",
+     "technical": {
+      "title": "3 möglicherweise passende Schwachstelle(n) für nginx 1.18.0",
+      "description": "Die anhand des Server-Headers erkannte Version stimmt mit 3 bekannten CVE-Versionsbereichen überein: CVE-2021-23017 (CVSS 7.7), CVE-2022-41741 (CVSS 7.8), CVE-2024-7347 (CVSS 4.7). Dieser Treffer ist rein versionsbasiert und beweist keine aktive Verwundbarkeit — Distributionen wie Debian/Ubuntu/RHEL patchen Sicherheitslücken oft per Backport, ohne die Versionsnummer zu ändern.",
+      "recommendation": "Prüfen Sie Ihren tatsächlichen Patch-Stand (z.B. via Paketmanager-Changelog) gegen die genannten CVE-IDs, bevor Sie handeln. Falls kein Backport vorliegt: Aktualisieren Sie nginx auf die neueste Version.",
+      "cweId": "CWE-1035",
+      "cveIds": [
+       "CVE-2021-23017",
+       "CVE-2022-41741",
+       "CVE-2024-7347"
+      ],
+      "cvssScore": 7.8
+     },
+     "business": {
+      "title": "Server-Version passt zu bekannten Sicherheitslücken (Versionsabgleich)",
+      "description": "Die anhand des Server-Headers erkannte Version von nginx fällt in den Versionsbereich von 3 öffentlich bekannten Schwachstelle(n). Ob die Lücke tatsächlich besteht, hängt vom echten Patch-Stand ab, den ein passiver Header-Scan nicht sehen kann.",
+      "impact": "Falls kein Vendor-/Distributions-Patch eingespielt wurde: mögliche gezielte Exploitation bis hin zu Remote Code Execution. Bei Linux-Distributionen mit Backports ist die Lücke oft bereits geschlossen.",
+      "recommendation": "Prüfen Sie zunächst den tatsächlichen Patch-Stand. Aktualisieren Sie andernfalls zeitnah — eine der effektivsten Sicherheitsmaßnahmen."
+     },
+     "compliance": {
+      "owasp": [
+       "API8:2023"
+      ]
+     },
+     "deductionPoints": 20,
+     "_attackScenario": "cve-exploitation-timeline",
+     "_detectedValue": "CVE-2021-23017, CVE-2022-41741, CVE-2024-7347"
+    }
+   ]
+  },
+  "httpMethods": {
+   "allowedMethods": [
+    "GET",
+    "POST",
+    "OPTIONS"
+   ],
+   "traceEnabled": false,
+   "trackEnabled": false,
+   "optionsSupported": true,
+   "dangerousMethods": [],
+   "quality": "good",
+   "findings": []
+  },
+  "apiHeaders": {
+   "responseStatus": 200,
+   "hasNosniff": false,
+   "cacheControl": null,
+   "isCacheable": false,
+   "contentType": "application/json; charset=utf-8",
+   "hasProperContentType": true,
+   "quality": "good",
+   "findings": [
+    {
+     "id": "missing-nosniff",
+     "category": "headers",
+     "severity": "low",
+     "technical": {
+      "title": "X-Content-Type-Options: nosniff fehlt",
+      "description": "Der X-Content-Type-Options Header ist nicht auf \"nosniff\" gesetzt. Browser könnten den Content-Type raten (MIME-Sniffing), was zu Sicherheitsproblemen führen kann.",
+      "recommendation": "Setzen Sie den Header: X-Content-Type-Options: nosniff",
+      "cweId": "CWE-16"
+     },
+     "business": {
+      "title": "Browser-Sicherheitsfunktion nicht aktiviert",
+      "description": "Ohne diesen Header könnten Browser versuchen, den Dateityp zu erraten, was zu unbeabsichtigter Skriptausführung führen kann.",
+      "impact": "Potenzielle XSS-Angriffe durch MIME-Type-Confusion",
+      "recommendation": "Fügen Sie den Header in Ihrer Server-Konfiguration hinzu. Einmalige Änderung ohne Risiko."
+     },
+     "compliance": {
+      "owasp": [
+       "API8:2023"
+      ]
+     },
+     "deductionPoints": 5
+    }
+   ]
+  },
+  "errorHandling": {
+   "statusCode": 401,
+   "leakages": [],
+   "hasStackTrace": false,
+   "hasDatabaseError": false,
+   "hasInternalPath": false,
+   "wasAborted": true,
+   "quality": "not_tested",
+   "findings": []
+  },
+  "allFindings": [
+   {
+    "id": "cors-wildcard",
+    "category": "cors",
+    "severity": "info",
+    "technical": {
+     "title": "CORS: Wildcard Origin",
+     "description": "Access-Control-Allow-Origin: * erlaubt Browsern das Lesen der Antwort ohne Credentials von jeder Herkunft. Für bewusst öffentliche API-Daten ist dies eine übliche Konfiguration und kein belegter Sicherheitsmangel.",
+     "recommendation": "Prüfen Sie, ob diese Daten öffentlich lesbar sein sollen. Falls ja, kann * bleiben. Schützen Sie vertrauliche Daten mit Authentifizierung und Berechtigungen; für eingeschränkte Browser-Nutzung verwenden Sie eine konkrete Origin-Allowlist.",
+     "cweId": "CWE-942"
+    },
+    "business": {
+     "title": "Jede Website kann Daten von Ihrer API abrufen",
+     "description": "Die API erlaubt beliebigen Webseiten, ihre öffentliche Antwort im Browser zu lesen. Das kann für offene Daten beabsichtigt sein; eine Preisgabe geschützter Daten ist damit nicht belegt.",
+     "impact": "Bei absichtlich öffentlichen Daten kein zusätzlicher Sicherheitsmangel. Vertrauliche Daten benötigen unabhängig von CORS eine Zugriffskontrolle.",
+     "recommendation": "Prüfen Sie, ob der Wildcard beabsichtigt ist (z.B. für öffentliche APIs). Falls nicht, implementieren Sie eine Whitelist."
+    },
+    "compliance": {
+     "owasp": [
+      "API8:2023"
+     ]
+    },
+    "deductionPoints": 0,
+    "_detectedValue": "*"
+   },
+   {
+    "id": "no-rate-limiting",
+    "category": "rateLimit",
+    "severity": "info",
+    "technical": {
+     "title": "Keine Rate-Limit-Header erkannt",
+     "description": "In der Antwort wurden keine unterstützten Rate-Limit-Signale erkannt. Daraus lässt sich nicht ableiten, ob eine Drosselung fehlt: Limits können unsichtbar, nutzerabhängig oder erst bei Überschreitung erkennbar sein.",
+     "recommendation": "Prüfen und dokumentieren Sie vorhandene Quoten und den Client-Backoff. Der aktive IETF-Entwurf draft-ietf-httpapi-ratelimit-headers-11 (23.05.2026) verwendet RateLimit und RateLimit-Policy; er ist noch kein RFC. Retry-After kann bei HTTP 429 die Wartezeit als Sekunden oder HTTP-Datum nennen.",
+     "cweId": "CWE-770"
+    },
+    "business": {
+     "title": "Drosselung aus dieser Antwort nicht ableitbar",
+     "description": "Der Check kann vorhandene Drosselung aus dieser Antwort nicht erkennen. Dies ist ein Informationshinweis ohne Punktabzug; die Wirksamkeit von Limits wurde nicht getestet.",
+     "impact": "Nur falls wirksame Begrenzungen fehlen, können automatisierte Anfragen Kosten oder Überlastung verursachen. Dieser Scan weist das Fehlen solcher Begrenzungen nicht nach.",
+     "recommendation": "Lassen Sie vorhandene Limits und ihre Ausnahmen anhand der Gateway- oder Anwendungskonfiguration prüfen. Wählen Sie Quoten passend zu Ressourcenbedarf, Nutzeridentität und Geschäftsablauf; ein universelles Anfragenlimit gibt es nicht."
+    },
+    "compliance": {
+     "owasp": [
+      "API4:2023"
+     ]
+    },
+    "deductionPoints": 0,
+    "_attackScenario": "api-dos-attack"
+   },
+   {
+    "id": "server-version-exposed",
+    "category": "serverInfo",
+    "severity": "low",
+    "technical": {
+     "title": "Server-Version exponiert",
+     "description": "Der Server-Header enthält Versionsinformationen: \"nginx/1.18.0\". Erkannter Server: nginx v1.18.0.",
+     "recommendation": "Minimieren Sie den Server-Header:\n- nginx: server_tokens off;\n- Apache: ServerTokens Prod + ServerSignature Off\n- IIS: Remove Server header via URL Rewrite\n- Express: app.disable('x-powered-by')",
+     "cweId": "CWE-200"
+    },
+    "business": {
+     "title": "Angreifer können gezielt nach Schwachstellen suchen",
+     "description": "Die exponierte Server-Version ermöglicht es Angreifern, gezielt nach bekannten Sicherheitslücken (CVEs) für diese spezifische Version zu suchen.",
+     "impact": "Erhöhtes Angriffsrisiko bei bekannten Vulnerabilities, vereinfachte Reconnaissance für Angreifer",
+     "recommendation": "Konfigurieren Sie Ihren Webserver, um keine Versionsinformationen preiszugeben. Dies ist eine einfache Änderung mit sofortiger Wirkung."
+    },
+    "compliance": {
+     "owasp": [
+      "API8:2023"
+     ]
+    },
+    "deductionPoints": 5,
+    "_attackScenario": "version-fingerprinting",
+    "_detectedValue": "nginx/1.18.0"
+   },
+   {
+    "id": "powered-by-exposed",
+    "category": "serverInfo",
+    "severity": "low",
+    "technical": {
+     "title": "X-Powered-By Header exponiert",
+     "description": "Der X-Powered-By Header verrät die verwendete Technologie: \"Express\" (erkannt: EXPRESS).",
+     "recommendation": "Entfernen Sie den X-Powered-By Header:\n- PHP: expose_php = Off in php.ini\n- Express: app.disable('x-powered-by')\n- ASP.NET: <httpRuntime enableVersionHeader=\"false\" />\n- Django/Flask: Wird nicht standardmäßig gesendet",
+     "cweId": "CWE-200"
+    },
+    "business": {
+     "title": "Verwendete Technologie ist öffentlich sichtbar",
+     "description": "Die Information über die verwendete Technologie hilft Angreifern, gezielte Angriffe vorzubereiten.",
+     "impact": "Erhöhtes Angriffsrisiko, vereinfachte Reconnaissance",
+     "recommendation": "Entfernen Sie den Header in Ihrer Server-Konfiguration. Aufwand: Wenige Minuten."
+    },
+    "compliance": {
+     "owasp": [
+      "API8:2023"
+     ]
+    },
+    "deductionPoints": 5,
+    "_attackScenario": "version-fingerprinting",
+    "_detectedValue": "Express"
+   },
+   {
+    "id": "known-cve",
+    "category": "serverInfo",
+    "severity": "high",
+    "technical": {
+     "title": "3 möglicherweise passende Schwachstelle(n) für nginx 1.18.0",
+     "description": "Die anhand des Server-Headers erkannte Version stimmt mit 3 bekannten CVE-Versionsbereichen überein: CVE-2021-23017 (CVSS 7.7), CVE-2022-41741 (CVSS 7.8), CVE-2024-7347 (CVSS 4.7). Dieser Treffer ist rein versionsbasiert und beweist keine aktive Verwundbarkeit — Distributionen wie Debian/Ubuntu/RHEL patchen Sicherheitslücken oft per Backport, ohne die Versionsnummer zu ändern.",
+     "recommendation": "Prüfen Sie Ihren tatsächlichen Patch-Stand (z.B. via Paketmanager-Changelog) gegen die genannten CVE-IDs, bevor Sie handeln. Falls kein Backport vorliegt: Aktualisieren Sie nginx auf die neueste Version.",
+     "cweId": "CWE-1035",
+     "cveIds": [
+      "CVE-2021-23017",
+      "CVE-2022-41741",
+      "CVE-2024-7347"
+     ],
+     "cvssScore": 7.8
+    },
+    "business": {
+     "title": "Server-Version passt zu bekannten Sicherheitslücken (Versionsabgleich)",
+     "description": "Die anhand des Server-Headers erkannte Version von nginx fällt in den Versionsbereich von 3 öffentlich bekannten Schwachstelle(n). Ob die Lücke tatsächlich besteht, hängt vom echten Patch-Stand ab, den ein passiver Header-Scan nicht sehen kann.",
+     "impact": "Falls kein Vendor-/Distributions-Patch eingespielt wurde: mögliche gezielte Exploitation bis hin zu Remote Code Execution. Bei Linux-Distributionen mit Backports ist die Lücke oft bereits geschlossen.",
+     "recommendation": "Prüfen Sie zunächst den tatsächlichen Patch-Stand. Aktualisieren Sie andernfalls zeitnah — eine der effektivsten Sicherheitsmaßnahmen."
+    },
+    "compliance": {
+     "owasp": [
+      "API8:2023"
+     ]
+    },
+    "deductionPoints": 20,
+    "_attackScenario": "cve-exploitation-timeline",
+    "_detectedValue": "CVE-2021-23017, CVE-2022-41741, CVE-2024-7347"
+   },
+   {
+    "id": "missing-nosniff",
+    "category": "headers",
+    "severity": "low",
+    "technical": {
+     "title": "X-Content-Type-Options: nosniff fehlt",
+     "description": "Der X-Content-Type-Options Header ist nicht auf \"nosniff\" gesetzt. Browser könnten den Content-Type raten (MIME-Sniffing), was zu Sicherheitsproblemen führen kann.",
+     "recommendation": "Setzen Sie den Header: X-Content-Type-Options: nosniff",
+     "cweId": "CWE-16"
+    },
+    "business": {
+     "title": "Browser-Sicherheitsfunktion nicht aktiviert",
+     "description": "Ohne diesen Header könnten Browser versuchen, den Dateityp zu erraten, was zu unbeabsichtigter Skriptausführung führen kann.",
+     "impact": "Potenzielle XSS-Angriffe durch MIME-Type-Confusion",
+     "recommendation": "Fügen Sie den Header in Ihrer Server-Konfiguration hinzu. Einmalige Änderung ohne Risiko."
+    },
+    "compliance": {
+     "owasp": [
+      "API8:2023"
+     ]
+    },
+    "deductionPoints": 5
+   }
+  ],
+  "appliedGradeCaps": [],
+  "rawHeaders": {
+   "server": "nginx/1.18.0",
+   "x-powered-by": "Express"
+  },
+  "scanReliability": "normal",
+  "analyzerReachability": {
+   "unreachable": 0,
+   "total": 6
+  },
+  "meta": {
+   "scanDurationMs": 0,
+   "ssrfChecked": true,
+   "resolvedIp": "198.51.100.20"
+  }
+ }
+}

@@ -2,7 +2,7 @@
   "schema": "wolf-agents-mcp-publication-1",
   "package": {
     "name": "@wolf-agents/mcp",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "registry": "https://registry.npmjs.org/",
     "files": [
       "CHANGELOG.md",
@@ -22,6 +22,7 @@
       "src/config.mjs",
       "src/errors.mjs",
       "src/files.mjs",
+      "src/presentation.mjs",
       "src/server.mjs",
       "src/summary.mjs"
     ]

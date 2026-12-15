@@ -1,0 +1,79 @@
+{
+ "note": "Engine run: domain that declares it sends no mail (null MX, SPF -all, DMARC reject). The engine uses its short result form for such domains.",
+ "chargeable": true,
+ "envelope": {
+  "id": "0a6f7c1e-4b1d-4f0a-9c55-3d2e1f0a0014",
+  "kind": "email",
+  "target": "parked.test",
+  "measuredAt": "2026-12-07T09:00:00.000Z",
+  "sourceExpiresAt": "2026-12-14T09:00:00.000Z",
+  "provenance": "fresh",
+  "digest": "6738570014b74ca2228f105e0975e736ca8f7452958126726c9a23a82c821474",
+  "gatewayDigest": "2e003a640f94693340dbbcdda95f485208b80fb573d7f5d60a239c9e9d798957",
+  "versions": {
+   "publicSource": "4b9dd5605c308ba496656625c133be78eab86a5f",
+   "model": "1.10",
+   "catalog": "1.9"
+  }
+ },
+ "result": {
+  "domain": "parked.test",
+  "catalogVersion": "1.9",
+  "interpretationVersion": "1.9",
+  "dnsMeasurementVersion": "1.0",
+  "scanTime": "2026-12-07T09:00:00.000Z",
+  "totalScore": 30,
+  "maxScore": 30,
+  "baseScore": 30,
+  "maxBaseScore": 30,
+  "bonusScore": 0,
+  "maxBonusScore": 0,
+  "grade": "A+",
+  "gradeLabel": "Vollständig gehärtet",
+  "gradeColor": "#064e3b",
+  "assessment": "Vollständig gehärtet. Alle drei empfohlenen DNS-Einträge (SPF -all, DMARC reject, Null MX) sind korrekt konfiguriert. Damit ist die Domainkonfiguration gehärtet; Empfängerentscheidungen, missbrauchte Konten und ähnlich geschriebene Absenderdomains sind nicht abgedeckt.",
+  "checks": [
+   {
+    "name": "SPF-Härtung",
+    "status": "pass",
+    "score": 10,
+    "maxScore": 10,
+    "headline": "SPF-Härtung aktiv",
+    "description": "SPF-Record mit explizitem Deny-All gefunden: v=spf1 -all",
+    "details": {
+     "record": "v=spf1 -all"
+    }
+   },
+   {
+    "name": "DMARC-Härtung",
+    "status": "pass",
+    "score": 10,
+    "maxScore": 10,
+    "headline": "DMARC-Härtung aktiv (p=reject)",
+    "description": "DMARC-Policy weist empfangende Server an, gefälschte E-Mails abzuweisen.",
+    "details": {
+     "record": "v=DMARC1; p=reject",
+     "policy": "reject"
+    }
+   },
+   {
+    "name": "Null MX",
+    "status": "pass",
+    "score": 10,
+    "maxScore": 10,
+    "headline": "Null MX konfiguriert (RFC 7505)",
+    "description": "Der Null MX-Record signalisiert, dass diese Domain keine E-Mails empfängt.",
+    "details": {
+     "records": [
+      {
+       "priority": 0,
+       "host": ""
+      }
+     ]
+    }
+   }
+  ],
+  "gradeCaps": [],
+  "nonSendingDomain": true
+ }
+}

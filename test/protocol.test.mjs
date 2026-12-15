@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Client } from '@modelcontextprotocol/client';
+import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
-import { createServer } from 'node:http';
 import { promisify } from 'node:util';
 import { execFile } from 'node:child_process';
 import * as fs from 'node:fs/promises';
@@ -10,10 +9,162 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { sha256 } from '../src/files.mjs';
+import { createServer } from '../src/server.mjs';
+import { WolfClient } from '../src/client.mjs';
+import { restFixture } from '../scripts/acceptance.mjs';
 
 const exec = promisify(execFile);
 const packageRoot = fileURLToPath(new URL('..', import.meta.url));
 const jobId = '3bedee90-60c5-4648-84cc-7ecbcbe29b56', reportId = '59c7fe8e-393c-4c28-9694-553c9c718d5b';
+const foreignId = 'acb76b1d-8896-47e3-a3f3-18b69e906463';
+
+async function localTools(t, fetchImpl) {
+  const [caller, adapter] = InMemoryTransport.createLinkedPair();
+  const config = { origin: 'https://portal.example.test', token: 'synthetic-only-token' };
+  const server = createServer(config, new WolfClient(config, { fetchImpl, maxRetries: 0 }));
+  const client = new Client({ name: 'local-tool-tests', version: '1.0.0' });
+  t.after(async () => { await client.close(); await server.close(); });
+  await server.connect(adapter);
+  await client.connect(caller);
+  return client;
+}
+
+test('only the report file tool flags a possible retrieval consequence', async t => {
+  const client = await localTools(t, () => assert.fail('listing tools makes no request'));
+  const { tools } = await client.listTools();
+  const byName = name => tools.find(tool => tool.name === name).annotations;
+  assert.equal(byName('report_download').destructiveHint, true);
+  for (const name of ['report_status', 'reports_list', 'scan_raw_download'])
+    assert.equal(byName(name).destructiveHint, false);
+});
+
+test('a sender address allows six full lines and preserves the exact draft input on replay', async t => {
+  const seen = [];
+  const client = await localTools(t, async (_, init) => {
+    seen.push(JSON.parse(init.body).address);
+    return Response.json({ sender: 'Synthetic' }, { status: 201 });
+  });
+  const draft = address => client.callTool({ name: 'report_presentation_prepare', arguments: {
+    request_key: 'synthetic-draft-0001', name: 'Synthetic', content_kind: 'company', rights_confirmed: true, address,
+  } });
+  const lines = Array(6).fill('X'.repeat(60));
+  for (const address of [lines.join('\n'), lines.join('\r\n')]) {
+    assert.equal((await draft(address)).structuredContent?.outcome, 'ok');
+    assert.equal(seen.at(-1), address);
+  }
+  for (const address of ['X'.repeat(61), Array(7).fill('X').join('\n')]) assert.equal((await draft(address)).isError, true);
+  assert.equal(seen.length, 2);
+});
+
+test('sender address bounds include padding before trimming and preserve Unicode and CRLF', async t => {
+  const sent = [];
+  const client = await localTools(t, async (_, init) => {
+    sent.push(JSON.parse(init.body).address);
+    return Response.json({ sender: 'Synthetic' }, { status: 201 });
+  });
+  const draft = address => client.callTool({ name: 'report_presentation_prepare', arguments: {
+    request_key: 'synthetic-bounded-address', name: 'Synthetic', content_kind: 'company', rights_confirmed: true, address,
+  } });
+  const full = Array(6).fill('𐐀'.repeat(60)).join('\r\n');
+  for (const address of [full, 'A'.padEnd(365)]) assert.equal((await draft(address)).structuredContent?.outcome, 'ok');
+  for (const address of ['A'.padEnd(366), ' ' + full, ' '.repeat(100_000) + 'A'])
+    assert.equal((await draft(address)).isError, true);
+  assert.deepEqual(sent, [full, 'A'.padEnd(365)]);
+});
+
+test('processing offers carry up to eight onward schedules with their locations and contract fields', async t => {
+  const { whiteLabel: { facts } } = restFixture('synthetic-only-token');
+  const copy = 'Synthetic transport fixture only';
+  const recipient = facts.onward[0];
+  facts.onward = Array.from({ length: 8 }, (_, i) => ({
+    ...recipient, party: 'Synthetic processor ' + i, role: 'processor', controller: facts.controller, instruction: facts.instruction,
+    locations: ['DE', 'AT', 'IT', 'FR', 'ES', 'PT', 'BE', 'NL'],
+    contract: { locale: 'en', copy, sha256: sha256(copy), effective_date: '2026-10-17', reference: 'Synthetic reference',
+      first_signer: 'Synthetic first', second_signer: 'Synthetic second', signature_evidence: copy, confirmed: true },
+  }));
+  const sent = [];
+  const client = await localTools(t, async (_, init) => {
+    sent.push(JSON.parse(init.body).facts);
+    return Response.json({ accepted: false }, { status: 201 });
+  });
+  const offer = () => client.callTool({ name: 'report_processing_offer', arguments: { request_key: 'test-onward-1', facts } });
+  assert.equal((await offer()).structuredContent?.outcome, 'ok');
+  assert.deepEqual(sent, [facts]);
+  facts.onward.push(recipient);
+  assert.equal((await offer()).isError, true);
+  assert.equal(sent.length, 1);
+});
+
+test('a completed scan replay includes the result, and a pending read retains its job ID and request key', async t => {
+  const { job } = restFixture('synthetic-only-token');
+  const { result, ...metadata } = job;
+  let busy = false, reads = 0;
+  const client = await localTools(t, async (url, init) => {
+    if (init.method === 'POST') return Response.json(metadata, { status: 202 });
+    assert.equal(url.pathname, `/api/jobs/${job.id}`);
+    reads++;
+    return busy ? Response.json({ code: 'rate_limited' }, { status: 429 }) : Response.json(job);
+  });
+  const args = { kind: job.kind, target: job.target, request_key: 'scan-replay-001', fresh: false };
+  const start = () => client.callTool({ name: 'scan_start', arguments: args }).then(response => response.structuredContent);
+  const first = await start();
+  assert.equal(first.data.measurement.digest, result.digest);
+  assert.equal(first.data.assessment.score, 90);
+  busy = true;
+  const pending = await start();
+  assert.equal(pending.outcome, 'open');
+  assert.equal(pending.data.job_id, job.id);
+  assert.equal(pending.request_key, args.request_key);
+  assert.equal(pending.error.code, 'rate_limited');
+  assert.equal(reads, 2);
+});
+
+test('after redemption a missing read scope is a warning on the successful reservation', async t => {
+  const calls = [];
+  const client = await localTools(t, async (url, init) => {
+    calls.push([init.method, url.pathname]);
+    return init.method === 'POST'
+      ? Response.json({ id: reportId, state: 'reserved', quota_state: 'reserved' }, { status: 202 })
+      : Response.json({ code: 'scope_missing' }, { status: 403 });
+  });
+  const args = { request_key: 'report-scope-001', job_id: jobId, legal_context: 'none', edition: 'test',
+    confirm_selection: true, wait_seconds: 4 };
+  const response = await client.callTool({ name: 'studio_report_redeem', arguments: args });
+  const reply = response.structuredContent;
+  assert.equal(reply.outcome, 'ok');
+  assert.ok(!response.isError);
+  assert.equal(reply.error, undefined);
+  assert.equal(reply.warning.code, 'scope_missing');
+  assert.equal(reply.warning.status, 403);
+  assert.equal(reply.warning.required_scope, 'reports');
+  assert.match(reply.warning.message, /report_status.*reports/u);
+  assert.match(reply.warning.message, /do not redeem again/iu);
+  assert.equal(reply.data?.id, reportId);
+  assert.equal(reply.data.state, 'reserved');
+  assert.equal(reply.data.quota_state, 'reserved');
+  assert.equal(reply.request_key, args.request_key);
+  assert.deepEqual(JSON.parse(response.content[0].text), reply);
+  assert.deepEqual(calls, [['POST', '/api/reports'], ['GET', '/api/reports/' + reportId]]);
+});
+
+test('a refused redemption or unrelated read denial remains an error', async t => {
+  for (const accept of [false, true]) {
+    const client = await localTools(t, async (_, init) => {
+      if (init.method === 'POST' && accept)
+        return Response.json({ id: reportId, state: 'reserved', quota_state: 'reserved' }, { status: 202 });
+      return Response.json({ code: accept ? 'email_unverified' : 'scope_missing' }, { status: 403 });
+    });
+    const response = await client.callTool({ name: 'studio_report_redeem', arguments: {
+      request_key: 'report-denied-' + accept, job_id: jobId, legal_context: 'none', edition: 'test',
+      confirm_selection: true, wait_seconds: 4,
+    } });
+    assert.equal(response.isError, true);
+    assert.equal(response.structuredContent.outcome, 'error');
+    assert.equal(response.structuredContent.warning, undefined);
+    assert.equal(response.structuredContent.error.code, accept ? 'email_unverified' : 'scope_missing');
+    assert.equal(response.structuredContent.data?.id, accept ? reportId : undefined);
+  }
+});
 
 test('packed npm installation serves real SDK stdio calls, schemas, restart and cross-protocol replay (mock REST)', async t => {
   const temp = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), 'wolf-mcp-packed-'));
@@ -24,33 +175,10 @@ test('packed npm installation serves real SDK stdio calls, schemas, restart and 
   await exec('npm', ['install', '--prefix', temp, '--ignore-scripts', '--no-audit', '--no-fund', path.join(temp, packed.filename)]);
   const entry = path.join(temp, 'node_modules/@wolf-agents/mcp/bin/mcp.mjs');
   const output = path.join(temp, 'originals'); await fs.mkdir(output, { mode: 0o700 });
-  const token = 'synthetic-packed-protocol-token'; let scans = 0, reports = 0, denied = false;
-  const scanKeys = new Map(), reportKeys = new Map(); const original = Buffer.from('synthetic original bytes');
-  const raw = JSON.stringify({ catalogVersion: '1.4', scanReliability: 'normal', score: { finalScore: 90 }, grade: { grade: 'A' }, allFindings: [],
-    cors: { requestFailed: false }, rateLimit: { requestFailed: false }, serverInfo: { requestFailed: false },
-    httpMethods: { requestFailed: false }, apiHeaders: { requestFailed: false }, errorHandling: { requestFailed: false } });
-  const job = { id: jobId, state: 'complete', kind: 'api', target: 'https://owned.example.test/', quota_state: 'charged',
-    result: { id: jobId, kind: 'api', target: 'https://owned.example.test/', json: raw, digest: sha256(raw),
-      versions: { publicSource: 'synthetic', model: '1.4', catalog: '1.4' } } };
-  const report = { id: reportId, state: 'ready', quota_state: 'charged', files: [{ name: 'report.pdf', bytes: original.length, sha256: sha256(original) }], variants: [] };
-  const server = createServer(async (req, res) => {
-    assert.equal(req.headers.authorization, `Bearer ${token}`);
-    if (denied) { res.writeHead(401, { 'Content-Type': 'application/json' }); res.end('{"code":"unauthenticated"}'); return; }
-    let body = ''; for await (const chunk of req) body += chunk;
-    const send = value => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(value)); };
-    if (req.method === 'POST') {
-      const isReport = req.url === '/api/reports', keys = isReport ? reportKeys : scanKeys;
-      const key = req.headers['idempotency-key'];
-      if (keys.has(key) && keys.get(key) !== body) { res.statusCode = 409; send({ code: 'idempotency_conflict' }); return; }
-      if (!keys.has(key)) { keys.set(key, body); if (isReport) reports++; else scans++; }
-      res.statusCode = 202; send(isReport ? report : job); return;
-    }
-    if (req.url === '/api/usage') send({ contract: 'wolf-developer-api-1', period: { scans: { used: scans }, reports: { used: reports } } });
-    else if (req.url === `/api/jobs/${jobId}`) send(job);
-    else if (req.url === `/api/reports/${reportId}`) send(report);
-    else if (req.url === `/api/reports/${reportId}/files/report.pdf`) res.end(original);
-    else { res.statusCode = 404; send({ code: 'not_found' }); }
-  });
+  const token = 'synthetic-packed-protocol-token';
+  const { server, state, job, original, whiteLabel } = restFixture(token);
+  state.failUsageOnce = false;
+  const raw = job.result.json;
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   t.after(() => { server.closeAllConnections(); server.close(); });
   const origin = `http://127.0.0.1:${server.address().port}`;
@@ -64,28 +192,146 @@ test('packed npm installation serves real SDK stdio calls, schemas, restart and 
   };
   let client = await connect();
   const { tools } = await client.listTools();
-  assert.equal(tools.length, 9);
+  for (const name of ['report_presentation_prepare', 'report_processing_offer', 'report_processing_accept', 'report_processing_rebind']) {
+    const tool = tools.find(tool => tool.name === name);
+    assert.ok(tool, name); assert.equal(tool.annotations.readOnlyHint, false);
+  }
   assert.ok(tools.every(tool => tool.inputSchema.type === 'object' && tool.outputSchema.type === 'object'));
   assert.equal(tools.find(tool => tool.name === 'studio_report_redeem').annotations.readOnlyHint, false);
   assert.equal(tools.find(tool => tool.name === 'scan_status').annotations.readOnlyHint, true);
   const invalid = await client.callTool({ name: 'studio_report_redeem', arguments: { request_key: 'invalid-001', job_id: jobId, legal_context: 'none', edition: 'test', confirm_selection: false } });
-  assert.equal(invalid.isError, true); assert.equal(reports, 0);
+  assert.equal(invalid.isError, true); assert.equal(state.reports, 0);
   const scan = { request_key: 'shared-rest-mcp-scan-001', kind: 'api', target: 'https://owned.example.test/', fresh: true };
   await fetch(`${origin}/api/jobs`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Idempotency-Key': scan.request_key }, body: JSON.stringify({ kind: scan.kind, target: scan.target, fresh: scan.fresh }) });
   const start = await client.callTool({ name: 'scan_start', arguments: scan });
-  assert.equal(start.structuredContent.data.job_id, jobId); assert.equal(scans, 1);
+  assert.equal(start.structuredContent.data.job_id, jobId); assert.equal(state.scans, 1);
+  const options = (await client.callTool({ name: 'report_options', arguments: {} })).structuredContent.data;
+  assert.deepEqual({mode:'default',revision:options.presentation.default.revision,digest:options.presentation.default.digest,licence_version:options.presentation.licence_version}, whiteLabel.defaultChoice);
   const create = { request_key: 'shared-rest-mcp-report-001', job_id: jobId, legal_context: 'none', edition: 'test', confirm_selection: true };
   assert.equal((await client.callTool({ name: 'studio_report_redeem', arguments: create })).structuredContent.data.id, reportId);
+  assert.equal(Object.hasOwn(JSON.parse(state.posts.at(-1).body), 'presentation'), false);
+  assert.equal(Object.hasOwn(JSON.parse(state.posts.at(-1).body), 'delivery'), false);
   await client.close(); client = await connect();
   await client.callTool({ name: 'studio_report_redeem', arguments: create });
-  assert.equal(reports, 1);
+  assert.equal(state.reports, 1);
+
+  const delivery = { recipient:'buyer', ...options.delivery.buyer, locations:['DE'], confirmed:true };
+  const missingDelivery=await client.callTool({name:'studio_report_redeem',arguments:{...create,request_key:'missing-delivery-confirmation',presentation:whiteLabel.defaultChoice}});
+  assert.equal(missingDelivery.structuredContent.error.code,'delivery_confirmation_required');assert.equal(state.reports,1);
+  const defaultRequest = { ...create, request_key: 'profile-mcp-report-001', presentation: whiteLabel.defaultChoice, delivery };
+  state.failReportOnce = true;
+  assert.equal((await client.callTool({ name: 'studio_report_redeem', arguments: defaultRequest })).structuredContent.data.id, reportId);
+  const retries = state.posts.filter(post => post.key === defaultRequest.request_key);
+  assert.equal(retries.length, 2); assert.equal(retries[0].body, retries[1].body);
+  assert.deepEqual(JSON.parse(retries[0].body).presentation, whiteLabel.defaultChoice);
+  assert.deepEqual(JSON.parse(retries[0].body).delivery, delivery);
+  const refreshed = (await client.callTool({ name: 'report_options', arguments: {} })).structuredContent.data;
+  assert.equal(refreshed.presentation.default.revision, whiteLabel.changedDefaultChoice.revision);
+  assert.equal(refreshed.presentation.default.digest,whiteLabel.changedDefaultChoice.digest);
+  await client.close(); client = await connect();
+  await client.callTool({ name: 'studio_report_redeem', arguments: defaultRequest });
+  assert.equal(state.reports, 2);
+  const changed = await client.callTool({ name: 'studio_report_redeem', arguments: { ...defaultRequest, presentation: whiteLabel.changedDefaultChoice } });
+  assert.equal(changed.structuredContent.error.code, 'idempotency_conflict'); assert.equal(state.reports, 2);
+  const beforeInvalid = state.posts.length;
+  for (const presentation of [{ mode: 'default' }, { mode: 'draft', id: foreignId }, { mode: 'none' }, { mode: 'default', ...whiteLabel.defaultChoice, name: 'Override' }]) {
+    assert.equal((await client.callTool({ name: 'studio_report_redeem', arguments: { ...create, presentation } })).isError, true);
+  }
+  assert.equal(state.posts.length, beforeInvalid);
+  for (const invalidDelivery of [{...delivery,confirmed:false},{...delivery,party:''},{...delivery,locations:[]},{...delivery,legal_basis:'accepted'}]) {
+    assert.equal((await client.callTool({name:'studio_report_redeem',arguments:{...defaultRequest,delivery:invalidDelivery}})).isError,true);
+  }
+  assert.equal(state.posts.length,beforeInvalid);
+
+  const draftRequest = { request_key: 'private-mcp-draft-001', name: 'Synthetic Recipient', csv_name: 'Synthetic CSV Sender',
+    content_kind: 'business', rights_confirmed: true };
+  const withoutAgreement = await client.callTool({ name: 'report_presentation_prepare', arguments: draftRequest });
+  assert.equal(withoutAgreement.structuredContent.error.code, 'processing_required'); assert.equal(state.drafts, 0);
+  const beforeConsent = state.posts.length;
+  for (const arguments_ of [{ ...draftRequest, rights_confirmed: false }, { ...draftRequest, logo: 'https://foreign.example.test/logo.png' }])
+    assert.equal((await client.callTool({ name: 'report_presentation_prepare', arguments: arguments_ })).isError, true);
+  assert.equal(state.posts.length, beforeConsent);
+
+  const offerRequest = { request_key: 'processing-mcp-offer-001', facts: whiteLabel.facts, locale: 'de' };
+  const onwardTemplate=await client.callTool({name:'report_onward_template',arguments:{facts:whiteLabel.facts,locale:'de'}});
+  assert.equal(onwardTemplate.structuredContent.data.accepted,false);assert.equal(state.acceptances,0);
+  assert.equal(JSON.parse(state.posts.at(-1).body).facts.onward[0].party,whiteLabel.facts.onward[0].party);
+  const beforeOffer = state.posts.length;
+  for (const facts of [{ ...whiteLabel.facts, authority: false }, { ...whiteLabel.facts, selected_module: 'invented' }])
+    assert.equal((await client.callTool({ name: 'report_processing_offer', arguments: { ...offerRequest, facts } })).isError, true);
+  assert.equal(state.posts.length, beforeOffer);
+  const offered = await client.callTool({ name: 'report_processing_offer', arguments: offerRequest });
+  assert.equal(offered.structuredContent.request_key, offerRequest.request_key);
+  assert.deepEqual(offered.structuredContent.data.package, whiteLabel.offer.package);
+  assert.equal(offered.structuredContent.data.accepted, false); assert.equal(state.acceptances, 0);
+  assert.deepEqual(JSON.parse(state.posts.at(-1).body), { facts: whiteLabel.facts, locale: 'de' });
+  state.offerExpired = true;
+  const beforeExpired = state.posts.length;
+  const expired = await client.callTool({ name: 'report_processing_offer', arguments: offerRequest });
+  assert.equal(expired.structuredContent.error.status, 410); assert.equal(expired.structuredContent.request_key, offerRequest.request_key);
+  assert.equal(state.posts.length, beforeExpired + 1); assert.equal(state.offers, 1);
+  state.offerExpired = false;
+  const assent = { offer_id: offered.structuredContent.data.id, digest: offered.structuredContent.data.digest, accept: true };
+  const beforeAssent = state.posts.length;
+  for (const accept of [undefined, false, 'true'])
+    assert.equal((await client.callTool({ name: 'report_processing_accept', arguments: { ...assent, accept } })).isError, true);
+  assert.equal(state.posts.length, beforeAssent);
+  const accepted = await client.callTool({ name: 'report_processing_accept', arguments: assent });
+  assert.deepEqual(accepted.structuredContent.data, { processing: whiteLabel.processing, receipt: whiteLabel.receipt });
+  await client.callTool({ name: 'report_processing_accept', arguments: assent });
+  assert.equal(state.acceptances, 1);
+  assert.equal((await client.callTool({ name: 'report_processing_offer', arguments: offerRequest })).structuredContent.data.accepted, true);
+  assert.equal(state.offers, 1);
+  const foreignOffer = await client.callTool({ name: 'report_processing_accept', arguments: { ...assent, offer_id: foreignId } });
+  assert.equal(foreignOffer.structuredContent.error.status, 404);
+  const wrongDigest = await client.callTool({ name: 'report_processing_accept', arguments: { ...assent, digest: '0'.repeat(64) } });
+  assert.equal(wrongDigest.structuredContent.error.status, 422);
+  assert.equal(state.scans, 1); assert.equal(state.reports, 2);
+
+  const draft = await client.callTool({ name: 'report_presentation_prepare', arguments: { ...draftRequest, processing: accepted.structuredContent.data.processing } });
+  assert.deepEqual(draft.structuredContent.data, whiteLabel.draft);
+  assert.equal(draft.structuredContent.request_key, draftRequest.request_key);
+  assert.deepEqual(JSON.parse(state.posts.at(-1).body), { name: draftRequest.name, csv_name: draftRequest.csv_name,
+    content_kind: 'business', rights_confirmed: true, processing: whiteLabel.processing });
+  const withDraft = { ...create, request_key: 'draft-mcp-report-001', presentation: draft.structuredContent.data.presentation, delivery };
+  assert.equal((await client.callTool({ name: 'studio_report_redeem', arguments: withDraft })).structuredContent.data.id, reportId);
+  assert.deepEqual(JSON.parse(state.posts.at(-1).body).presentation, whiteLabel.draft.presentation);
+  const noIdentity = { ...create, request_key: 'none-mcp-report-001', presentation: { mode: 'none', licence_version: whiteLabel.licence } };
+  assert.equal((await client.callTool({ name: 'studio_report_redeem', arguments: noIdentity })).structuredContent.data.id, reportId);
+  assert.deepEqual(JSON.parse(state.posts.at(-1).body).presentation, noIdentity.presentation);
   const usage = await client.callTool({ name: 'usage_get', arguments: {} });
-  assert.equal(usage.structuredContent.data.period.scans.used, 1); assert.equal(usage.structuredContent.data.period.reports.used, 1);
+  assert.equal(usage.structuredContent.data.period.scans.used, 1); assert.equal(usage.structuredContent.data.period.reports.used, 4);
   const rawDownload = await client.callTool({ name: 'scan_raw_download', arguments: { job_id: jobId, save_as: 'raw.json' } });
   assert.equal(rawDownload.structuredContent.data.file.sha256, sha256(raw));
   const downloadArgs = { report_id: reportId, filename: 'report.pdf', save_as: 'report.pdf' };
+  state.transferBlocked = true;
+  const blocked = await client.callTool({ name: 'report_download', arguments: downloadArgs });
+  assert.equal(blocked.structuredContent.error.code, 'presentation_transfer_unavailable');
+  assert.equal(JSON.stringify(blocked).includes('private recipient details'), false);
+  assert.equal(await fs.stat(path.join(output, 'report.pdf')).catch(() => null), null);
+  const rebind = { report_id: reportId, processing: whiteLabel.processing, accept: true };
+  const beforeRebind = state.posts.length;
+  for (const accept of [undefined, false])
+    assert.equal((await client.callTool({ name: 'report_processing_rebind', arguments: { ...rebind, accept } })).isError, true);
+  assert.equal(state.posts.length, beforeRebind);
+  const foreignRebind = await client.callTool({ name: 'report_processing_rebind', arguments: { ...rebind, report_id: foreignId } });
+  assert.equal(foreignRebind.structuredContent.error.status, 404); assert.equal(state.transferBlocked, true);
+  const quotaBeforeRebind = { scans: state.scans, reports: state.reports };
+  assert.equal((await client.callTool({ name: 'report_processing_rebind', arguments: rebind })).structuredContent.outcome, 'ok');
+  await client.callTool({ name: 'report_processing_rebind', arguments: rebind });
+  assert.equal(state.bindings, 1); assert.deepEqual({ scans: state.scans, reports: state.reports }, quotaBeforeRebind);
   assert.equal((await client.callTool({ name: 'report_download', arguments: downloadArgs })).structuredContent.data.file.sha256, sha256(original));
+  assert.deepEqual(await fs.readFile(path.join(output, 'report.pdf')), original);
   assert.equal((await client.callTool({ name: 'report_download', arguments: downloadArgs })).structuredContent.error.code, 'download_exists');
+  const beforeForeignDownload = state.downloads;
+  const foreignDownload = await client.callTool({ name: 'report_download', arguments: { ...downloadArgs, report_id: foreignId, save_as: 'foreign.pdf' } });
+  assert.equal(foreignDownload.structuredContent.error.status, 404);
+  for (const change of [{ filename: 'private.pdf' }, { variant_id: foreignId }]) {
+    const unavailable = await client.callTool({ name: 'report_download', arguments: { ...downloadArgs, ...change, save_as: 'foreign.pdf' } });
+    assert.equal(unavailable.structuredContent.error.code, 'original_unavailable');
+  }
+  assert.equal(state.downloads, beforeForeignDownload);
+  assert.equal(await fs.stat(path.join(output, 'foreign.pdf')).catch(() => null), null);
   const ciEntry = path.join(temp, 'node_modules/@wolf-agents/mcp/bin/ci.mjs');
   const ciEnv = { PATH: process.env.PATH, WOLF_AGENTS_API_KEY: token, WOLF_AGENTS_API_ORIGIN: origin, WOLF_AGENTS_LAB_MODE: '1',
     WOLF_AGENTS_RUN_ID: 'synthetic-pipeline-948', WOLF_AGENTS_KIND: 'api', WOLF_AGENTS_TARGET: job.target };
@@ -93,9 +339,21 @@ test('packed npm installation serves real SDK stdio calls, schemas, restart and 
   const secondCi = await exec(process.execPath, [ciEntry], { env: ciEnv });
   const ciResults = [firstCi, secondCi].map(value => value.stdout.trim().split('\n').map(line => JSON.parse(line)));
   assert.ok(ciResults.every(lines => lines[0].event === 'request_prepared' && lines[1].gate.passed));
-  assert.equal(ciResults[0][0].request_key, ciResults[1][0].request_key); assert.equal(scans, 2);
+  assert.equal(ciResults[0][0].request_key, ciResults[1][0].request_key); assert.equal(state.scans, 2);
   assert.ok(!firstCi.stdout.includes(token)); assert.ok(!firstCi.stderr.includes(token));
-  denied = true;
+  // Closed report acceptance is a definite refusal: one request, no retry, not open.
+  state.acceptanceClosed = true;
+  const beforeClosed = { posts: state.posts.length, reports: state.reports };
+  const closed = await client.callTool({ name: 'studio_report_redeem', arguments: { ...create, request_key: 'closed-acceptance-001' } });
+  assert.equal(closed.isError, true);
+  assert.deepEqual(closed.structuredContent, { outcome: 'error', request_key: 'closed-acceptance-001',
+    error: { code: 'report_acceptance_closed', status: 503, temporary: false, uncertain: false } });
+  assert.deepEqual({ posts: state.posts.length, reports: state.reports }, { posts: beforeClosed.posts + 1, reports: beforeClosed.reports });
+  // An already accepted redemption is still answered under its own key.
+  assert.equal((await client.callTool({ name: 'studio_report_redeem', arguments: create })).structuredContent.data.id, reportId);
+  assert.equal(state.reports, beforeClosed.reports);
+  state.acceptanceClosed = false;
+  state.deny = true;
   const revoked = await client.callTool({ name: 'usage_get', arguments: {} }); assert.equal(revoked.isError, true);
   assert.equal(revoked.structuredContent.error.status, 401);
   assert.ok(!stderr.includes(token)); assert.equal(stderr, '');

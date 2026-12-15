@@ -100,7 +100,7 @@ const allowedEmails = new Set(['security@wolf-agents.com', 'info@wolf-agents.com
 // RFC 2606/6761 reserved names are synthetic by definition.
 const reservedDomain = /(?:\.(?:test|example|invalid|localhost)|(?:^|\.)example\.(?:com|net|org))$/iu;
 // Public links are deliberate: a new host must be added here consciously.
-const allowedHosts = new Set(['wolf-agents.com', 'registry.npmjs.org', 'docs.npmjs.com', 'github.com', 'docs.github.com', 'docs.gitlab.com',
+const allowedHosts = new Set(['wolf-agents.com', 'app.wolf-agents.com', 'registry.npmjs.org', 'docs.npmjs.com', 'github.com', 'docs.github.com', 'docs.gitlab.com',
   'agentskills.io', 'modelcontextprotocol.io', 'ts.sdk.modelcontextprotocol.io', 'www.apache.org', 'opensource.org', 'localhost', '127.0.0.1', '[::1]']);
 const hostOf = authority => {
   const host = authority.slice(authority.lastIndexOf('@') + 1);

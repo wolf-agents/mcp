@@ -1,0 +1,126 @@
+{
+ "note": "Engine run: OPTIONS requests failed at the transport, the engine marks the analyzer unreachable and the scan unreliable. The platform does not deliver such a result as a complete job.",
+ "chargeable": false,
+ "envelope": {
+  "id": "0a6f7c1e-4b1d-4f0a-9c55-3d2e1f0a0004",
+  "kind": "api",
+  "target": "https://api.fixture.test/v1",
+  "measuredAt": "2026-12-07T09:00:00.000Z",
+  "sourceExpiresAt": "2026-12-07T09:15:00.000Z",
+  "provenance": "fresh",
+  "digest": "27718f917910b339d94147ca94a5401517ea8f814eea9cd96c7a13996ac21969",
+  "versions": {
+   "publicSource": "4b9dd5605c308ba496656625c133be78eab86a5f",
+   "model": "1.4",
+   "catalog": "1.4"
+  }
+ },
+ "result": {
+  "catalogVersion": "1.4",
+  "url": "https://api.fixture.test/v1",
+  "scanTime": "2026-12-07T09:00:00.000Z",
+  "score": {
+   "startScore": 100,
+   "totalDeductions": 0,
+   "finalScore": 100,
+   "deductionsByCategory": {
+    "cors": 0,
+    "tls": 0,
+    "headers": 0,
+    "errorHandling": 0,
+    "serverInfo": 0,
+    "rateLimit": 0,
+    "httpMethods": 0
+   },
+   "gradeCapped": false
+  },
+  "grade": {
+   "grade": "A+",
+   "label": "Exzellent",
+   "color": "#059669",
+   "description": "Exzellente passive API-Konfigurationssignale im geprüften Scope"
+  },
+  "cors": {
+   "isConfigured": false,
+   "allowOrigin": null,
+   "hasWildcard": false,
+   "hasWildcardWithCredentials": false,
+   "hasOriginReflection": false,
+   "acceptsNullOrigin": false,
+   "allowMethods": [],
+   "allowHeaders": [],
+   "allowCredentials": false,
+   "maxAge": null,
+   "quality": "missing",
+   "findings": []
+  },
+  "rateLimit": {
+   "isConfigured": true,
+   "limit": 100,
+   "remaining": 99,
+   "reset": 60,
+   "ietfLimit": null,
+   "ietfPolicy": null,
+   "rateLimitField": null,
+   "httpStatus": 200,
+   "retryAfter": null,
+   "type": "x-ratelimit",
+   "quality": "good",
+   "findings": []
+  },
+  "serverInfo": {
+   "serverHeader": null,
+   "serverVersion": null,
+   "poweredBy": null,
+   "cpeString": null,
+   "knownCves": [],
+   "versionExposed": false,
+   "quality": "excellent",
+   "findings": []
+  },
+  "httpMethods": {
+   "allowedMethods": [],
+   "traceEnabled": false,
+   "trackEnabled": false,
+   "optionsSupported": false,
+   "dangerousMethods": [],
+   "quality": "unknown",
+   "findings": [],
+   "requestFailed": true
+  },
+  "apiHeaders": {
+   "responseStatus": 200,
+   "hasNosniff": true,
+   "cacheControl": "no-store",
+   "isCacheable": false,
+   "contentType": "application/json; charset=utf-8",
+   "hasProperContentType": true,
+   "quality": "excellent",
+   "findings": []
+  },
+  "errorHandling": {
+   "statusCode": 404,
+   "leakages": [],
+   "hasStackTrace": false,
+   "hasDatabaseError": false,
+   "hasInternalPath": false,
+   "wasAborted": false,
+   "quality": "good",
+   "findings": []
+  },
+  "allFindings": [],
+  "appliedGradeCaps": [],
+  "rawHeaders": {},
+  "scanReliability": "low",
+  "scanReliabilityReason": "analyzers_unreachable",
+  "analyzerReachability": {
+   "unreachable": 1,
+   "total": 6
+  },
+  "meta": {
+   "scanDurationMs": 0,
+   "ssrfChecked": true,
+   "resolvedIp": "198.51.100.20"
+  }
+ }
+}

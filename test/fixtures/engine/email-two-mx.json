@@ -1,0 +1,1484 @@
+{
+ "note": "Engine run: sending domain with two mail servers of equal preference, every query answered. The zone is unsigned, so the engine cannot assess DANE on either host.",
+ "chargeable": true,
+ "envelope": {
+  "id": "0a6f7c1e-4b1d-4f0a-9c55-3d2e1f0a0015",
+  "kind": "email",
+  "target": "fixture.test",
+  "measuredAt": "2026-12-07T09:00:00.000Z",
+  "sourceExpiresAt": "2026-12-14T09:00:00.000Z",
+  "provenance": "fresh",
+  "digest": "cda04017c41e29f01405f665a0dbb022550746e9a3c2fb4a240dfd874b639173",
+  "gatewayDigest": "12b9b8dab395de8b7347b43addc76edeab1b50753f286372e09a636819d0cb50",
+  "versions": {
+   "publicSource": "4b9dd5605c308ba496656625c133be78eab86a5f",
+   "model": "1.10",
+   "catalog": "1.9"
+  }
+ },
+ "result": {
+  "domain": "fixture.test",
+  "catalogVersion": "1.9",
+  "interpretationVersion": "1.9",
+  "scoringVersion": "1.8",
+  "dnsMeasurementVersion": "1.0",
+  "scanTime": "2026-12-07T09:00:00.000Z",
+  "totalScore": 114,
+  "maxScore": 142,
+  "measuredMaxScore": 128,
+  "baseScore": 90,
+  "maxBaseScore": 90,
+  "bonusScore": 24,
+  "maxBonusScore": 52,
+  "grade": "A-",
+  "gradeLabel": "Überwiegend gute Konfiguration im Außencheck",
+  "gradeColor": "#3f6212",
+  "assessment": "Die gemessene Konfiguration erreicht eine gute Punktzahl in diesem Außencheck. Die effektive DMARC-Policy lautet reject. Konkrete Verbesserungen und nicht messbare Bereiche stehen in den Einzelbefunden.",
+  "checks": [
+   {
+    "name": "MX",
+    "status": "pass",
+    "score": 0,
+    "maxScore": 0,
+    "headline": "MX-Einträge im DNS gefunden",
+    "description": "2 MX-Eintrag/Einträge beobachtet: 10 mx1.fixture.test, 10 mx2.fixture.test. Aus den gespeicherten Namensmustern ist kein Anbieter bestimmt. Ein eigener Domainname im MX beweist weder Eigenbetrieb noch fehlenden Schutz.\n\nDie MX-Einträge haben gleiche Priorität. SMTP sieht eine Auswahl unter gleichrangigen Zielen vor; eine tatsächliche Lastverteilung wurde nicht gemessen.\n\nPTR/FCrDNS für die ausgewählte IPv4-Adresse 198.51.100.25 des MX mx1.fixture.test: PTR mx1.fixture.test; Rückauflösung zur gleichen Adresse bestätigt. Untersucht wurde höchstens eine IPv4-Adresse des ersten MX (A-Antwort: 1 Adressen); weitere Adressen, IPv6 und andere MX sind damit nicht abgedeckt. Der eingehende MX ist kein Nachweis der ausgehenden Serverkonfiguration oder Reputation.\n\nMX-DNS-Einträge belegen weder aktive Schutzfunktionen noch SMTP-Erreichbarkeit oder erfolgreiche Zustellung. Eine separat gespeicherte SMTP-Messung gilt nur für ihren Host, Zeitpunkt und Verbindungsabschnitt.",
+    "details": {
+     "provider": "Self-Hosted",
+     "category": "Eigener Mailserver",
+     "isSEG": false,
+     "records": [
+      {
+       "priority": 10,
+       "host": "mx1.fixture.test"
+      },
+      {
+       "priority": 10,
+       "host": "mx2.fixture.test"
+      }
+     ],
+     "ptrCheck": {
+      "ip": "198.51.100.25",
+      "ptrHostname": "mx1.fixture.test",
+      "matchesMx": true,
+      "fcrdnsValid": true,
+      "queryState": "complete",
+      "mxHost": "mx1.fixture.test",
+      "availableIpv4Count": 1,
+      "forwardAddresses": [
+       "198.51.100.25"
+      ]
+     },
+     "mxObservation": {
+      "response": "definitive",
+      "records": [
+       {
+        "priority": 10,
+        "host": "mx1.fixture.test"
+       },
+       {
+        "priority": 10,
+        "host": "mx2.fixture.test"
+       }
+      ],
+      "ptrAttempted": true
+     },
+     "priorityAnalysis": {
+      "count": 2,
+      "allSamePriority": true
+     }
+    },
+    "rawRecord": "10 mx1.fixture.test\n10 mx2.fixture.test",
+    "evidence": {
+     "assessment": "confirmed",
+     "reason": "mx_records_observed"
+    }
+   },
+   {
+    "name": "SPF",
+    "status": "pass",
+    "score": 20,
+    "maxScore": 20,
+    "headline": "SPF-Policy mit Hard Fail veröffentlicht",
+    "description": "Die veröffentlichte SPF-Policy endet mit -all (Hard Fail). 0/10 DNS-Lookup-Terme im statisch untersuchten Pfad.\n\nBewertet werden veröffentlichte Versandquellen und die abschließende SPF-Policy. Das DMARC-Alignment wurde nicht an einer Nachricht geprüft; Empfänger entscheiden über die Zustellung.\n\nDNS-Prüfname: fixture.test. Statische SPF-Policyanalyse am eingegebenen DNS-Namen einschließlich begrenzter include-/redirect-Verfolgung. Keine konkrete Nachricht oder Senderautorisierung für MAIL FROM, HELO/EHLO oder leeren SMTP-Rückpfad geprüft; die Eingabe belegt keine tatsächliche Absenderrolle.",
+    "details": {
+     "effectivePolicyRecord": "v=spf1 ip4:198.51.100.25 ip4:198.51.100.27 -all",
+     "effectivePolicyDomain": "fixture.test",
+     "evaluatedRecords": [
+      {
+       "domain": "fixture.test",
+       "record": "v=spf1 ip4:198.51.100.25 ip4:198.51.100.27 -all"
+      }
+     ],
+     "policyRecords": [
+      {
+       "domain": "fixture.test",
+       "record": "v=spf1 ip4:198.51.100.25 ip4:198.51.100.27 -all"
+      }
+     ],
+     "lookupDetails": [],
+     "staticAnalysisComplete": true,
+     "totalLookups": 0,
+     "voidLookups": 0,
+     "maxAllowed": 10,
+     "lookupCount": 0,
+     "providers": [],
+     "hasHardFail": true,
+     "hasBroadCidr": false,
+     "warnings": [],
+     "scope": {
+      "version": "1.0",
+      "analysis": "static-dns-policy",
+      "queryName": "fixture.test",
+      "smtpContext": "not-provided",
+      "identitiesChecked": {
+       "mailFrom": false,
+       "helo": false,
+       "nullReversePath": false
+      },
+      "checkHostEvaluated": false
+     }
+    },
+    "rawRecord": "v=spf1 ip4:198.51.100.25 ip4:198.51.100.27 -all",
+    "_attackScenario": "SPF",
+    "_quality": "excellent",
+    "_qualityLabel": "0/10 Lookups"
+   },
+   {
+    "name": "DKIM",
+    "evidence": {
+     "assessment": "confirmed",
+     "reason": "dns_key_valid"
+    },
+    "status": "pass",
+    "score": 20,
+    "maxScore": 20,
+    "headline": "Öffentliche DKIM-Schlüssel gefunden",
+    "description": "Gefundene öffentliche DNS-Schlüssel: selector1: RSA 2048 Bit.\n\nDieser DNS-Check prüft keine Nachrichtensignatur. Aktive Signierung, Integrität einer Nachricht und DMARC-Alignment bleiben ungeprüft; unbekannte weitere Selektoren sind nicht ausgeschlossen. Die Punkte bewerten ausschließlich die gefundenen Schlüssel.",
+    "details": {
+     "selectors": [
+      "selector1"
+     ],
+     "keyAnalyses": [
+      {
+       "selector": "selector1",
+       "record": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAgQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQIDAQAB",
+       "keyType": "rsa",
+       "keyBits": 2048,
+       "isWeak": false,
+       "recordFingerprint": "65c2dadacd1c81fb105cdbc157fdb101",
+       "belowMinimum": false
+      }
+     ],
+     "messageSignaturesVerified": false,
+     "testingMode": [],
+     "selectorObservations": [
+      {
+       "selector": "google",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "selector1",
+       "source": "discovery",
+       "response": "noerror",
+       "keyFound": true,
+       "recordCount": 1
+      },
+      {
+       "selector": "selector2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "default",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "dkim",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mail",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "email",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "smtp",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "s1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "s2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "smtpapi",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "sg",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "sendgrid",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "k1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "k2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "k3",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mandrill",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mg",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "pic",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mailo",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "pdk1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "pdk2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "brevo",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "sendinblue",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "hs1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "hs2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "zoho",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "zmail",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "protonmail",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "protonmail2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "protonmail3",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "pm",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "postmark",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "kl",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "kl2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "ck",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "cka",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "dk",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "acdkim1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "acdkim2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mimecast",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "cf",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "cloudflare",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "sf",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "sf1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "sf2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "cm",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "zendesk",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "zendesk1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "zendesk2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "freshdesk",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "intercom",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "fm1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "fm2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "fm3",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "litesrv",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "ml",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mailjet",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "aweber_key_a",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "aweber_key_b",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "aweber_key_c",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "scph",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "sign",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mta",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "krs",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "ms",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "api",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "e2ma-k1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "e2ma-k2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "e2ma-k3",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "key1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "key2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "sable",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "everlytickey1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "everlytickey2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "eversrv",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "key",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "primary",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "selector",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mxvault",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "s1024",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "s2048",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "postfix",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "exim",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      }
+     ],
+     "selectorsQueried": 84,
+     "customSelectorsProvided": [],
+     "customSelectorsMissed": []
+    },
+    "rawRecord": "selector1: v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAgQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQIDAQAB"
+   },
+   {
+    "name": "DMARC",
+    "status": "pass",
+    "evidence": {
+     "assessment": "confirmed",
+     "reason": "valid_policy"
+    },
+    "score": 35,
+    "maxScore": 35,
+    "headline": "DMARC-Policy reject",
+    "description": "Die ausgewählte Policy bittet um Ablehnung DMARC-fehlschlagender Nachrichten.\n\nPolicyquelle: _dmarc.fixture.test; eigener Record. Veröffentlicht: p=reject, sp=nicht angegeben, np=nicht angegeben.\n\nFehlendes sp ist kein Mangel: Im einschlägigen geerbten Namensraum wird p=reject verwendet, soweit np nicht anwendbar ist.\n\nOhne np gilt für nicht existierende Subdomains sp, ersatzweise p.\n\nEigene gültige Subdomain-Records haben Vorrang; deren Bestand wurde nicht vollständig erhoben.\n\nAlignment-Einstellungen: SPF s, DKIM s; beide Modi r und s sind standardkonform.\n\nAggregate-Reportziele veröffentlicht: dmarc@fixture.test. Das belegt weder Reporterzeugung noch Zustellung oder Auswertung.\n\nProduktgewichtung für die DNS-Konfiguration: quarantine ist standardkonform; zusätzliche Punkte für reject sind eine strengere Produktgewichtung. Ein Punkteabstand allein begründet keine Fehlerbehebung.\n\nGeprüft wurde die DNS-Policy. Nachrichtensignaturen, SPF-/DKIM-Erfolge, Alignment, Annahme, Ablehnung und tatsächliche Empfängerbehandlung wurden nicht geprüft. Empfänger entscheiden nach ihren eigenen Regeln.",
+    "details": {
+     "recordSourceDomain": "fixture.test",
+     "record": "v=DMARC1; p=reject; rua=mailto:dmarc@fixture.test; adkim=s; aspf=s",
+     "localRecordState": "valid",
+     "localRecords": [
+      "v=DMARC1; p=reject; rua=mailto:dmarc@fixture.test; adkim=s; aspf=s"
+     ],
+     "queries": [
+      {
+       "domain": "fixture.test",
+       "records": [
+        "v=DMARC1; p=reject; rua=mailto:dmarc@fixture.test; adkim=s; aspf=s"
+       ]
+      }
+     ],
+     "domainExistence": "exists",
+     "subdomainScope": "unknown",
+     "existenceEvidence": "local_txt",
+     "isInherited": false,
+     "inheritedFrom": null,
+     "messageAuthenticationVerified": false,
+     "policy": "reject",
+     "publishedP": "reject",
+     "hasPolicyTag": true,
+     "invalidPolicy": false,
+     "versionValid": true,
+     "hasMalformedSyntax": false,
+     "ambiguousTags": [],
+     "ignoredTags": [],
+     "subdomainPolicy": null,
+     "nonexistentPolicy": null,
+     "testMode": false,
+     "ruaAddresses": [
+      "dmarc@fixture.test"
+     ],
+     "ruaAddress": "dmarc@fixture.test",
+     "rufAddresses": [],
+     "rufAddress": null,
+     "hasValidReportingUri": true,
+     "reportingUris": [
+      "mailto:dmarc@fixture.test"
+     ],
+     "spfAlignment": "s",
+     "dkimAlignment": "s",
+     "legacyPct": null,
+     "percentage": 100,
+     "failureOptions": "0",
+     "reportInterval": 86400,
+     "publishedPolicy": "reject",
+     "publishedSp": null,
+     "publishedNp": null,
+     "npPolicy": null,
+     "hasReporting": true,
+     "applicablePolicy": "reject",
+     "selectedPolicy": "reject",
+     "policySelectionUncertain": false,
+     "policyForExistingSubdomains": "reject",
+     "policyForNonexistentSubdomains": "reject"
+    },
+    "rawRecord": "v=DMARC1; p=reject; rua=mailto:dmarc@fixture.test; adkim=s; aspf=s"
+   },
+   {
+    "name": "MTA-STS",
+    "status": "pass",
+    "score": 10,
+    "maxScore": 10,
+    "headline": "MTA-STS enforce veröffentlicht; MX-Namen abgedeckt",
+    "description": "Ein DNS-Versionsmarker mit id-Tag und ein vom Policyparser akzeptierter Inhalt sind dokumentiert. Das bestätigt die geprüften Merkmale, keine vollständige RFC- oder Betriebsabnahme.\n\nDNS: _mta-sts.fixture.test; 1 Record(s) mit Versionsmarker, erkanntes id=20261201T000000. Kandidatenzahl und id-Marker sind keine vollständige DNS-Syntaxprüfung.\n\nHTTPS-Antwort: HTTP 200, lesbarer Policyinhalt vom Parser akzeptiert.\n\nGespeicherter Modus: enforce. Ein Sender, der diese Policy anwendet, muss die vorgegebenen MX-/TLS-/Zertifikatsbedingungen erfüllen und darf bei deren Fehlschlag nicht unter dieser Policy zustellen.\n\nGespeicherte Policy-MX-Muster: mx1.fixture.test, mx2.fixture.test.\n\nMX-Eingaben dieses Abgleichs: 10 mx1.fixture.test, 10 mx2.fixture.test.\n\nAlle im Abgleich gespeicherten MX-Namen passen zu den Policy-Mustern.\n\nmax_age: 604800 Sekunden (1 Woche(n)). Die Laufzeit beschreibt den vorgesehenen Sendercache, keinen gemessenen Schutzzeitraum.\n\nDer Policyabruf über HTTPS ist keine STARTTLS- oder SMTP-Zertifikatsprüfung der MX. Tatsächliche Senderanwendung, Nachrichtenversand, Zustellung und Berichtsempfang wurden hier nicht geprüft; separate SMTP-Befunde gelten nur für ihren eigenen Host, Messzeitpunkt und Prüfumfang.",
+    "rawRecord": "DNS-Record:\nv=STSv1; id=20261201T000000\n\nPolicy-Datei:\nversion: STSv1\r\nmode: enforce\r\nmx: mx1.fixture.test\r\nmx: mx2.fixture.test\r\nmax_age: 604800\r\n",
+    "details": {
+     "mtaStsObservation": {
+      "dns": {
+       "queryName": "_mta-sts.fixture.test",
+       "response": "definitive",
+       "records": [
+        "v=STSv1; id=20261201T000000"
+       ]
+      },
+      "mxRecords": [
+       {
+        "priority": 10,
+        "host": "mx1.fixture.test"
+       },
+       {
+        "priority": 10,
+        "host": "mx2.fixture.test"
+       }
+      ],
+      "https": {
+       "outcome": "parsed",
+       "status": 200,
+       "body": "version: STSv1\r\nmode: enforce\r\nmx: mx1.fixture.test\r\nmx: mx2.fixture.test\r\nmax_age: 604800\r\n"
+      }
+     },
+     "mode": "enforce",
+     "policyId": "20261201T000000",
+     "policyMx": [
+      "mx1.fixture.test",
+      "mx2.fixture.test"
+     ],
+     "mxValidation": {
+      "valid": true,
+      "missingMx": []
+     },
+     "max_age": 604800,
+     "max_age_days": 7
+    },
+    "evidence": {
+     "assessment": "confirmed",
+     "reason": "mta_sts_enforce_mx_observed"
+    },
+    "recommendation": "Prüfen Sie die dokumentierten Policymerkmale und den gewünschten Nachrichtenweg kontrolliert. Reportingbetrieb muss am vorgesehenen TLS-RPT-Ziel gesondert eingerichtet und geprüft werden.",
+    "_attackScenario": "MTA-STS"
+   },
+   {
+    "name": "TLS-RPT",
+    "maxScore": 5,
+    "details": {
+     "tlsRptObservation": {
+      "response": "definitive",
+      "records": [
+       "v=TLSRPTv1; rua=mailto:tlsrpt@fixture.test"
+      ]
+     },
+     "ruaAddress": "tlsrpt@fixture.test",
+     "ruaAddresses": [
+      "mailto:tlsrpt@fixture.test"
+     ],
+     "tlsRptTargets": {
+      "ruaFieldCount": 1,
+      "targets": [
+       "mailto:tlsrpt@fixture.test"
+      ],
+      "usable": [
+       "mailto:tlsrpt@fixture.test"
+      ],
+      "unsupported": [],
+      "unusable": []
+     }
+    },
+    "rawRecord": "v=TLSRPTv1; rua=mailto:tlsrpt@fixture.test",
+    "status": "pass",
+    "score": 5,
+    "evidence": {
+     "assessment": "confirmed",
+     "reason": "tls_reporting_targets_observed"
+    },
+    "headline": "TLS-RPT-Policy mit Reportingziel im DNS gefunden",
+    "description": "Ein Record mit v=TLSRPTv1 und 1 rua-Feld(ern) wurde gefunden. Als verwendbar erkannte Reportingziele: mailto:tlsrpt@fixture.test. Die Prüfung umfasst TXT-Versionsmarker, Anzahl passender Records, rua-Felder und begrenzte URI-Merkmale (mailto-Adresse beziehungsweise HTTPS-Host ohne Zugangsdaten). Sie ist keine vollständige RFC-Validierung. Erzeugung durch sendende Systeme, Erreichbarkeit des Ziels, Übertragung, tatsächlicher Empfang, Auswertung und Alarmierung wurden nicht getestet.",
+    "recommendation": "Prüfen Sie am vorgesehenen Reportingziel mit dessen Betreiber den tatsächlichen Empfang und die Auswertung von TLS-Berichten sowie die gewünschte Alarmierung. Auch sendende Systeme müssen Berichte erzeugen und übertragen; eine DNS-Veröffentlichung allein belegt diesen Betrieb nicht."
+   },
+   {
+    "name": "BIMI",
+    "status": "info",
+    "score": 0,
+    "maxScore": 0,
+    "headline": "Kein eindeutiger BIMI-Record gefunden",
+    "description": "BIMI ist eine optionale Markenanzeige bei unterstützenden Empfängern. Das Fehlen eines BIMI-Records ist kein Nachweis unsicherer E-Mails; die Logoanzeige wurde nicht geprüft.",
+    "recommendation": "Nur bei gewünschter Markenanzeige: Prüfen Sie die aktuellen BIMI-Voraussetzungen der Ziel-Empfänger, bereiten Sie ein geeignetes Logo vor und stimmen Sie die DMARC-Policy auf den echten Versand ab."
+   },
+   {
+    "name": "VMC",
+    "status": "info",
+    "score": 0,
+    "maxScore": 0,
+    "headline": "Kein eindeutiger BIMI-Zertifikatsverweis gefunden",
+    "description": "Es wurde kein eindeutiger BIMI-Record gefunden, aus dem eine Zertifikats-URL gelesen werden kann. Dieser optionale DNS-Hinweis belegt keinen Absenderstatus. Markenzertifikate und Logoanzeige wurden nicht geprüft; ihr Fehlen ist kein Nachweis einer E-Mail-Sicherheitslücke."
+   },
+   {
+    "name": "ARC",
+    "status": "info",
+    "score": 0,
+    "maxScore": 0,
+    "headline": "ARC per Domaincheck nicht verifizierbar",
+    "description": "Am untersuchten Namen arc._domainkey wurde kein verwendeter Namens-/Taghinweis auf ARC erkannt. Andere Selektoren und Nachrichtenwege wurden nicht untersucht; fehlendes ARC ist damit nicht nachgewiesen. ARC kann frühere Authentifizierungsergebnisse über Zwischenstationen weiterreichen. Dieser Domaincheck hat keine Nachricht, Kopfzeile, Signatur oder ARC-Kette geprüft. ARC ist in diesem Lauf ein ungewichteter Hinweis (0/0); sein Fehlen ist kein Mangel und mindert die Sicherheitsnote nicht. Standards-Stand 09.09.2026: RFC 8617 ist Experimental. Der aktive WG-Entwurf draft-ietf-dmarc-arc-to-historic-00 schlägt Historic vor; diese Einstufung ist noch nicht beschlossen. Auch DKIM2 ist ein Entwurf, ohne zugesagten Migrationstermin. Daraus folgt keine automatische Empfehlung, ARC abzuschalten.",
+    "details": {
+     "arcObservation": {
+      "dnsResponse": "definitive",
+      "selectorHint": false
+     }
+    },
+    "evidence": {
+     "assessment": "hardening",
+     "reason": "arc_not_verifiable"
+    },
+    "recommendation": "Ein separater Selektor namens arc ist nicht vorgeschrieben. ARC verwendet DNS-Schlüsselabfragen ähnlich DKIM; daraus folgt keine zwingende Wiederverwendung eines gewöhnlichen DKIM-Schlüssels. Bei Mailinglisten oder Weiterleitungen können Sie eine kontrolliert empfangene Nachricht gesondert untersuchen lassen: ARC-Seal, ARC-Message-Signature und ARC-Authentication-Results sind zunächst nur Kopfzeilen. Eine ARC-Validierung prüft unter anderem vollständige, konsistente ARC-Sets und kryptografische Signaturen; das Vertrauen in die Zwischenstationen ist anschließend eigenständig zu bewerten. Ein übernommenes cv=pass ist eine Angabe der Nachricht, kein vom Domaincheck berechnetes Prüfergebnis. Selbst eine validierte Kette garantiert weder ungefährliche Inhalte noch erfolgreiche Zustellung."
+   },
+   {
+    "name": "SEG-Provider",
+    "status": "info",
+    "score": 0,
+    "maxScore": 0,
+    "headline": "Kein bekanntes Anbieter-Muster in den MX-Namen",
+    "description": "Die beobachteten MX-Namen passen zu keinem Gateway-Anbietermuster dieser Erkennung. Zur Einordnung: Die Erkennung arbeitet mit bekannten MX-Mustern — nicht gelistete oder individuell gehostete Gateways erfasst sie nicht. Ein fehlender Anbieterhinweis ist kein Sicherheitsmangel und beeinflusst die Note nicht.",
+    "details": {
+     "mxHosts": [
+      "mx1.fixture.test",
+      "mx2.fixture.test"
+     ],
+     "gatewayProtectionVerified": false
+    }
+   },
+   {
+    "name": "SPF-DKIM-Abdeckung",
+    "status": "info",
+    "score": 0,
+    "maxScore": 0,
+    "headline": "Keine Providerzuordnung für diese SPF-Struktur erforderlich",
+    "description": "Die aufgelöste SPF-Konfiguration enthält keine Provider-includes. Eigene Server können direkt per IP, a oder mx autorisiert werden; eine zentrale Policy per redirect ist ebenfalls zulässig. Eine Zuordnung zu bekannten Anbietern ist dafür nicht erforderlich. Ob Nachrichten DKIM-signiert versandt werden, wird durch diesen DNS-Check nicht belegt.",
+    "details": {
+     "applicability": "not_applicable",
+     "messageSignaturesVerified": false
+    }
+   },
+   {
+    "name": "DNSSEC",
+    "status": "warning",
+    "score": 0,
+    "maxScore": 8,
+    "headline": "DNSSEC-Authentizität nicht durchgängig bestätigt",
+    "description": "MX fixture.test: RRset vorhanden; DNSSEC-Authentizität nicht bestätigt. RCODE: 0. Messzeit: 2026-12-07T09:00:00.000Z. Resolverkanal: loopback-udp. RRset-Namen: fixture.test.\n\nTXT fixture.test: RRset vorhanden; DNSSEC-Authentizität nicht bestätigt. RCODE: 0. Messzeit: 2026-12-07T09:00:00.000Z. Resolverkanal: loopback-udp. RRset-Namen: fixture.test.\n\nEine definitive Antwort ohne AD belegt die fehlende DNSSEC-Bestätigung dieser Antwort. Das ist kein Beweis, dass alle beteiligten Records physisch unsigniert sind oder ein Angriff stattgefunden hat.\n\nDer aktuelle DNSSEC-Messweg prüft die Antworten auf MX und TXT am eingegebenen DNS-Namen. AD ist der Validierungsbeleg des über Loopback oder HTTPS angebundenen, als validierend vorausgesetzten Resolvers; der Scanner validiert die Signaturen nicht selbst. Eine authentisierte negative Antwort belegt das Fehlen der angefragten Daten, keinen Maildienst. Die Zonengrenze wird nicht gesondert ermittelt. Die Abfragezeit bezeichnet den Abruf; Antworten können aus dem Resolvercache stammen. Andere MX-Zonen, TLSA, SPF-include/redirect-Ziele und DKIM-Selektoren sind damit nicht automatisch bestätigt. DNSSEC verschlüsselt keine Nachricht und belegt weder Zustellung noch den Resolverbetrieb des Mailanbieters.",
+    "recommendation": "Prüfen Sie DNSSEC-Aktivierung und Vertrauenskette beim DNS-Provider für die genannten Antworten. Für DANE müssen außerdem MX- und TLSA-Pfade sicher auflösbar sein.",
+    "evidence": {
+     "assessment": "deviation",
+     "reason": "dnssec_insecure",
+     "severity": "medium"
+    },
+    "details": {
+     "measurementVersion": "mx-txt-1",
+     "validationStatus": "insecure",
+     "enabled": false,
+     "observations": [
+      {
+       "queryName": "fixture.test",
+       "queryType": "MX",
+       "measuredAt": "2026-12-07T09:00:00.000Z",
+       "rcode": 0,
+       "authenticatedData": false,
+       "resolver": {
+        "requested": true,
+        "checkingDisabled": false,
+        "transport": "loopback-udp",
+        "trusted": true
+       },
+       "extendedErrors": [],
+       "answerKind": "positive",
+       "validationStatus": "insecure",
+       "records": [
+        {
+         "name": "fixture.test",
+         "type": 15,
+         "data": "10 mx1.fixture.test."
+        },
+        {
+         "name": "fixture.test",
+         "type": 15,
+         "data": "10 mx2.fixture.test."
+        }
+       ],
+       "aliases": [],
+       "reason": "authentication_not_confirmed"
+      },
+      {
+       "queryName": "fixture.test",
+       "queryType": "TXT",
+       "measuredAt": "2026-12-07T09:00:00.000Z",
+       "rcode": 0,
+       "authenticatedData": false,
+       "resolver": {
+        "requested": true,
+        "checkingDisabled": false,
+        "transport": "loopback-udp",
+        "trusted": true
+       },
+       "extendedErrors": [],
+       "answerKind": "positive",
+       "validationStatus": "insecure",
+       "records": [
+        {
+         "name": "fixture.test",
+         "type": 16,
+         "data": "\"v=spf1 ip4:198.51.100.25 ip4:198.51.100.27 -all\""
+        }
+       ],
+       "aliases": [],
+       "reason": "authentication_not_confirmed"
+      }
+     ],
+     "inconsistent": false,
+     "partial": false,
+     "mxValidationStatus": "insecure",
+     "zoneBoundaryMeasured": false,
+     "mailOperatorResolverMeasured": false
+    },
+    "rawRecord": "fixture.test IN MX 10 mx1.fixture.test.\nfixture.test IN MX 10 mx2.fixture.test.\nfixture.test IN TXT \"v=spf1 ip4:198.51.100.25 ip4:198.51.100.27 -all\"",
+    "_dnssecEnabled": false,
+    "_mxDnssecStatus": "insecure",
+    "_queryFailed": false
+   },
+   {
+    "status": "info",
+    "score": 0,
+    "maxScore": 10,
+    "headline": "Gleichrangige MX nicht vollständig bewertbar",
+    "description": "Gemessen wurden 2 unterschiedliche MX-Hosts der niedrigsten numerischen Präferenz 10. Für die Produktwertung gilt der schwächste bestätigte gleichrangige Pfad; Erfolge auf anderen Hosts verdecken ihn nicht. mx1.fixture.test: nicht abschließend; mx2.fixture.test: nicht abschließend.",
+    "evidence": {
+     "assessment": "unknown",
+     "reason": "mx_path_incomplete"
+    },
+    "_queryFailed": true,
+    "details": {
+     "measurementVersion": "equal-priority-mx-1",
+     "primaryPriority": 10,
+     "measuredMxHosts": [
+      "mx1.fixture.test",
+      "mx2.fixture.test"
+     ],
+     "unmeasuredEqualPriorityMxHosts": [],
+     "backupMxHosts": [],
+     "selectionLimit": 3,
+     "scopeComplete": true,
+     "hostResults": [
+      {
+       "host": "mx1.fixture.test",
+       "status": "info",
+       "score": 0,
+       "maxScore": 10,
+       "headline": "Sichere MX-Zuordnung für DANE nicht bestätigt",
+       "description": "Die MX-Antwort am eingegebenen DNS-Namen wurde nicht als DNSSEC-validiert bestätigt. Eine sichere Zuordnung des empfangenden MX zur beabsichtigten Domain ist damit nicht belegt. Das sagt weder, dass alle Zonen unsigniert sind, noch dass am MX keine TLSA-Records existieren.",
+       "evidence": {
+        "assessment": "unknown",
+        "reason": "dnssec_prerequisite_missing"
+       },
+       "queryFailed": false
+      },
+      {
+       "host": "mx2.fixture.test",
+       "status": "info",
+       "score": 0,
+       "maxScore": 10,
+       "headline": "Sichere MX-Zuordnung für DANE nicht bestätigt",
+       "description": "Die MX-Antwort am eingegebenen DNS-Namen wurde nicht als DNSSEC-validiert bestätigt. Eine sichere Zuordnung des empfangenden MX zur beabsichtigten Domain ist damit nicht belegt. Das sagt weder, dass alle Zonen unsigniert sind, noch dass am MX keine TLSA-Records existieren.",
+       "evidence": {
+        "assessment": "unknown",
+        "reason": "dnssec_prerequisite_missing"
+       },
+       "queryFailed": false
+      }
+     ],
+     "transportValidated": false,
+     "certificateMatched": false,
+     "hasPartialFailure": true,
+     "mxRrsetValidated": false,
+     "mxQueryName": "fixture.test"
+    },
+    "name": "DANE"
+   },
+   {
+    "status": "pass",
+    "score": 13,
+    "maxScore": 13,
+    "headline": "Gleichrangige MX einheitlich gemessen",
+    "description": "Gemessen wurden 2 unterschiedliche MX-Hosts der niedrigsten numerischen Präferenz 10. Für die Produktwertung gilt der schwächste bestätigte gleichrangige Pfad; Erfolge auf anderen Hosts verdecken ihn nicht. mx1.fixture.test: 13/13, TLSv1.3 erfolgreich ausgehandelt; mx2.fixture.test: 13/13, TLSv1.3 erfolgreich ausgehandelt.",
+    "evidence": {
+     "assessment": "confirmed",
+     "reason": "measured_primary_mx_paths"
+    },
+    "details": {
+     "measurementVersion": "equal-priority-mx-1",
+     "primaryPriority": 10,
+     "measuredMxHosts": [
+      "mx1.fixture.test",
+      "mx2.fixture.test"
+     ],
+     "unmeasuredEqualPriorityMxHosts": [],
+     "backupMxHosts": [],
+     "selectionLimit": 3,
+     "scopeComplete": true,
+     "hostResults": [
+      {
+       "host": "mx1.fixture.test",
+       "status": "pass",
+       "score": 13,
+       "maxScore": 13,
+       "headline": "TLSv1.3 erfolgreich ausgehandelt",
+       "description": "Untersuchter MX/Host: mx1.fixture.test. STARTTLS-Angebot: beobachtet. TLS-Handshake: erfolgreich.\n\nTLS-Version: TLSv1.3; Cipher: TLS_AES_256_GCM_SHA384. Zertifikatsvertrauenskette: bestätigt; Hostnamenzuordnung: bestätigt.\n\nSMTP-Messzeit: 2026-12-07T09:00:00.000Z.\n\nZertifikatsrestlaufzeit zum Messzeitpunkt: 60 Tage.\n\nPrüfstandorte: primär: vollständige Antwort, Versuch ab 2026-12-07T09:00:00.000Z bis 2026-12-07T09:00:00.000Z, TLS-Version TLSv1.3. Ein Fallback-Erfolg vervollständigt den Befund des anderen Standorts nicht.\n\nDer Befund gilt für diesen beobachteten Verbindungsabschnitt vom Prüfstandort aus. Weitere MX, Fallback-Standorte und Transportstrecken sind kein Vollnachweis. Keine Ende-zu-Ende-Verschlüsselung oder tatsächliche Zustellung wurde geprüft. Ein Verbindungs-, EHLO- oder Handshakefehler allein beweist keine fehlende Verschlüsselungsfähigkeit.",
+       "evidence": {
+        "assessment": "confirmed",
+        "reason": "tls_handshake_confirmed"
+       },
+       "queryFailed": false,
+       "details": {
+        "selectedProbe": "primary",
+        "probes": [
+         {
+          "source": "primary",
+          "startedAt": "2026-12-07T09:00:00.000Z",
+          "outcome": "complete",
+          "result": {
+           "success": true,
+           "mxHost": "mx1.fixture.test",
+           "port": 25,
+           "banner": "220 mx1.fixture.test ESMTP",
+           "starttlsSupported": true,
+           "ehloCompleted": true,
+           "tlsVersion": "TLSv1.3",
+           "tlsCipher": "TLS_AES_256_GCM_SHA384",
+           "error": null,
+           "responseTime": 120,
+           "certificate": {
+            "authorized": true,
+            "hostnameValid": true,
+            "isNotYetValid": false,
+            "subject": "mx1.fixture.test",
+            "issuer": "Fixture Test CA",
+            "validFrom": "2026-11-07T09:00:00.000Z",
+            "validTo": "2027-02-05T09:00:00.000Z",
+            "fingerprint": "AA:BB:CC",
+            "serialNumber": "01",
+            "selfSigned": false,
+            "daysUntilExpiry": 60,
+            "isExpired": false,
+            "expiringSoon": false
+           }
+          },
+          "completedAt": "2026-12-07T09:00:00.000Z"
+         }
+        ],
+        "measuredAt": "2026-12-07T09:00:00.000Z",
+        "fromCache": false,
+        "mxHost": "mx1.fixture.test",
+        "banner": "220 mx1.fixture.test ESMTP",
+        "ehloCompleted": true,
+        "responseTime": 120,
+        "starttls": true,
+        "tlsVersion": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "certificate": {
+         "subject": "mx1.fixture.test",
+         "issuer": "Fixture Test CA",
+         "daysUntilExpiry": 60,
+         "selfSigned": false,
+         "authorized": true,
+         "hostnameValid": true,
+         "isNotYetValid": false,
+         "isExpired": false,
+         "expiringSoon": false
+        },
+        "handshakeCompleted": true
+       }
+      },
+      {
+       "host": "mx2.fixture.test",
+       "status": "pass",
+       "score": 13,
+       "maxScore": 13,
+       "headline": "TLSv1.3 erfolgreich ausgehandelt",
+       "description": "Untersuchter MX/Host: mx2.fixture.test. STARTTLS-Angebot: beobachtet. TLS-Handshake: erfolgreich.\n\nTLS-Version: TLSv1.3; Cipher: TLS_AES_256_GCM_SHA384. Zertifikatsvertrauenskette: bestätigt; Hostnamenzuordnung: bestätigt.\n\nSMTP-Messzeit: 2026-12-07T09:00:00.000Z.\n\nZertifikatsrestlaufzeit zum Messzeitpunkt: 60 Tage.\n\nPrüfstandorte: primär: vollständige Antwort, Versuch ab 2026-12-07T09:00:00.000Z bis 2026-12-07T09:00:00.000Z, TLS-Version TLSv1.3. Ein Fallback-Erfolg vervollständigt den Befund des anderen Standorts nicht.\n\nDer Befund gilt für diesen beobachteten Verbindungsabschnitt vom Prüfstandort aus. Weitere MX, Fallback-Standorte und Transportstrecken sind kein Vollnachweis. Keine Ende-zu-Ende-Verschlüsselung oder tatsächliche Zustellung wurde geprüft. Ein Verbindungs-, EHLO- oder Handshakefehler allein beweist keine fehlende Verschlüsselungsfähigkeit.",
+       "evidence": {
+        "assessment": "confirmed",
+        "reason": "tls_handshake_confirmed"
+       },
+       "queryFailed": false,
+       "details": {
+        "selectedProbe": "primary",
+        "probes": [
+         {
+          "source": "primary",
+          "startedAt": "2026-12-07T09:00:00.000Z",
+          "outcome": "complete",
+          "result": {
+           "success": true,
+           "mxHost": "mx2.fixture.test",
+           "port": 25,
+           "banner": "220 mx1.fixture.test ESMTP",
+           "starttlsSupported": true,
+           "ehloCompleted": true,
+           "tlsVersion": "TLSv1.3",
+           "tlsCipher": "TLS_AES_256_GCM_SHA384",
+           "error": null,
+           "responseTime": 120,
+           "certificate": {
+            "authorized": true,
+            "hostnameValid": true,
+            "isNotYetValid": false,
+            "subject": "mx2.fixture.test",
+            "issuer": "Fixture Test CA",
+            "validFrom": "2026-11-07T09:00:00.000Z",
+            "validTo": "2027-02-05T09:00:00.000Z",
+            "fingerprint": "AA:BB:CC",
+            "serialNumber": "01",
+            "selfSigned": false,
+            "daysUntilExpiry": 60,
+            "isExpired": false,
+            "expiringSoon": false
+           }
+          },
+          "completedAt": "2026-12-07T09:00:00.000Z"
+         }
+        ],
+        "measuredAt": "2026-12-07T09:00:00.000Z",
+        "fromCache": false,
+        "mxHost": "mx2.fixture.test",
+        "banner": "220 mx1.fixture.test ESMTP",
+        "ehloCompleted": true,
+        "responseTime": 120,
+        "starttls": true,
+        "tlsVersion": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "certificate": {
+         "subject": "mx2.fixture.test",
+         "issuer": "Fixture Test CA",
+         "daysUntilExpiry": 60,
+         "selfSigned": false,
+         "authorized": true,
+         "hostnameValid": true,
+         "isNotYetValid": false,
+         "isExpired": false,
+         "expiringSoon": false
+        },
+        "handshakeCompleted": true
+       }
+      }
+     ],
+     "hasPartialFailure": false,
+     "mxHosts": [
+      "mx1.fixture.test",
+      "mx2.fixture.test"
+     ]
+    },
+    "name": "SMTP-TLS"
+   },
+   {
+    "name": "PTR/FCrDNS",
+    "status": "pass",
+    "score": 4,
+    "maxScore": 4,
+    "headline": "FCrDNS vollständig korrekt",
+    "description": "Die geprüfte IPv4-Adresse bestätigt den Reverse-DNS-Eintrag: 198.51.100.25 → mx1.fixture.test → 198.51.100.25. Der PTR-Name muss für FCrDNS nicht dem MX-Namen entsprechen. Geprüft wird der primäre MX-Host (Empfangsrichtung); abweichende ausgehende Server, weitere Adressen und IPv6 sind nicht abgedeckt.",
+    "details": {
+     "ip": "198.51.100.25",
+     "mxHost": "mx1.fixture.test",
+     "ptrHostname": "mx1.fixture.test",
+     "fcrdnsValid": true,
+     "fcrdnsIp": "198.51.100.25"
+    },
+    "_attackScenario": "PTR"
+   },
+   {
+    "name": "CAA",
+    "status": "info",
+    "score": 0,
+    "maxScore": 2,
+    "headline": "Kein CAA-Record",
+    "evidence": {
+     "assessment": "unknown",
+     "reason": "caa_inheritance_unchecked"
+    },
+    "details": {
+     "localRecordFound": false,
+     "inheritedPolicyChecked": false
+    },
+    "description": "Am abgefragten Namen wurde kein CAA-Record gefunden. Eine geerbte CAA-Policy an übergeordneten Namen wurde nicht vollständig ermittelt; uneingeschränkte Ausstellung ist deshalb nicht bewiesen. CAA beschränkt gegebenenfalls die Zertifikatsausstellung, nicht den Nachrichtenversand.",
+    "recommendation": "Ermitteln Sie zuerst die anwendbare Policy einschließlich übergeordneter Namen. Planen Sie eine optionale Einschränkung der Zertifikatsausstellung erst anhand der tatsächlich benötigten Zertifikatsanbieter."
+   },
+   {
+    "name": "DKIM-Ed25519",
+    "status": "info",
+    "evidence": {
+     "assessment": "hardening",
+     "reason": "additional_key_algorithms"
+    },
+    "score": 0,
+    "maxScore": 5,
+    "headline": "Zusätzliche DKIM-Kryptographie nicht nachgewiesen",
+    "description": "Bewertet werden ausschließlich die gefundenen öffentlichen Schlüssel. Ein RSA-/Ed25519-Paar ermöglicht parallele Signaturen; tatsächliches Dual-Signing und Empfängerkompatibilität sind ohne Nachrichten nicht nachgewiesen. RSA-2048 entspricht der Empfehlung von RFC 8301. Mehr Bonuspunkte sind eine Produktgewichtung, keine Pflicht zur Umstellung.",
+    "details": {
+     "ed25519Selectors": [],
+     "dualSigning": false,
+     "algorithmPair": false,
+     "messageSignaturesVerified": false
+    }
+   },
+   {
+    "name": "DKIM-Redundanz",
+    "status": "info",
+    "evidence": {
+     "assessment": "hardening",
+     "reason": "observed_key_diversity"
+    },
+    "score": 0,
+    "maxScore": 3,
+    "headline": "1 unterschiedlicher DKIM-Schlüssel gefunden",
+    "description": "Mehrere veröffentlichte Schlüssel können einen kontrollierten Wechsel vorbereiten. Identische Schlüssel unter verschiedenen Selektoren zählen nicht mehrfach. DNS belegt weder aktive Nutzung noch unabhängige Versanddienste oder unterbrechungsfreie Rotation. Auch mit einem aktuellen Selektor ist sichere Rotation durch rechtzeitiges Veröffentlichen eines neuen Schlüssels möglich.",
+    "recommendation": "Veröffentlichen Sie den neuen öffentlichen Schlüssel vor dem Signaturwechsel. Behalten Sie den alten Schlüssel für noch unterwegs befindliche Nachrichten und berücksichtigen Sie DNS-TTL sowie Laufzeiten. Prüfen Sie anschließend Signaturen tatsächlicher Nachrichten.",
+    "details": {
+     "selectorCount": 1,
+     "selectors": [
+      "selector1"
+     ],
+     "messageSignaturesVerified": false
+    }
+   },
+   {
+    "name": "SPF-Qualität",
+    "status": "pass",
+    "score": 2,
+    "maxScore": 2,
+    "headline": "Effiziente SPF-Struktur",
+    "description": "Die untersuchte SPF-Policy autorisiert Versandquellen direkt per IP-Adresse. Diese IP-Mechanismen benötigen keine DNS-Lookup-Terme. Ein include oder bekannter Provider ist für eigene Server nicht erforderlich.",
+    "details": {
+     "hasInclude": false,
+     "hasDirectA": false,
+     "hasDirectMx": false,
+     "hasPtr": false,
+     "hasRedirect": false
+    }
+   },
+   {
+    "status": "pass",
+    "score": 3,
+    "maxScore": 3,
+    "headline": "Gleichrangige MX einheitlich gemessen",
+    "description": "Gemessen wurden 2 unterschiedliche MX-Hosts der niedrigsten numerischen Präferenz 10. Für die Produktwertung gilt der schwächste bestätigte gleichrangige Pfad; Erfolge auf anderen Hosts verdecken ihn nicht. mx1.fixture.test: 3/3, Zertifikat langfristig gültig; mx2.fixture.test: 3/3, Zertifikat langfristig gültig.",
+    "evidence": {
+     "assessment": "confirmed",
+     "reason": "measured_primary_mx_paths"
+    },
+    "details": {
+     "measurementVersion": "equal-priority-mx-1",
+     "primaryPriority": 10,
+     "measuredMxHosts": [
+      "mx1.fixture.test",
+      "mx2.fixture.test"
+     ],
+     "unmeasuredEqualPriorityMxHosts": [],
+     "backupMxHosts": [],
+     "selectionLimit": 3,
+     "scopeComplete": true,
+     "hostResults": [
+      {
+       "host": "mx1.fixture.test",
+       "status": "pass",
+       "score": 3,
+       "maxScore": 3,
+       "headline": "Zertifikat langfristig gültig",
+       "description": "Noch 60 Tage gültig.",
+       "queryFailed": false,
+       "details": {
+        "daysUntilExpiry": 60,
+        "validTo": "2027-02-05T09:00:00.000Z",
+        "issuer": "Fixture Test CA",
+        "totalLifetimeDays": 90
+       }
+      },
+      {
+       "host": "mx2.fixture.test",
+       "status": "pass",
+       "score": 3,
+       "maxScore": 3,
+       "headline": "Zertifikat langfristig gültig",
+       "description": "Noch 60 Tage gültig.",
+       "queryFailed": false,
+       "details": {
+        "daysUntilExpiry": 60,
+        "validTo": "2027-02-05T09:00:00.000Z",
+        "issuer": "Fixture Test CA",
+        "totalLifetimeDays": 90
+       }
+      }
+     ],
+     "hasPartialFailure": false
+    },
+    "name": "SMTP-Zertifikat"
+   },
+   {
+    "name": "DMARC-Report-Auth",
+    "status": "pass",
+    "score": 2,
+    "maxScore": 2,
+    "headline": "Reports gehen an eigene Domain",
+    "description": "Als Reportziel ist dmarc@fixture.test innerhalb der Policy-Domain eingetragen. Der DNS-Verweis belegt keine tatsächliche Reporterzeugung oder Zustellung.",
+    "details": {
+     "ruaAddresses": [
+      "dmarc@fixture.test"
+     ],
+     "authorizedDomains": [
+      "fixture.test"
+     ],
+     "isExternal": false
+    },
+    "evidence": {
+     "assessment": "not_applicable",
+     "reason": "internal_report_targets"
+    }
+   }
+  ],
+  "gradeCaps": [],
+  "mxProvider": "Self-Hosted",
+  "mxCategory": "Eigener Mailserver",
+  "mxIsSEG": false,
+  "scanReliability": "normal"
+ }
+}

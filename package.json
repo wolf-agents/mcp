@@ -1,6 +1,6 @@
 {
   "name": "@wolf-agents/mcp",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Local stdio MCP adapter and bounded CI client for the Wolf-Agents REST API",
   "mcpName": "io.github.wolf-agents/mcp",
   "keywords": [
@@ -40,7 +40,7 @@
   ],
   "scripts": {
     "test": "node --test --test-concurrency=1 test/*.test.mjs",
-    "check": "node --check bin/mcp.mjs && node --check bin/ci.mjs && node --check src/client.mjs && node --check src/config.mjs && node --check src/errors.mjs && node --check src/files.mjs && node --check src/server.mjs && node --check src/summary.mjs && node --check src/ci.mjs && node --check examples/sdk-probe.mjs && node --check scripts/tarball.mjs && node --check scripts/release-check.mjs && node --check scripts/acceptance.mjs && node --check scripts/registry-fixture.mjs",
+    "check": "node --check bin/mcp.mjs && node --check bin/ci.mjs && node --check src/client.mjs && node --check src/config.mjs && node --check src/errors.mjs && node --check src/files.mjs && node --check src/presentation.mjs && node --check src/server.mjs && node --check src/summary.mjs && node --check src/ci.mjs && node --check examples/sdk-probe.mjs && node --check scripts/tarball.mjs && node --check scripts/release-check.mjs && node --check scripts/acceptance.mjs && node --check scripts/registry-fixture.mjs",
     "pack:check": "npm pack --dry-run --ignore-scripts"
   },
   "publishConfig": {

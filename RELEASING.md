@@ -5,10 +5,10 @@ package. Run its commands from the package source root. Replace example paths,
 stage IDs and hash placeholders with the actual reviewed values before running
 commands.
 
-This procedure prepares version 1.0.2 of the existing `@wolf-agents/mcp` package.
-Check the actual registry versions and dist-tags before uploading; never
-overwrite a published version. Candidate preparation does not deprecate 1.0.1
-or authorize a registry change. Keep current approval and publication evidence
+This procedure covers release 1.0.3 of the existing `@wolf-agents/mcp` package.
+Check the actual registry versions and dist-tags before uploading. Never
+overwrite a published version. Candidate preparation does not authorize any
+registry change, including deprecation. Keep current approval and publication evidence
 in the operator's release record, separately from immutable package contents.
 
 The release path is **local `npm stage publish`**, followed by download and
@@ -23,7 +23,7 @@ CI provenance are separate future decisions.
 package file list and existing decisions on the license, public source, npm
 namespace and optional MCP Registry metadata. Preserve the established
 Apache-2.0 license text and author. Installation recipes must select the
-documented package version and describe registry availability conditionally.
+documented package version. Verify availability before using the registry recipe.
 The metadata does not query npm or prove that a candidate is published.
 
 The recorded npm namespace is not proof of current account ownership, publisher
@@ -49,9 +49,9 @@ npm ci --ignore-scripts
 npm run check
 npm test
 npm pack --ignore-scripts --pack-destination /absolute/path/empty-release-directory
-node scripts/release-check.mjs candidate --tarball /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.2.tgz
-node scripts/acceptance.mjs --tarball /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.2.tgz
-node scripts/registry-fixture.mjs --tarball /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.2.tgz
+node scripts/release-check.mjs candidate --tarball /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.3.tgz
+node scripts/acceptance.mjs --tarball /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.3.tgz
+node scripts/registry-fixture.mjs --tarball /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.3.tgz
 ```
 
 Retain the source commit, successful check results and candidate inventory:
@@ -87,7 +87,7 @@ the existing setting **"Require two-factor authentication and disallow bypass 2f
 
 ```sh
 npm login
-npm stage publish /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.2.tgz --access public --registry=https://registry.npmjs.org/ --tag=latest --ignore-scripts
+npm stage publish /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.3.tgz --access public --registry=https://registry.npmjs.org/ --tag=latest --ignore-scripts
 npm stage list @wolf-agents/mcp
 ```
 
@@ -125,14 +125,14 @@ Use a new empty directory for the registry download and another for the customer
 installation:
 
 ```sh
-npm view @wolf-agents/mcp@1.0.2 dist.integrity --json
+npm view @wolf-agents/mcp@1.0.3 dist.integrity --json
 npm view @wolf-agents/mcp dist-tags --json
-npm pack @wolf-agents/mcp@1.0.2 --pack-destination /absolute/path/empty-registry-directory
-node scripts/release-check.mjs published --tarball /absolute/path/empty-registry-directory/wolf-agents-mcp-1.0.2.tgz \
+npm pack @wolf-agents/mcp@1.0.3 --pack-destination /absolute/path/empty-registry-directory
+node scripts/release-check.mjs published --tarball /absolute/path/empty-registry-directory/wolf-agents-mcp-1.0.3.tgz \
   --integrity 'REPLACE_WITH_REGISTRY_DIST_INTEGRITY' \
   --expect-tar-sha256 'REPLACE_WITH_APPROVED_TAR_SHA256'
-node scripts/acceptance.mjs --tarball /absolute/path/empty-registry-directory/wolf-agents-mcp-1.0.2.tgz --install-spec @wolf-agents/mcp@1.0.2
-npm install --prefix /absolute/path/empty-customer-directory --save-exact --ignore-scripts @wolf-agents/mcp@1.0.2
+node scripts/acceptance.mjs --tarball /absolute/path/empty-registry-directory/wolf-agents-mcp-1.0.3.tgz --install-spec @wolf-agents/mcp@1.0.3
+npm install --prefix /absolute/path/empty-customer-directory --save-exact --ignore-scripts @wolf-agents/mcp@1.0.3
 npm ls --all --json --prefix /absolute/path/empty-customer-directory
 npm audit signatures --prefix /absolute/path/empty-customer-directory
 ```
@@ -194,7 +194,9 @@ the approved `inventory.tar.sha256` content binding must still match.
 
 Published versions are immutable. A confirmed defective release can be replaced
 by a new version; deprecation or a `latest` tag change requires its own approved
-registry action. Preparing this candidate is not grounds to deprecate 1.0.1,
-which remains supported. Customers install exact versions and choose when to
+registry action. Leave 1.0.1 unchanged. For 1.0.2, issue any approved warning
+only after registry acceptance of the replacement. Versions through 1.0.2
+cannot pass the CI gate with the current platform results.
+Customers install exact versions and choose when to
 switch. Already accepted platform operations remain resumable with their
 original request keys.
