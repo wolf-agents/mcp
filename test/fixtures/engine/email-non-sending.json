@@ -8,17 +8,17 @@
   "measuredAt": "2026-12-07T09:00:00.000Z",
   "sourceExpiresAt": "2026-12-14T09:00:00.000Z",
   "provenance": "fresh",
-  "digest": "6738570014b74ca2228f105e0975e736ca8f7452958126726c9a23a82c821474",
-  "gatewayDigest": "2e003a640f94693340dbbcdda95f485208b80fb573d7f5d60a239c9e9d798957",
+  "digest": "caed358fa81009a43c812c0a29a96f52b782f017081f1617eb8371c2574e8dd3",
+  "gatewayDigest": "c3c56d48937ad5a1717e76bad049886b7a7f2a4e6af769d97f0d0b5f2f2a1ecf",
   "versions": {
    "publicSource": "4b9dd5605c308ba496656625c133be78eab86a5f",
    "model": "1.10",
-   "catalog": "1.9"
+   "catalog": "1.10"
   }
  },
  "result": {
   "domain": "parked.test",
-  "catalogVersion": "1.9",
+  "catalogVersion": "1.10",
   "interpretationVersion": "1.9",
   "dnsMeasurementVersion": "1.0",
   "scanTime": "2026-12-07T09:00:00.000Z",

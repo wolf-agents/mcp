@@ -1,25 +1,25 @@
 {
- "note": "Engine run on the same laboratory data; the resolver answered none of the DNS queries. The engine keeps the scan reliable and marks the DNSSEC and CAA checks as not measured (_queryFailed).",
+ "note": "Engine run on the same laboratory data; the legacy TLS probe could not be offered by the measuring side, so the engine states it as not determined.",
  "chargeable": true,
  "envelope": {
-  "id": "0a6f7c1e-4b1d-4f0a-9c55-3d2e1f0a0023",
+  "id": "0a6f7c1e-4b1d-4f0a-9c55-3d2e1f0a0022",
   "kind": "web",
-  "target": "https://web3.portalfixture.test/",
-  "measuredAt": "2026-12-07T19:56:20.599Z",
-  "sourceExpiresAt": "2026-12-14T19:56:20.599Z",
+  "target": "https://web2.portalfixture.test/",
+  "measuredAt": "2026-12-21T15:48:34.855Z",
+  "sourceExpiresAt": "2026-12-28T15:48:34.855Z",
   "provenance": "fresh",
-  "digest": "ee2b8691d1879228fe9a3fd9f3014787c4fab82e5bb8bd96014806ef9e11af81",
+  "digest": "b65a5456099243a6651d742fc2724c57779ea9ffa7f6713554f61a57651ee88c",
   "versions": {
    "publicSource": "4b9dd5605c308ba496656625c133be78eab86a5f",
    "model": "1.4",
-   "catalog": "1.10"
+   "catalog": "1.11"
   }
  },
  "result": {
-  "catalogVersion": "1.10",
-  "domain": "web3.portalfixture.test",
-  "url": "https://web3.portalfixture.test/",
-  "scanTime": "2026-12-07T19:56:20.599Z",
+  "catalogVersion": "1.11",
+  "domain": "web2.portalfixture.test",
+  "url": "https://web2.portalfixture.test/",
+  "scanTime": "2026-12-21T15:48:34.855Z",
   "ipAddress": "203.0.113.7",
   "score": {
    "baseScore": 71,
@@ -320,9 +320,9 @@
     "method": "chromium-reference-v1",
     "status": "not_listed",
     "pending": "not_measured",
-    "revision": "9b0ad281222b01542ede0bf3e53a69f7f8f6680e",
-    "sourceDate": "2026-12-07T19:37:19.000Z",
-    "sourceSha256": "fafed0c6c578cd51575a9808137db1268b44c55b31b41dd5a1ff1d5b8e475018"
+    "revision": "0ca3ac914cd753b8111e82ddef542383a3d0dd9f",
+    "sourceDate": "2026-12-21T15:47:27.000Z",
+    "sourceSha256": "c4253b92e85ef5779d08a1cc76f265efeb66060e1fe1cced690de13a139a12db"
    },
    "quality": "good",
    "score": 20,
@@ -360,7 +360,7 @@
    "httpToHttps": true,
    "httpsOnly": true,
    "hasHttpHop": false,
-   "finalUrl": "https://web3.portalfixture.test/",
+   "finalUrl": "https://web2.portalfixture.test/",
    "quality": "excellent",
    "issues": [],
    "score": 1,
@@ -438,23 +438,23 @@
   "statusCode": 200,
   "measurementScope": {
    "version": "web-scope-1",
-   "requestedHost": "web3.portalfixture.test",
-   "finalHost": "web3.portalfixture.test",
+   "requestedHost": "web2.portalfixture.test",
+   "finalHost": "web2.portalfixture.test",
    "sameHost": true,
-   "requestedOrigin": "https://web3.portalfixture.test",
-   "finalOrigin": "https://web3.portalfixture.test",
+   "requestedOrigin": "https://web2.portalfixture.test",
+   "finalOrigin": "https://web2.portalfixture.test",
    "sameOrigin": true,
    "pathChanged": false,
    "families": {
     "redirect": {
      "source": "request-chain",
-     "requestedOrigin": "https://web3.portalfixture.test",
-     "finalOrigin": "https://web3.portalfixture.test"
+     "requestedOrigin": "https://web2.portalfixture.test",
+     "finalOrigin": "https://web2.portalfixture.test"
     },
     "finalResponse": {
      "source": "final-response",
-     "host": "web3.portalfixture.test",
-     "origin": "https://web3.portalfixture.test",
+     "host": "web2.portalfixture.test",
+     "origin": "https://web2.portalfixture.test",
      "families": [
       "headers",
       "cookies",
@@ -466,17 +466,20 @@
      "method": "GET",
      "statusCode": 200,
      "mediaType": "text/html",
-     "measuredAt": "2026-12-07T19:56:20.599Z"
+     "measuredAt": "2026-12-21T15:48:34.855Z"
     },
     "requestedHost": {
      "source": "requested-host",
-     "host": "web3.portalfixture.test",
+     "host": "web2.portalfixture.test",
      "families": [
       "dns",
       "security-txt"
      ]
     }
    }
+  },
+  "measurementOrigin": {
+   "route": "primary"
   },
   "supplementaryMeasurements": {
    "version": "web-supplementary-1",
@@ -506,12 +509,11 @@
     "maxScore": 3,
     "issues": [
      {
-      "befundId": "caa-nicht-pruefbar",
-      "issue": "DNS-Abfrage fehlgeschlagen",
-      "severity": "info"
+      "befundId": "caa-keine-records",
+      "issue": "Keine CAA Records konfiguriert",
+      "severity": "low"
      }
-    ],
-    "_queryFailed": true
+    ]
    },
    "dnssec": {
     "validationTrustChecked": true,
@@ -524,12 +526,12 @@
     "maxScore": 2,
     "issues": [
      {
-      "befundId": "dnssec-nicht-pruefbar",
-      "issue": "DNSSEC-Status konnte nicht zuverlässig geprüft werden (DNS-Resolver- oder DNSSEC-Fehler)",
-      "severity": "info"
+      "befundId": "dnssec-nicht-aktiviert",
+      "issue": "DNSSEC ist nicht aktiviert",
+      "severity": "low"
      }
     ],
-    "_queryFailed": true
+    "_queryFailed": false
    }
   },
   "ssl": {
@@ -537,10 +539,10 @@
    "valid": true,
    "authorized": true,
    "authorizationError": null,
-   "validFrom": "2026-12-07T19:35:55.080Z",
-   "validTo": "2027-12-07T19:35:55.080Z",
+   "validFrom": "2026-12-21T15:28:09.336Z",
+   "validTo": "2027-12-21T15:28:09.336Z",
    "daysUntilExpiry": 364,
-   "measuredAt": "2026-12-07T19:56:20.599Z",
+   "measuredAt": "2026-12-21T15:48:34.855Z",
    "remainingValiditySeconds": 31534774.481,
    "validityPeriodAssessment": {
     "status": "not_determined",
@@ -576,8 +578,8 @@
    "keyBits": 2048,
    "keyCurve": null,
    "protocol": "TLSv1.3",
-   "legacyTLSSupported": false,
-   "legacyTLSProbeStatus": "not_supported",
+   "legacyTLSSupported": null,
+   "legacyTLSProbeStatus": "not_determined",
    "cipher": {
     "name": "TLS_AES_256_GCM_SHA384",
     "standardName": "TLS_AES_256_GCM_SHA384",
@@ -631,7 +633,7 @@
    },
    "analyzedHost": "web.portalfixture.test",
    "hostChangedViaRedirect": false,
-   "legacyTLSProbeReason": "protocol_rejected"
+   "legacyTLSProbeReason": "local_policy"
   },
   "cacheControl": {
    "isPresent": true,
@@ -670,7 +672,7 @@
   "securityTxt": {
    "searched": true,
    "found": true,
-   "url": "https://web3.portalfixture.test/.well-known/security.txt",
+   "url": "https://web2.portalfixture.test/.well-known/security.txt",
    "hasContact": true,
    "hasExpires": true,
    "requiredFieldsValid": true,
@@ -683,7 +685,7 @@
    "contacts": [
     "mailto:***@portalfixture.test"
    ],
-   "expires": "2027-10-03T19:56:20.599Z",
+   "expires": "2027-10-17T15:48:34.855Z",
    "isExpired": false,
    "encryption": null,
    "preferredLanguages": [],
@@ -733,9 +735,18 @@
    "hosting": null,
    "configApproach": "unknown",
    "additionalTech": [],
-   "detectedAt": "2026-12-07T19:56:20.599Z",
+   "detectedAt": "2026-12-21T15:48:34.855Z",
    "htmlAnalyzed": true,
    "detectionFailed": false
+  },
+  "insecureReferences": {
+   "complete": true,
+   "checkedForms": 0,
+   "checkedEmbeds": 0,
+   "insecureForms": 0,
+   "insecureEmbeds": 0,
+   "forms": [],
+   "embeds": []
   },
   "scanReliability": "normal"
  }

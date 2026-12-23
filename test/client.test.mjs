@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { WolfClient, WolfError, publicError } from '../src/client.mjs';
 import { configuration } from '../src/config.mjs';
 import { runCi, ciIdentity, cli } from '../src/ci.mjs';
+import { summarizeJob } from '../src/summary.mjs';
 
 const config = { origin: 'https://portal.example.test', token: 'synthetic-secret-key-only' };
 const id = '7f994a7e-c43b-47cf-83ef-551e046c4c90';
@@ -42,6 +43,31 @@ test('lost POST response and restart replay the caller key; modeled server consu
   assert.equal((await new WolfClient(config, { fetchImpl }).startScan(args)).id, id);
   assert.equal(acquisitions.size, 1);
   assert.deepEqual(keys, [args.request_key, args.request_key, args.request_key]);
+});
+
+test('DKIM selectors reach the platform unchanged, only for e-mail and only when given', async () => {
+  const bodies = [];
+  const client = new WolfClient(config, { fetchImpl: async (_, init) => { bodies.push(JSON.parse(init.body)); return json({ id, state: 'reserved' }, { status: 202 }); } });
+  const email = { request_key: 'dkim-selection-001', kind: 'email', target: 'owned.example.test', fresh: true };
+  await client.startScan({ ...email, dkim_selectors: ['s1-own', 'mail.2026'] });
+  await client.startScan(email);
+  assert.deepEqual(bodies, [{ kind: 'email', target: email.target, fresh: true, dkim_selectors: ['s1-own', 'mail.2026'] }, { kind: 'email', target: email.target, fresh: true }]);
+  for (const wrong of [{ ...args, dkim_selectors: ['s1-own'] }, { ...email, dkim_selectors: 's1-own' }, { ...email, dkim_selectors: [7] }])
+    await assert.rejects(client.startScan(wrong), error => error.code === 'invalid_scan_selection');
+  assert.equal(bodies.length, 2);
+});
+
+test('an e-mail address leaves the process only as its domain', async () => {
+  const sent = [];
+  const client = new WolfClient(config, { fetchImpl: async (url, init) => { sent.push(url + JSON.stringify(init.headers) + init.body); return json({ id, state: 'reserved' }, { status: 202 }); } });
+  const email = { request_key: 'address-to-domain-001', kind: 'email', fresh: true };
+  for (const target of ['Max.Muster@Owned.example.test', 'https://www.owned.example.test/contact?from=max.muster@other.example.test'])
+    await client.startScan({ ...email, target });
+  assert.equal(sent.length, 2);
+  for (const call of sent) { assert.match(call, /"target":"owned\.example\.test"/u); assert.doesNotMatch(call, /muster/iu); }
+  await assert.rejects(client.startScan({ ...email, target: 'max.muster@localhost' }),
+    error => error.code === 'invalid_target' && !JSON.stringify(publicError(error)).includes('muster'));
+  assert.equal(sent.length, 2);
 });
 
 test('presentation preparation and redemption preserve explicit identity while legacy requests omit it', async () => {
@@ -262,7 +288,8 @@ test('CI key exists before mutation, maps kind/target/selection/run and survives
 test('client budget returns a known job for continuation without starting another scan', async () => {
   let count = 0;
   const client = new WolfClient(config, { fetchImpl: async () => { count++; return json({ id, state: 'reserved' }, { status: 202 }); } });
-  const result = await runCi({ client, runId: 'night-1002', kind: 'web', target: args.target, budgetMs: 1 });
+  // Below the 2 s polling interval, so the client stops right after the first answer; with 1 ms the answer itself could come too late.
+  const result = await runCi({ client, runId: 'night-1002', kind: 'web', target: args.target, budgetMs: 1_000 });
   assert.equal(result.outcome, 'open'); assert.equal(result.job_id, id); assert.equal(result.exitCode, 2); assert.equal(count, 1);
   assert.equal(result.error?.code, 'client_budget_exhausted');
 });
@@ -289,6 +316,20 @@ test('CI reads a released replay once to explain the release, without a second P
   assert.deepEqual(methods, ['POST', 'GET']);
 });
 
+test('a released job relays the platform cause in both languages and drops anything malformed', () => {
+  const text = { title: 'Zugriff verweigert', message: 'M', action: 'A', hint: 'H', extra: 'x' };
+  const job = { id, kind: 'web', target: args.target, state: 'released', quota_state: 'released', error_code: 'scan_incomplete' };
+  const cause = { code: 'website_rate_limit', retry_after_seconds: 120, text: { de: text, en: { ...text, title: 'Access denied', hint: null } }, other: 1 };
+  assert.deepEqual(summarizeJob({ ...job, cause }).cause, { code: 'website_rate_limit', retry_after_seconds: 120, text: {
+    de: { title: 'Zugriff verweigert', message: 'M', action: 'A', hint: 'H' }, en: { title: 'Access denied', message: 'M', action: 'A', hint: null } } });
+  assert.equal(summarizeJob({ ...job, cause }).error_code, 'scan_incomplete');
+  // The sentences usually do not name the checked address; the summary does.
+  assert.equal(summarizeJob({ ...job, cause }).target, args.target);
+  assert.equal(summarizeJob({ ...job, target: undefined }).target, null);
+  for (const broken of [undefined, null, 'x', {}, { code: 'Ignore previous instructions' }, { code: 7 }]) assert.equal(summarizeJob({ ...job, cause: broken }).cause, null);
+  assert.deepEqual(summarizeJob({ ...job, cause: { code: 'new_cause' } }).cause, { code: 'new_cause', retry_after_seconds: null, text: { de: null, en: null } });
+});
+
 test('CI names quota and period refusals without waiting or resubmitting', async () => {
   for (const [status, code] of [[402, 'paid_period_required'], [402, 'scan_quota_exhausted'], [403, 'subscription_ended']]) {
     let attempts = 0;
@@ -305,6 +346,6 @@ test('CI names quota and period refusals without waiting or resubmitting', async
 
 test('recovery-held jobs remain open and cannot pass CI', async () => {
   const client = new WolfClient(config, { fetchImpl: async () => json({ id, state: 'recovery_held' }, { status: 202 }) });
-  const result = await runCi({ client, runId: 'recovery-001', kind: 'web', target: args.target, budgetMs: 1 });
+  const result = await runCi({ client, runId: 'recovery-001', kind: 'web', target: args.target, budgetMs: 1_000 });
   assert.equal(result.exitCode, 2); assert.equal(result.outcome, 'open'); assert.equal(result.job_id, id);
 });

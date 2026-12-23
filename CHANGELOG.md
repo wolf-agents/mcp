@@ -1,5 +1,63 @@
 # Changelog
 
+## 1.0.4
+
+Use this version with the current platform. 1.0.3 reports the current catalogs
+as unknown versions, so its CI gate cannot pass.
+
+- Grade F never passes the CI gate, whatever the score. Until now a website with
+  an expired certificate got F and still passed a score threshold of 80. The new
+  `gate.reason` is `grade_f`; `gate.message` says so in German and English and
+  names the cause if the platform limited the grade. `assessment.grade_cause`
+  carries the same cause.
+- Optional `WOLF_AGENTS_MIN_GRADE` (`minimumGrade` in `runCi`) requires a minimum
+  grade in addition to the score. A lower grade fails with `below_minimum_grade`.
+  Without this setting only the rule for grade F is new.
+- `cause` in the job summary names why a released check has no usable result
+  and what to do next, in German and English. `error_code` is unchanged. The
+  sentences come from the platform and may change; use `cause.code` in programs.
+  They usually do not repeat the checked address; the summary has it as
+  `target`. If another host refused the check behind a redirect, they name both
+  addresses.
+- A check that is missing only a part of the measurement now delivers its
+  findings: `released`, free of charge, with `limitation` naming the reason and
+  what is missing. It has no score or grade and never passes the CI gate.
+  `scan_raw_download` saves it too.
+- A web check of an address that returns a server error (HTTP 500 to 599) has
+  no grade and is free of charge; `cause` is `website_error`. A page such as
+  "not found" (404) keeps its grade, and `limitation` says that the error page
+  was graded.
+- Read Web catalog 1.11. 1.0.3 reports it as an unknown version.
+- An `http://` address that gave no usable answer is named in
+  `measurement.not_evaluated`. The checks about it stay open, as on the result
+  page and in the report.
+- `studio_report_redeem` can answer `measurement_refused`: the target refused
+  the check, or only an error answered at the API address, so there is no
+  report for this measurement.
+- White label: `presentation.mode:"default"` no longer needs `delivery`. The
+  owner confirms name, logo, recipient and access countries once per template in
+  the portal under White Label, and `report_options` shows it as
+  `presentation.default.confirmed`. Without that confirmation, or with other
+  countries, `studio_report_redeem` answers `presentation_confirmation_required`
+  and consumes nothing.
+- `report_presentation_prepare`: `website` needs no protocol. `www.example.com`
+  is stored as `https://www.example.com`.
+- Read API catalog 1.5. An API result without a grade names its reason: a
+  security challenge, "not found" (404, 410) or a server error answered instead
+  of the endpoint. 1.0.3 reports API catalog 1.5 as an unknown version.
+- Read e-mail catalog 1.10. A domain whose SPF record, or a record included in
+  it, authorises every sender now fails the SPF check and is graded D at best.
+  1.0.3 reports e-mail catalog 1.10 as an unknown version.
+- `scan_start` accepts optional `dkim_selectors` for e-mail checks. Use it when a
+  domain signs with DKIM names the platform does not know. The names are part of
+  the request: repeat a `request_key` only with the same list.
+- Without a plan, an account with a confirmed address can start up to five free
+  scans a day, shared by REST, MCP and CI. `usage_get` returns them as
+  `free_checks`; four new 429 codes name the reason for a refusal. See
+  "Free scans" in the README.
+- E-mail checks accept an email address, a web address or a domain with umlauts.
+  Only the domain is sent; the part before the `@` never leaves this process.
+
 ## 1.0.3
 
 Use this version with the current platform. Versions up to 1.0.2 report Web

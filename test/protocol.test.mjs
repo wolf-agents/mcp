@@ -38,7 +38,7 @@ test('only the report file tool flags a possible retrieval consequence', async t
     assert.equal(byName(name).destructiveHint, false);
 });
 
-test('a sender address allows six full lines and preserves the exact draft input on replay', async t => {
+test('a sender address allows four full lines and preserves the exact draft input on replay', async t => {
   const seen = [];
   const client = await localTools(t, async (_, init) => {
     seen.push(JSON.parse(init.body).address);
@@ -47,16 +47,17 @@ test('a sender address allows six full lines and preserves the exact draft input
   const draft = address => client.callTool({ name: 'report_presentation_prepare', arguments: {
     request_key: 'synthetic-draft-0001', name: 'Synthetic', content_kind: 'company', rights_confirmed: true, address,
   } });
-  const lines = Array(6).fill('X'.repeat(60));
-  for (const address of [lines.join('\n'), lines.join('\r\n')]) {
+  const lines = Array(4).fill('X'.repeat(60));
+  const accepted = [lines.join('\n'), lines.join('\r\n'), 'X\n\n\nX\r\n \r\nX\n\nX'];
+  for (const address of accepted) {
     assert.equal((await draft(address)).structuredContent?.outcome, 'ok');
     assert.equal(seen.at(-1), address);
   }
-  for (const address of ['X'.repeat(61), Array(7).fill('X').join('\n')]) assert.equal((await draft(address)).isError, true);
-  assert.equal(seen.length, 2);
+  for (const address of ['X'.repeat(61), Array(5).fill('X').join('\n')]) assert.equal((await draft(address)).isError, true);
+  assert.equal(seen.length, accepted.length);
 });
 
-test('sender address bounds include padding before trimming and preserve Unicode and CRLF', async t => {
+test('sender address bounds the raw input and preserves padding, Unicode and CRLF', async t => {
   const sent = [];
   const client = await localTools(t, async (_, init) => {
     sent.push(JSON.parse(init.body).address);
@@ -65,11 +66,11 @@ test('sender address bounds include padding before trimming and preserve Unicode
   const draft = address => client.callTool({ name: 'report_presentation_prepare', arguments: {
     request_key: 'synthetic-bounded-address', name: 'Synthetic', content_kind: 'company', rights_confirmed: true, address,
   } });
-  const full = Array(6).fill('𐐀'.repeat(60)).join('\r\n');
-  for (const address of [full, 'A'.padEnd(365)]) assert.equal((await draft(address)).structuredContent?.outcome, 'ok');
-  for (const address of ['A'.padEnd(366), ' ' + full, ' '.repeat(100_000) + 'A'])
+  const full = Array(4).fill('𐐀'.repeat(60)).join('\r\n'), padded = 'A'.padEnd(1000);
+  for (const address of [full, padded]) assert.equal((await draft(address)).structuredContent?.outcome, 'ok');
+  for (const address of [padded + ' ', '𐐀' + full, ' '.repeat(100_000) + 'A'])
     assert.equal((await draft(address)).isError, true);
-  assert.deepEqual(sent, [full, 'A'.padEnd(365)]);
+  assert.deepEqual(sent, [full, padded]);
 });
 
 test('processing offers carry up to eight onward schedules with their locations and contract fields', async t => {
@@ -117,6 +118,17 @@ test('a completed scan replay includes the result, and a pending read retains it
   assert.equal(pending.request_key, args.request_key);
   assert.equal(pending.error.code, 'rate_limited');
   assert.equal(reads, 2);
+});
+
+test('scan_start passes the DKIM selectors of an e-mail check on', async t => {
+  const { job } = restFixture('synthetic-only-token');
+  const { result, ...metadata } = job, sent = [];
+  const client = await localTools(t, async (url, init) => {
+    if (init.method === 'POST') sent.push(JSON.parse(init.body));
+    return Response.json({ ...metadata, kind: 'email', target: 'owned.example.test', state: 'released' }, { status: 202 });
+  });
+  await client.callTool({ name: 'scan_start', arguments: { kind: 'email', target: 'owned.example.test', request_key: 'scan-dkim-001', dkim_selectors: ['s1-own'] } });
+  assert.deepEqual(sent.map(body => body.dkim_selectors), [['s1-own']]);
 });
 
 test('after redemption a missing read scope is a warning on the successful reservation', async t => {
@@ -216,8 +228,21 @@ test('packed npm installation serves real SDK stdio calls, schemas, restart and 
   assert.equal(state.reports, 1);
 
   const delivery = { recipient:'buyer', ...options.delivery.buyer, locations:['DE'], confirmed:true };
-  const missingDelivery=await client.callTool({name:'studio_report_redeem',arguments:{...create,request_key:'missing-delivery-confirmation',presentation:whiteLabel.defaultChoice}});
-  assert.equal(missingDelivery.structuredContent.error.code,'delivery_confirmation_required');assert.equal(state.reports,1);
+  // The owner confirms the default template in the account. Without that, or for other countries, nothing is redeemed.
+  state.confirmedLocations = null;
+  assert.equal((await client.callTool({ name: 'report_options', arguments: {} })).structuredContent.data.presentation.default.confirmed, false);
+  const unconfirmed = { ...create, request_key: 'unconfirmed-mcp-report-001', presentation: whiteLabel.defaultChoice };
+  for (const body of [unconfirmed, { ...unconfirmed, request_key: 'unconfirmed-mcp-report-002', delivery }]) {
+    const refused = await client.callTool({ name: 'studio_report_redeem', arguments: body });
+    assert.equal(refused.structuredContent.error.code, 'presentation_confirmation_required');
+    assert.equal(refused.structuredContent.error.temporary, false); assert.equal(refused.structuredContent.error.uncertain, false);
+  }
+  state.confirmedLocations = ['DE'];
+  assert.equal(options.presentation.default.confirmed, true);
+  const elsewhere = await client.callTool({ name: 'studio_report_redeem', arguments: { ...unconfirmed, request_key: 'elsewhere-mcp-report-001', delivery: { ...delivery, locations: ['AT'] } } });
+  assert.equal(elsewhere.structuredContent.error.code, 'presentation_confirmation_required');
+  const missingDelivery = await client.callTool({ name: 'studio_report_redeem', arguments: { ...create, request_key: 'missing-delivery-confirmation', presentation: whiteLabel.draft.presentation } });
+  assert.equal(missingDelivery.structuredContent.error.code, 'delivery_confirmation_required'); assert.equal(state.reports, 1);
   const defaultRequest = { ...create, request_key: 'profile-mcp-report-001', presentation: whiteLabel.defaultChoice, delivery };
   state.failReportOnce = true;
   assert.equal((await client.callTool({ name: 'studio_report_redeem', arguments: defaultRequest })).structuredContent.data.id, reportId);
@@ -296,11 +321,15 @@ test('packed npm installation serves real SDK stdio calls, schemas, restart and 
   const withDraft = { ...create, request_key: 'draft-mcp-report-001', presentation: draft.structuredContent.data.presentation, delivery };
   assert.equal((await client.callTool({ name: 'studio_report_redeem', arguments: withDraft })).structuredContent.data.id, reportId);
   assert.deepEqual(JSON.parse(state.posts.at(-1).body).presentation, whiteLabel.draft.presentation);
+  // A confirmed default needs no delivery facts in the request.
+  const confirmedDefault = { ...create, request_key: 'confirmed-mcp-report-001', presentation: whiteLabel.changedDefaultChoice };
+  assert.equal((await client.callTool({ name: 'studio_report_redeem', arguments: confirmedDefault })).structuredContent.data.id, reportId);
+  assert.equal(Object.hasOwn(JSON.parse(state.posts.at(-1).body), 'delivery'), false);
   const noIdentity = { ...create, request_key: 'none-mcp-report-001', presentation: { mode: 'none', licence_version: whiteLabel.licence } };
   assert.equal((await client.callTool({ name: 'studio_report_redeem', arguments: noIdentity })).structuredContent.data.id, reportId);
   assert.deepEqual(JSON.parse(state.posts.at(-1).body).presentation, noIdentity.presentation);
   const usage = await client.callTool({ name: 'usage_get', arguments: {} });
-  assert.equal(usage.structuredContent.data.period.scans.used, 1); assert.equal(usage.structuredContent.data.period.reports.used, 4);
+  assert.equal(usage.structuredContent.data.period.scans.used, 1); assert.equal(usage.structuredContent.data.period.reports.used, 5);
   const rawDownload = await client.callTool({ name: 'scan_raw_download', arguments: { job_id: jobId, save_as: 'raw.json' } });
   assert.equal(rawDownload.structuredContent.data.file.sha256, sha256(raw));
   const downloadArgs = { report_id: reportId, filename: 'report.pdf', save_as: 'report.pdf' };

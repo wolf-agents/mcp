@@ -4,9 +4,9 @@
 the explicitly configured platform scan and does not create a report. The
 platform applies the same account rights, shared quota and operating limits.
 
-These examples install the exact version `@wolf-agents/mcp@1.0.3` from npm. They
-need a Wolf-Agents account with an active plan and an API key created in the
-portal; the steps are in the [English README](../README.md#getting-started) and
+These examples install the exact version `@wolf-agents/mcp@1.0.4` from npm. They
+need a Wolf-Agents account and an API key created in the portal. For regular CI
+runs choose a plan; without one, up to five scans a day are free; the steps are in the [English README](../README.md#getting-started) and
 the [German README](../README.de.md#erste-schritte). These examples are
 documentation; they do not activate a workflow by themselves.
 
@@ -29,9 +29,17 @@ the default of 80. An empty value is invalid. Scores
 are the engine's points, not percentages, and meaningful only within the same
 kind/model/catalog. E-mail results use a longer scale than the default assumes:
 read `summary.assessment.max_score` from a first run (142 in e-mail catalog
-1.9) and choose the threshold on that scale. A domain that declares it sends no
-mail is scored on a short scale of its own (at most 30 points in catalog 1.9)
+1.10) and choose the threshold on that scale. A domain that declares it sends no
+mail is scored on a short scale of its own (at most 30 points in catalog 1.10)
 and cannot reach the default threshold.
+
+Grade F always fails, whatever the score. A website without HTTPS or with an
+expired certificate gets F even when its headers earn 100 points, so the score
+alone would pass. To require a better grade, set the optional
+`WOLF_AGENTS_MIN_GRADE` to one of `E`, `D`, `C`, `C+`, `B-`, `B`, `B+`, `A-`, `A`
+or `A+` (lowest first; no scanner uses all of them). It applies in addition to
+the score threshold. An empty or unknown value is invalid. Without it, only the
+rule for F applies.
 
 ## GitHub Actions example
 
@@ -49,7 +57,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Install pinned client
-        run: npm install --prefix /tmp/wolf-client --ignore-scripts --save-exact @wolf-agents/mcp@1.0.3
+        run: npm install --prefix /tmp/wolf-client --ignore-scripts --save-exact @wolf-agents/mcp@1.0.4
       - name: Measure authorized target
         env:
           WOLF_AGENTS_API_ORIGIN: ${{ vars.WOLF_AGENTS_API_ORIGIN }}
@@ -81,7 +89,7 @@ wolf_platform_check:
     WOLF_AGENTS_MIN_SCORE: '80'
     WOLF_AGENTS_BUDGET_SECONDS: '120'
   script:
-    - npm install --prefix /tmp/wolf-client --ignore-scripts --save-exact @wolf-agents/mcp@1.0.3
+    - npm install --prefix /tmp/wolf-client --ignore-scripts --save-exact @wolf-agents/mcp@1.0.4
     - export WOLF_AGENTS_RUN_ID="gitlab:${CI_SERVER_HOST}:${CI_PROJECT_ID}:${CI_PIPELINE_ID}:platform-check"
     - /tmp/wolf-client/node_modules/.bin/wolf-agents-ci
 ```
@@ -104,8 +112,8 @@ HTTP retries and polling share that deadline, with no unbounded retry loop.
 
 | Exit | Meaning |
 | --- | --- |
-| `0` | Complete, integrity-checked measurement in a result version this client knows, and the chosen score threshold passed. |
-| `1` | Definitive API/configuration error, released or incomplete measurement, unknown or inconsistent result version, or failed score threshold. |
+| `0` | Complete, integrity-checked measurement in a result version this client knows, a grade other than F, and the chosen thresholds passed. |
+| `1` | Definitive API/configuration error, released or incomplete measurement, unknown or inconsistent result version, grade F, or failed threshold. |
 | `2` | Open or uncertain result; retain key and known job ID, resume instead of spending with a new identity. |
 
 After a finished scan, `gate.reason` names the outcome:
@@ -113,8 +121,10 @@ After a finished scan, `gate.reason` names the outcome:
 | `gate.reason` | Meaning |
 | --- | --- |
 | `threshold_met` | Exit 0. |
+| `grade_f` | The measurement is complete and the grade is F. `gate.message` says so in German and English and names the reason if the platform limited the grade, for example an expired certificate; `gate.cause` is then its code, such as `certificate_expired`. |
+| `below_minimum_grade` | The measurement is complete; the grade is below `WOLF_AGENTS_MIN_GRADE`. `gate.message` names both grades. |
 | `below_threshold` | The measurement is complete; the score is below `WOLF_AGENTS_MIN_SCORE`. |
-| `measurement_incomplete_or_unsupported` | A probe produced no observation (see `summary.measurement.missing_measurements`), the job was released, or the result's version information is inconsistent. A measurement the platform judges unreliable ends as a released job with `error_code:scan_incomplete` and no scan charge. |
+| `measurement_incomplete_or_unsupported` | A probe produced no observation (see `summary.measurement.missing_measurements`), the job was released, or the result's version information is inconsistent. A measurement the platform judges unreliable ends as a released job with `error_code:scan_incomplete` and no scan charge; `summary.limitation` names what is missing. |
 | `unknown_version` | The platform delivered a result version this client version does not know. The summary relays the platform's score and grade with `version_supported:false`, but the gate cannot judge completeness. Update the pinned client version; repeating the scan does not help. |
 
 `summary.measurement.not_evaluated` lists checks the engine observed but could
@@ -132,7 +142,8 @@ and `scan_quota_exhausted` an exhausted allowance. Check the account before
 retrying. `client_timeout` identifies a timed-out HTTP attempt.
 `client_budget_exhausted` indicates no time left to continue. If `error.uncertain`
 is true, the POST may have been accepted even when a later attempt failed.
-For a released job, check `summary.error_code` for the server's reason.
+For a released job, check `summary.error_code` for the server's reason and
+`summary.cause` for the cause and next step in German and English.
 
 An abbreviated result after budget exhaustion looks like this.
 

@@ -5,7 +5,7 @@ package. Run its commands from the package source root. Replace example paths,
 stage IDs and hash placeholders with the actual reviewed values before running
 commands.
 
-This procedure covers release 1.0.3 of the existing `@wolf-agents/mcp` package.
+This procedure covers release 1.0.4 of the existing `@wolf-agents/mcp` package.
 Check the actual registry versions and dist-tags before uploading. Never
 overwrite a published version. Candidate preparation does not authorize any
 registry change, including deprecation. Keep current approval and publication evidence
@@ -49,9 +49,9 @@ npm ci --ignore-scripts
 npm run check
 npm test
 npm pack --ignore-scripts --pack-destination /absolute/path/empty-release-directory
-node scripts/release-check.mjs candidate --tarball /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.3.tgz
-node scripts/acceptance.mjs --tarball /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.3.tgz
-node scripts/registry-fixture.mjs --tarball /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.3.tgz
+node scripts/release-check.mjs candidate --tarball /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.4.tgz
+node scripts/acceptance.mjs --tarball /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.4.tgz
+node scripts/registry-fixture.mjs --tarball /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.4.tgz
 ```
 
 Retain the source commit, successful check results and candidate inventory:
@@ -87,7 +87,7 @@ the existing setting **"Require two-factor authentication and disallow bypass 2f
 
 ```sh
 npm login
-npm stage publish /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.3.tgz --access public --registry=https://registry.npmjs.org/ --tag=latest --ignore-scripts
+npm stage publish /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.4.tgz --access public --registry=https://registry.npmjs.org/ --tag=latest --ignore-scripts
 npm stage list @wolf-agents/mcp
 ```
 
@@ -125,14 +125,14 @@ Use a new empty directory for the registry download and another for the customer
 installation:
 
 ```sh
-npm view @wolf-agents/mcp@1.0.3 dist.integrity --json
+npm view @wolf-agents/mcp@1.0.4 dist.integrity --json
 npm view @wolf-agents/mcp dist-tags --json
-npm pack @wolf-agents/mcp@1.0.3 --pack-destination /absolute/path/empty-registry-directory
-node scripts/release-check.mjs published --tarball /absolute/path/empty-registry-directory/wolf-agents-mcp-1.0.3.tgz \
+npm pack @wolf-agents/mcp@1.0.4 --pack-destination /absolute/path/empty-registry-directory
+node scripts/release-check.mjs published --tarball /absolute/path/empty-registry-directory/wolf-agents-mcp-1.0.4.tgz \
   --integrity 'REPLACE_WITH_REGISTRY_DIST_INTEGRITY' \
   --expect-tar-sha256 'REPLACE_WITH_APPROVED_TAR_SHA256'
-node scripts/acceptance.mjs --tarball /absolute/path/empty-registry-directory/wolf-agents-mcp-1.0.3.tgz --install-spec @wolf-agents/mcp@1.0.3
-npm install --prefix /absolute/path/empty-customer-directory --save-exact --ignore-scripts @wolf-agents/mcp@1.0.3
+node scripts/acceptance.mjs --tarball /absolute/path/empty-registry-directory/wolf-agents-mcp-1.0.4.tgz --install-spec @wolf-agents/mcp@1.0.4
+npm install --prefix /absolute/path/empty-customer-directory --save-exact --ignore-scripts @wolf-agents/mcp@1.0.4
 npm ls --all --json --prefix /absolute/path/empty-customer-directory
 npm audit signatures --prefix /absolute/path/empty-customer-directory
 ```

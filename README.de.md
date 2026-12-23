@@ -8,25 +8,26 @@ dasselbe Konto, dieselben Rechte und dasselbe Kontingent.
 [Agent Skill](skills/wolf-agents/SKILL.md) · [Sicherheit](SECURITY.md) ·
 [Änderungen](CHANGELOG.md)
 
-Diese Dokumentation ist die deutsche Zusatzfassung zu `@wolf-agents/mcp@1.0.3`;
-maßgeblich ist die englische [README.md](README.md). Version 1.0.3 liest die
-Ergebnisfassungen Web-Katalog 1.10, E-Mail-Katalog 1.9 und API-Katalog 1.4 der
-Plattform. Versionen bis 1.0.2 melden Web-Katalog 1.10 als nicht unterstützt und
-werten vollständige API- und E-Mail-Ergebnisse als unvollständig; bitte 1.0.3
-verwenden. Auch die Werkzeuge für die eigene Reportidentität setzen 1.0.3 voraus.
+Diese Dokumentation ist die deutsche Zusatzfassung zu `@wolf-agents/mcp@1.0.4`;
+maßgeblich ist die englische [README.md](README.md). Version 1.0.4 liest die
+Ergebnisfassungen Web-Katalog 1.11, E-Mail-Katalog 1.10 und API-Katalog 1.5 der
+Plattform. Version 1.0.3 meldet sie als unbekannte Fassungen, ihr CI-Gate kann
+damit nicht bestehen; bitte 1.0.4 verwenden. Die Werkzeuge für die eigene
+Reportidentität setzen 1.0.3 oder neuer voraus.
 
 ## Erste Schritte
 
 1. Unter `https://app.wolf-agents.com` ein Konto anlegen und die E-Mail-Adresse
    bestätigen. Die API bedient nur aktive Konten mit bestätigter Adresse.
-2. Im Portal einen Plan wählen: **API**, **Reports 10**, **Reports 25** oder
-   **Reports 50**. Jeder Plan enthält eine monatliche Menge an Scans über REST,
-   MCP und CI. Reports aus eigenen vollständigen Scans setzen Reports 10, 25
-   oder 50 voraus; diese Pläne enthalten die jeweilige Zahl an Reportrechten je
-   Monat. Pläne werden ausschließlich im Portal gekauft. Dieser Client kann
-   weder kaufen noch den Plan wechseln oder einen Bezahlvorgang starten, und es
-   gibt keine kostenlose API-Menge.
-3. Im Portal unter **Scans & API** einen API-Schlüssel erzeugen und die
+2. Ohne Plan beginnen oder im Portal einen wählen. Ohne laufenden Plan hat das
+   Konto bis zu fünf kostenlose Scans am Tag, für REST, MCP und CI zusammen und
+   ohne Report. Die Pläne **API**, **Reports 10**, **Reports 25** und
+   **Reports 50** enthalten eine monatliche Menge an Scans. Reports aus eigenen
+   vollständigen Scans setzen Reports 10, 25 oder 50 voraus; diese Pläne
+   enthalten die jeweilige Zahl an Reportrechten je Monat. Pläne werden
+   ausschließlich im Portal gekauft. Dieser Client kann weder kaufen noch den
+   Plan wechseln oder einen Bezahlvorgang starten.
+3. Im Portal unter **Anbindungen → API-Keys** einen API-Schlüssel erzeugen und die
    benötigten Rechte wählen (siehe
    [Schlüssel](#lokale-stdio-konfiguration-und-schlüssel)). Das Portal zeigt
    den Schlüssel einmal an; im Secret-Speicher ablegen.
@@ -44,7 +45,8 @@ Reportrechte der Pläne Reports 10, 25 und 50.
 ## Installation
 
 Für den Client benötigen Sie Node.js **24.x** und einen persönlichen
-API-Schlüssel. Neue Messungen setzen einen aktiven Plan voraus.
+API-Schlüssel. Neue Messungen setzen einen aktiven Plan oder einen
+[kostenlosen Scan](#kostenlose-scans) des Tages voraus.
 In einen eigenen, vom Benutzer kontrollierten Ordner
 mit exakter Version und ohne Installationsskripte installieren. Jeden Platzhalter
 `/absoluter/pfad/…` unten durch einen echten absoluten Pfad auf Ihrem Rechner
@@ -53,8 +55,8 @@ ersetzen.
 Genau diese Version von npm installieren:
 
 ```sh
-npm view @wolf-agents/mcp@1.0.3 version
-npm install --prefix /absoluter/pfad/wolf-client --save-exact --ignore-scripts @wolf-agents/mcp@1.0.3
+npm view @wolf-agents/mcp@1.0.4 version
+npm install --prefix /absoluter/pfad/wolf-client --save-exact --ignore-scripts @wolf-agents/mcp@1.0.4
 ```
 
 Für die Installation aus einer vom Maintainer erhaltenen Paketdatei statt aus
@@ -62,13 +64,13 @@ der Registry zuerst deren SHA-256 mit dem vom Maintainer genannten Wert
 vergleichen und dann genau diese Datei installieren:
 
 ```sh
-shasum -a 256 /absoluter/pfad/downloads/wolf-agents-mcp-1.0.3.tgz
-npm install --prefix /absoluter/pfad/wolf-client --save-exact --ignore-scripts /absoluter/pfad/downloads/wolf-agents-mcp-1.0.3.tgz
+shasum -a 256 /absoluter/pfad/downloads/wolf-agents-mcp-1.0.4.tgz
+npm install --prefix /absoluter/pfad/wolf-client --save-exact --ignore-scripts /absoluter/pfad/downloads/wolf-agents-mcp-1.0.4.tgz
 ```
 
 Die direkten Laufzeitabhängigkeiten sind exakt festgelegt. Die abgenommene
 1.0.1-Installation enthielt `@modelcontextprotocol/server` 2.3.1,
-`@modelcontextprotocol/core` 2.3.1 und `zod` 4.6.7; Version 1.0.3 behält dieselben
+`@modelcontextprotocol/core` 2.3.1 und `zod` 4.6.7; Version 1.0.4 behält dieselben
 direkten Abhängigkeiten. `npm ls --all --prefix /absoluter/pfad/wolf-client`
 zeigt den tatsächlich installierten Baum. Die `package-lock.json` im Quellrepository bindet
 Entwicklungs- und CI-Installationen; sie wird nicht mit dem Kundenpaket
@@ -111,7 +113,7 @@ als Werkzeugargumente:
 | Wert | Bedeutung |
 | --- | --- |
 | `WOLF_AGENTS_API_ORIGIN` | `https://app.wolf-agents.com`, die HTTPS-Origin des Portals, ohne `/api`, Query, Fragment oder Zugangsdaten. |
-| `WOLF_AGENTS_API_KEY` | Persönlicher Bearer-Key, im Portal unter **Scans & API** erzeugt, ausschließlich aus dem Secret-Speicher oder geschützter Prozesskonfiguration. |
+| `WOLF_AGENTS_API_KEY` | Persönlicher Bearer-Key, im Portal unter **Anbindungen → API-Keys** erzeugt, ausschließlich aus dem Secret-Speicher oder geschützter Prozesskonfiguration. |
 | `WOLF_AGENTS_DOWNLOAD_DIR` | Optional ohne Dateispeicherung; für Downloads ein vorhandener absoluter, dem Prozessbenutzer gehörender privater Ordner (`0700`), ohne Symlinks in der Pfadkette. |
 
 Keys laufen nach **90 Tagen** ab und sind im Portal widerrufbar. Kein Key in
@@ -144,6 +146,26 @@ Der Plan API enthält keine Reportrechte (`studio_period_required`).
 `scan_quota_exhausted` und `report_quota_exhausted` melden ein erschöpftes
 Scan- beziehungsweise Reportkontingent.
 
+### Kostenlose Scans
+
+Ein Konto mit bestätigter E-Mail-Adresse und ohne laufenden bezahlten Zeitraum
+hat bis zu fünf kostenlose Scans je Kalendertag (UTC). Alle Schlüssel, REST, MCP
+und CI teilen sich diese Menge. Ein Report ist nicht enthalten. `usage_get`
+liefert dann `free_checks` mit `limit`, `used`, `reserved`, `available`, `paused`
+und `resets_at`; mit bezahltem Zeitraum steht dort `null`. Ein Scan ohne
+verwertbares Ergebnis zählt nicht. Bezahlte Aufträge haben Vorrang, und für alle
+Konten zusammen gilt eine Tagesgrenze.
+
+| `error.code` (HTTP 429) | Bedeutung |
+| --- | --- |
+| `free_daily_limit_reached` | Die kostenlosen Scans dieses Kontos sind für heute verbraucht. |
+| `free_attempt_limit_reached` | Heute blieben zu viele kostenlose Scans ohne Ergebnis. |
+| `free_checks_paused_today` | Die Tagesgrenze aller Konten ist erreicht. |
+| `free_checks_busy` | Gerade ist kein Platz frei. In Kürze erneut versuchen. |
+
+`retry_after_seconds` nennt den frühesten sinnvollen Zeitpunkt. Bei den ersten
+drei ist das der nächste Tag um 00:00 Uhr UTC, also nicht laufend nachfragen.
+
 ## Werkzeuge und Ablauf
 
 | Werkzeug | Wirkung |
@@ -167,12 +189,21 @@ Scan- beziehungsweise Reportkontingent.
    `release-948-scan-api`. `scan_start` mit `kind:web|email|api`, einem eigenen
    oder ausdrücklich autorisierten Ziel und diesem Key aufrufen. `fresh:true`
    fordert eine neue Messung an. `fresh:false` darf den eigenen vollständigen
-   Stand der letzten Minute ohne neuen Scanverbrauch wiederverwenden. Der
+   Stand der letzten Minute ohne neuen Scanverbrauch wiederverwenden. Bei
+   `kind:email` nennt das optionale `dkim_selectors` die DKIM-Selektoren der
+   Domain (höchstens zehn), falls die Plattform sie nicht kennt. Sie gehören zum
+   Auftrag: Bei einer Wiederholung mit demselben Key die Liste nicht ändern. Der
    Server entscheidet über Annahme, Verbrauch und Cache.
 2. `scan_status` mit der gelieferten Job-ID lesen. `reserved` ist offen,
    `complete` ein nutzbares Messergebnis, `released` ohne Scanverbrauch beendet.
    Eine Messung, die die Plattform als nicht belastbar einstuft, endet als
-   `released` mit `error_code:scan_incomplete`.
+   `released` mit `error_code:scan_incomplete`. Fehlt nur ein Teil, enthält der
+   Job die Befunde trotzdem, ohne Punkte und Note; `limitation` nennt den Grund
+   und was fehlt. Bei `complete` sagt `limitation`, dass eine Fehlerseite wie
+   404 bewertet wurde. Hat etwas anderes als das Ziel geantwortet, gibt es kein
+   Ergebnis, und `cause` nennt Ursache und
+   nächsten Schritt auf Deutsch und Englisch, etwa `bot_protection`,
+   `access_forbidden` oder `service_unavailable` (Störung bei uns).
    `recovery_held` bleibt offen und wird nicht als Erfolg gewertet. Ein offener
    Job ist kein Fehlernachweis am Ziel und kein erfolgreicher Qualitätscheck.
    Fehlende Messungen gelten niemals als bestanden. `start_by` ist die
@@ -194,6 +225,11 @@ Scan- beziehungsweise Reportkontingent.
    meldet sofort `outcome:error` und wiederholt nicht; es wurde nichts angelegt
    oder verbraucht. Den Aufruf weder in einer Schleife noch unter einem neuen
    Key wiederholen.
+   `measurement_refused` bedeutet: Das Ziel hat den Check abgewiesen, oder
+   unter der API-Adresse antwortete nur eine Fehlermeldung. Zu dieser Messung
+   gibt es keinen Report; Grund und nächsten Schritt nennt `cause` in
+   `scan_status`. `presentation_confirmation_required` betrifft eigenen Namen und
+   Logo, siehe [Optionale eigene Absenderidentität](#optionale-eigene-absenderidentität).
 4. `report_status` mit der Erwerbs-ID lesen. Verarbeitungszustand und
    `quota_state` (`reserved`, `charged`, `released`, `not_applicable`) getrennt
    beurteilen. Ein Reportrecht wird bei Bereitstellung einmal belastet, nicht
@@ -274,7 +310,9 @@ und drei Angebote aktiv sein. Bei Wiederholungen denselben Schlüssel verwenden.
 Ersatz für abgelaufene Entwürfe oder Angebote erneut prüfen.
 
 Web akzeptiert öffentliche HTTP/HTTPS-URLs an Standardports, API öffentliche
-HTTPS-URLs, E-Mail DNS-Domainnamen. IP-Literale, interne/private Ziele,
+HTTPS-URLs, E-Mail DNS-Domainnamen. Eine E-Mail-Adresse oder Webadresse geht auch:
+Gesendet und geprüft wird nur ihre Domain, der Teil vor dem `@` verlässt den
+Prozess nicht. IP-Literale, interne/private Ziele,
 Zugangsdaten in URLs und Nichtstandardports sind nicht unterstützt. Der Adapter
 misst niemals lokal. Ergebnisse/Zieldaten und Scanaliase haben regulär sieben
 Tage Abrufzeit; rechtzeitig beantragte Erhaltungszwecke sind getrennt. Bezahlte
@@ -299,8 +337,9 @@ wiederholen.
 sperrt das CI-Gate. `measurement.not_evaluated` nennt Prüfungen, die die Engine
 beobachtet hat, aber nicht bewerten konnte: etwa die API-Fehlerbehandlung, wenn
 die Fehlerprobe mit 401 oder 403 beantwortet wird, DANE in einer unsignierten
-Zone, eine nicht abgeschlossene optionale SMTP-Probe oder eine nicht ermittelte
-Probe auf altes TLS. Eine solche Prüfung bringt keinen Abzug (Web, API) und
+Zone, eine nicht abgeschlossene optionale SMTP-Probe, eine nicht ermittelte
+Probe auf altes TLS oder eine `http://`-Adresse ohne auswertbare Antwort
+(genannt in `address`). Eine solche Prüfung bringt keinen Abzug (Web, API) und
 keine Punkte (E-Mail). Sie wird offengelegt und sperrt das Gate nicht.
 Ein reguläres E-Mail-Ergebnis braucht sechs gemessene Basisprüfungen
 (MX, SPF, DKIM, DMARC, MTA-STS, TLS-RPT). Für nicht sendende Domains sind alle
@@ -310,6 +349,11 @@ Punktzahlen sind Punkte der Engine, keine Prozentwerte, und nur innerhalb
 derselben Art, desselben Modells und Katalogs vergleichbar. Bei E-Mail nennt
 `assessment.max_score` die Skala. Die Kurzform hat eine eigene Skala und
 `assessment.measured_max_score` ist dort `null`.
+
+Note F besteht das CI-Gate nie, unabhängig von der Punktzahl. Eine Website ohne
+HTTPS oder mit abgelaufenem Zertifikat bekommt F, auch wenn ihre Header viele
+Punkte bringen; `assessment.grade_cause` nennt dann den Grund. Eine freiwillige
+Mindestnote beschreibt das [CI-Rezept](examples/CI.md).
 
 ## Dateien, Labor und Kompatibilität
 
@@ -343,7 +387,7 @@ ein eigener JSON-RPC-Abnahmelauf über stdio gegen einen isolierten REST-Mock.
 Die Programmdateien von 1.0.0 wurden zusätzlich am 16.10.2026 mit **Codex CLI
 0.162.1** über stdio in einer isolierten Laborumgebung abgenommen: alle neun
 Werkzeuge, Wiederholung mit demselben Key und Wiederaufnahme nach Verbindungsabbruch.
-Diese historische Prüfung ist keine Abnahmezusage für 1.0.3.
+Diese historische Prüfung ist keine Abnahmezusage für 1.0.4.
 Andere Clients, etwa Claude Code oder Cursor, sind nicht geprüft und werden nicht
 pauschal zugesagt. Reine Webclients ohne lokalen stdio-Prozess können diesen
 Adapter nicht direkt starten.
@@ -381,21 +425,24 @@ Vertragsfragen: info@wolf-agents.com.
 
 ## Optionale eigene Absenderidentität
 
-White Label ist in berechtigten bezahlten Reports einschließlich Reports 10/25/50 enthalten. `report_options` liefert Vorgabe, Version und Digest. In `studio_report_redeem.presentation` ausdrücklich `default`, einen eigenen `draft` oder `none` wählen. Ohne dieses Feld bleibt die bisherige Gestaltung einschließlich CSV erhalten, auch bei gespeicherter Vorgabe. Für die Vorgabe `presentation:{mode:"default",revision:options.presentation.default.revision,digest:options.presentation.default.digest,licence_version:options.presentation.licence_version}` senden. Die übrigen Vorgabenfelder sind Anzeigemetadaten. Wiederholungen behalten die exakte Auswahl und denselben Key; spätere Profiländerungen verändern keine Originale.
+White Label ist in berechtigten bezahlten Reports einschließlich Reports 10/25/50 enthalten. `report_options` liefert die Standardvorlage des Kontos mit Version und Digest. In `studio_report_redeem.presentation` ausdrücklich `default`, einen eigenen `draft` oder `none` wählen. `default` ist die Standardvorlage; andere im Portal unter **White Label** gespeicherte Vorlagen lassen sich hier nicht auswählen. Ohne dieses Feld bleibt die bisherige Gestaltung einschließlich CSV erhalten, auch bei gespeicherter Vorlage. Für die Standardvorlage `presentation:{mode:"default",revision:options.presentation.default.revision,digest:options.presentation.default.digest,licence_version:options.presentation.licence_version}` senden. Die übrigen Felder von `default` sind Anzeigemetadaten. Wiederholungen behalten die exakte Auswahl und denselben Key; spätere Änderungen an der Vorlage verändern keine Originale.
 
-Jeder neue Erwerb mit `default`/`draft` benötigt zusätzlich `delivery:{recipient:"buyer"|"named",party,country,locations:[...],confirmed:true}`. Tatsächlichen Empfänger und alle Zugriffsländer ausdrücklich bestätigen, auch bei `company`/`private`. `report_options.delivery.buyer` zeigt den wirksamen Studio-Käufer; `party` und `country` müssen in beiden Modi zum tatsächlich zugreifenden Käufer passen. Ein weiterer Auftraggeber gehört in den Weitergabeplan und verdeckt den Käuferzugriff nicht. Reiner EWR-Zugriff benötigt keinen AVV. Sonst eine passende angenommene `agreement:{id,digest}` angeben oder den passenden vorhandenen Geschäftsidentitätsbeleg ausdrücklich bestätigen. Reine Reportangebote nutzen `scope:"report",fields:[]` ohne Darstellungs-AVV. Ein Land allein ist kein Übermittlungsinstrument. Alte Requests und `none` benötigen keine Lieferangaben.
+Der Kontoinhaber bestätigt jede Vorlage einmal im Portal unter **White Label**: dass er Name und Logo verwenden darf, wer die Reports erhält und aus welchen Ländern darauf zugegriffen wird. `report_options.presentation.default.confirmed` zeigt, ob das für den aktuellen Käufer gilt. Dann bei `default` das Feld `delivery` weglassen; es gelten der bestätigte Empfänger und die bestätigten Länder. Fehlt die Bestätigung oder nennt `delivery` andere Länder, wird die Einlösung mit `presentation_confirmation_required` abgelehnt. Es wurde nichts vorgemerkt oder verbraucht. Über API und MCP lässt sich diese Bestätigung nicht erteilen: Die Person soll die Vorlage im Portal bestätigen, danach einlösen.
 
-`report_presentation_prepare` erzeugt einen privaten Textentwurf mit Rechtebestätigung und `content_kind:company|private|business` (`company`: Firmenangaben ohne Personennamen; `private`: nur eigene Angaben der natürlichen Vertragspartei, Privatperson oder Einzelunternehmen, ohne AVV; `business`: Angaben anderer Personen nach angenommenem Vertrag zur Auftragsverarbeitung); kein Scan-/Reportverbrauch, 15 Minuten Laufzeit. Logos werden über den berechtigten Portal-/REST-Upload erfasst. Alle vier tatsächlichen Formate nutzen dieselbe Identität. Die eigene CSV hat das Schema `report-csv-identity-2`: Die ursprüngliche Befundtabelle bleibt unverändert und direkt filterbar; Absenderangaben werden als strukturierte Textzeilen (öffentliche CSV) beziehungsweise als `sender_*`-Spalten mit einer abschließenden Zeile `row_type=sender` (private Anlage) ergänzt. Als Text importieren; Formelanfänge im Absender sind geschützt.
+Jede neue Einlösung mit `draft` benötigt `delivery:{recipient:"buyer"|"named",party,country,locations:[...],confirmed:true}`. Tatsächlichen Empfänger und alle Zugriffsländer nennen, auch bei `company`/`private`. `report_options.delivery.buyer` zeigt den wirksamen Studio-Käufer; `party` und `country` müssen in beiden Modi zum tatsächlich zugreifenden Käufer passen. Ein weiterer Auftraggeber gehört in den Weitergabeplan und verdeckt den Käuferzugriff nicht. Reiner EWR-Zugriff benötigt keinen AVV. Sonst eine passende angenommene `agreement:{id,digest}` angeben oder den passenden vorhandenen Geschäftsidentitätsbeleg verwenden. Reine Reportangebote nutzen `scope:"report",fields:[]` ohne Darstellungs-AVV. Ein Land allein ist kein Übermittlungsinstrument. Alte Requests und `none` benötigen keine Lieferangaben.
+
+`report_presentation_prepare` erzeugt einen privaten Textentwurf mit Rechtebestätigung und `content_kind:company|private|business` (`company`: Firmenangaben, keine Angaben anderer Personen; `private`: nur eigene Angaben der natürlichen Vertragspartei, Privatperson oder Einzelunternehmen, ohne AVV; `business`: Angaben anderer Personen nach angenommenem Vertrag zur Auftragsverarbeitung); kein Scan-/Reportverbrauch, 15 Minuten Laufzeit. Logos werden über den berechtigten Portal-/REST-Upload erfasst. Alle vier tatsächlichen Formate nutzen dieselbe Identität. Die eigene CSV hat das Schema `report-csv-identity-2`: Die ursprüngliche Befundtabelle bleibt unverändert und direkt filterbar; Absenderangaben werden als strukturierte Textzeilen (öffentliche CSV) beziehungsweise als `sender_*`-Spalten mit einer abschließenden Zeile `row_type=sender` (private Anlage) ergänzt. Als Text importieren; Formelanfänge im Absender sind geschützt.
 
 Die Empfängerprüfung ist unabhängig vom nötigen AVV für Angaben anderer
 Personen in der Absenderidentität. Bei `company` das Feld `contact` leer
 lassen. Die Plattform behandelt es als namentliche Ansprechperson.
 
 Für einen Textentwurf `name` und `rights_confirmed:true` übergeben. Der Name
-ist zugleich der Absender in der CSV-Datei. `address` erlaubt bis zu sechs
-Zeilen mit je 60 Zeichen. Die Gesamtgrenze von 365 Zeichen zählt Leerzeichen
-am Rand mit und jeden Zeilenumbruch einmal. Zur Einlösung das zurückgegebene Objekt
-`presentation` unverändert übernehmen. Das separate `expires_at` gehört nur
+ist zugleich der Absender in der CSV-Datei. `address` erlaubt bis zu vier
+Zeilen mit je 60 Zeichen; Leerzeilen zählen nicht. `website` braucht kein
+`https://`, `www.muster-it.example` genügt. Passt eine Angabe nicht in
+Kopf oder Fuß des Reports, wird sie vor dem Einlösen abgelehnt und in `fields`
+genannt. Zur Einlösung das zurückgegebene Objekt `presentation` unverändert übernehmen. Das separate `expires_at` gehört nur
 zur Entwurfsantwort.
 
 Vor geschäftlichen personenbezogenen Angaben mit `report_processing_offer` die tatsächlichen Empfängerfakten erfassen. Der Server ordnet passende Angemessenheits-/DPF-/SCC-Wege zu und liefert ausgefüllte Anlagen und vollständige Texte. Die berechtigte Person prüft sie. `report_processing_accept` verlangt ausdrückliche Annahme genau dieser ID/Fassung. Erst den zurückgegebenen Verweis im Entwurf verwenden. Keine Tatsachen erfinden oder Verträge nur zur Freischaltung selbst annehmen. Vertragsangebote laufen nach 30 Minuten ab.

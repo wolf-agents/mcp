@@ -8,37 +8,37 @@
   "measuredAt": "2026-12-07T09:00:00.000Z",
   "sourceExpiresAt": "2026-12-14T09:00:00.000Z",
   "provenance": "fresh",
-  "digest": "de502d70d3ca8ec212dd267f3d835af991e22238c3da593147b234ec8a7a4df7",
+  "digest": "42c26d5a35ca72cdee5f88b14eb156e244c0d1d74ca4cc38be6b4fcfc3770a1b",
   "versions": {
    "publicSource": "4b9dd5605c308ba496656625c133be78eab86a5f",
    "model": "1.4",
-   "catalog": "1.4"
+   "catalog": "1.5"
   }
  },
  "result": {
-  "catalogVersion": "1.4",
+  "catalogVersion": "1.5",
   "url": "https://api.fixture.test/v1",
   "scanTime": "2026-12-07T09:00:00.000Z",
   "score": {
    "startScore": 100,
-   "totalDeductions": 19,
-   "finalScore": 81,
+   "totalDeductions": 22.2,
+   "finalScore": 77.8,
    "deductionsByCategory": {
     "cors": 0,
     "tls": 0,
     "headers": 1,
     "errorHandling": 0,
-    "serverInfo": 18,
+    "serverInfo": 21.2,
     "rateLimit": 0,
     "httpMethods": 0
    },
    "gradeCapped": false
   },
   "grade": {
-   "grade": "A-",
-   "label": "Gut",
-   "color": "#84cc16",
-   "description": "Gute passive API-Konfigurationssignale im geprüften Scope"
+   "grade": "B+",
+   "label": "Bewertungsstufe B+",
+   "color": "#a3e635",
+   "description": "Produktinterne Bewertungsstufe B+ für die passiven Signale im geprüften Scope; kein Vergleich mit anderen APIs."
   },
   "cors": {
    "isConfigured": true,
@@ -151,8 +151,51 @@
      "cvssScore": 4.7,
      "description": "Out-of-bounds read in ngx_http_mp4_module when processing a crafted mp4 file may crash the worker process (requires the mp4 directive enabled; not compiled in by default)",
      "publishedDate": "2024-08-14"
+    },
+    {
+     "id": "CVE-2026-42945",
+     "severity": "high",
+     "cvssScore": 8.1,
+     "description": "Heap buffer overflow in the rewrite module when a rewrite with an unnamed capture and a question mark in the replacement is followed by rewrite, if or set",
+     "publishedDate": "2026-05-13"
+    },
+    {
+     "id": "CVE-2026-9256",
+     "severity": "high",
+     "cvssScore": 8.1,
+     "description": "Heap buffer overflow in the rewrite module when overlapping captures are combined in one replacement",
+     "publishedDate": "2026-05-22"
+    },
+    {
+     "id": "CVE-2026-42533",
+     "severity": "high",
+     "cvssScore": 8.1,
+     "description": "Heap buffer overflow when a string uses captures of a regex map before the map variable itself",
+     "publishedDate": "2026-07-15"
+    },
+    {
+     "id": "CVE-2026-15176",
+     "severity": "high",
+     "cvssScore": 8.1,
+     "description": "Heap buffer overflow when alias is combined with rewrite and $request_filename is used",
+     "publishedDate": "2026-10-14"
+    },
+    {
+     "id": "CVE-2026-118899",
+     "severity": "high",
+     "cvssScore": 7.5,
+     "description": "Endless loop while reading a request body over TLS 1.3 allows denial of service",
+     "publishedDate": "2026-11-18"
+    },
+    {
+     "id": "CVE-2026-123007",
+     "severity": "high",
+     "cvssScore": 8.1,
+     "description": "Heap buffer overflow through the HTTP/2 flow control window allows a crash or code execution",
+     "publishedDate": "2026-11-18"
     }
    ],
+   "cveSelectionDate": "2026-12-22",
    "versionExposed": true,
    "quality": "weak",
    "findings": [
@@ -211,20 +254,26 @@
      "category": "serverInfo",
      "severity": "high",
      "technical": {
-      "title": "3 möglicherweise passende Schwachstelle(n) für nginx 1.18.0",
-      "description": "Die anhand des Server-Headers erkannte Version stimmt mit 3 bekannten CVE-Versionsbereichen überein: CVE-2021-23017 (CVSS 7.7), CVE-2022-41741 (CVSS 7.8), CVE-2024-7347 (CVSS 4.7). Dieser Treffer ist rein versionsbasiert und beweist keine aktive Verwundbarkeit — Distributionen wie Debian/Ubuntu/RHEL patchen Sicherheitslücken oft per Backport, ohne die Versionsnummer zu ändern.",
+      "title": "9 möglicherweise passende Schwachstelle(n) für nginx 1.18.0",
+      "description": "Die anhand des Server-Headers erkannte Version stimmt mit 9 bekannten CVE-Versionsbereichen überein: CVE-2021-23017 (CVSS 7.7), CVE-2022-41741 (CVSS 7.8), CVE-2024-7347 (CVSS 4.7), CVE-2026-42945 (CVSS 8.1), CVE-2026-9256 (CVSS 8.1), CVE-2026-42533 (CVSS 8.1), CVE-2026-15176 (CVSS 8.1), CVE-2026-118899 (CVSS 7.5), CVE-2026-123007 (CVSS 8.1). Dieser Treffer ist rein versionsbasiert und beweist keine aktive Verwundbarkeit — Distributionen wie Debian/Ubuntu/RHEL patchen Sicherheitslücken oft per Backport, ohne die Versionsnummer zu ändern.",
       "recommendation": "Prüfen Sie Ihren tatsächlichen Patch-Stand (z.B. via Paketmanager-Changelog) gegen die genannten CVE-IDs, bevor Sie handeln. Falls kein Backport vorliegt: Aktualisieren Sie nginx auf die neueste Version.",
       "cweId": "CWE-1035",
       "cveIds": [
        "CVE-2021-23017",
        "CVE-2022-41741",
-       "CVE-2024-7347"
+       "CVE-2024-7347",
+       "CVE-2026-42945",
+       "CVE-2026-9256",
+       "CVE-2026-42533",
+       "CVE-2026-15176",
+       "CVE-2026-118899",
+       "CVE-2026-123007"
       ],
-      "cvssScore": 7.8
+      "cvssScore": 8.1
      },
      "business": {
       "title": "Server-Version passt zu bekannten Sicherheitslücken (Versionsabgleich)",
-      "description": "Die anhand des Server-Headers erkannte Version von nginx fällt in den Versionsbereich von 3 öffentlich bekannten Schwachstelle(n). Ob die Lücke tatsächlich besteht, hängt vom echten Patch-Stand ab, den ein passiver Header-Scan nicht sehen kann.",
+      "description": "Die anhand des Server-Headers erkannte Version von nginx fällt in den Versionsbereich von 9 öffentlich bekannten Schwachstelle(n). Ob die Lücke tatsächlich besteht, hängt vom echten Patch-Stand ab, den ein passiver Header-Scan nicht sehen kann.",
       "impact": "Falls kein Vendor-/Distributions-Patch eingespielt wurde: mögliche gezielte Exploitation bis hin zu Remote Code Execution. Bei Linux-Distributionen mit Backports ist die Lücke oft bereits geschlossen.",
       "recommendation": "Prüfen Sie zunächst den tatsächlichen Patch-Stand. Aktualisieren Sie andernfalls zeitnah — eine der effektivsten Sicherheitsmaßnahmen."
      },
@@ -233,9 +282,9 @@
        "API8:2023"
       ]
      },
-     "deductionPoints": 20,
+     "deductionPoints": 24,
      "_attackScenario": "cve-exploitation-timeline",
-     "_detectedValue": "CVE-2021-23017, CVE-2022-41741, CVE-2024-7347"
+     "_detectedValue": "CVE-2021-23017, CVE-2022-41741, CVE-2024-7347, CVE-2026-42945, CVE-2026-9256, CVE-2026-42533, CVE-2026-15176, CVE-2026-118899, CVE-2026-123007"
     }
    ]
   },
@@ -294,7 +343,8 @@
    "hasInternalPath": false,
    "wasAborted": true,
    "quality": "not_tested",
-   "findings": []
+   "findings": [],
+   "endpointResponse": "reported_errors_only"
   },
   "allFindings": [
    {
@@ -400,20 +450,26 @@
     "category": "serverInfo",
     "severity": "high",
     "technical": {
-     "title": "3 möglicherweise passende Schwachstelle(n) für nginx 1.18.0",
-     "description": "Die anhand des Server-Headers erkannte Version stimmt mit 3 bekannten CVE-Versionsbereichen überein: CVE-2021-23017 (CVSS 7.7), CVE-2022-41741 (CVSS 7.8), CVE-2024-7347 (CVSS 4.7). Dieser Treffer ist rein versionsbasiert und beweist keine aktive Verwundbarkeit — Distributionen wie Debian/Ubuntu/RHEL patchen Sicherheitslücken oft per Backport, ohne die Versionsnummer zu ändern.",
+     "title": "9 möglicherweise passende Schwachstelle(n) für nginx 1.18.0",
+     "description": "Die anhand des Server-Headers erkannte Version stimmt mit 9 bekannten CVE-Versionsbereichen überein: CVE-2021-23017 (CVSS 7.7), CVE-2022-41741 (CVSS 7.8), CVE-2024-7347 (CVSS 4.7), CVE-2026-42945 (CVSS 8.1), CVE-2026-9256 (CVSS 8.1), CVE-2026-42533 (CVSS 8.1), CVE-2026-15176 (CVSS 8.1), CVE-2026-118899 (CVSS 7.5), CVE-2026-123007 (CVSS 8.1). Dieser Treffer ist rein versionsbasiert und beweist keine aktive Verwundbarkeit — Distributionen wie Debian/Ubuntu/RHEL patchen Sicherheitslücken oft per Backport, ohne die Versionsnummer zu ändern.",
      "recommendation": "Prüfen Sie Ihren tatsächlichen Patch-Stand (z.B. via Paketmanager-Changelog) gegen die genannten CVE-IDs, bevor Sie handeln. Falls kein Backport vorliegt: Aktualisieren Sie nginx auf die neueste Version.",
      "cweId": "CWE-1035",
      "cveIds": [
       "CVE-2021-23017",
       "CVE-2022-41741",
-      "CVE-2024-7347"
+      "CVE-2024-7347",
+      "CVE-2026-42945",
+      "CVE-2026-9256",
+      "CVE-2026-42533",
+      "CVE-2026-15176",
+      "CVE-2026-118899",
+      "CVE-2026-123007"
      ],
-     "cvssScore": 7.8
+     "cvssScore": 8.1
     },
     "business": {
      "title": "Server-Version passt zu bekannten Sicherheitslücken (Versionsabgleich)",
-     "description": "Die anhand des Server-Headers erkannte Version von nginx fällt in den Versionsbereich von 3 öffentlich bekannten Schwachstelle(n). Ob die Lücke tatsächlich besteht, hängt vom echten Patch-Stand ab, den ein passiver Header-Scan nicht sehen kann.",
+     "description": "Die anhand des Server-Headers erkannte Version von nginx fällt in den Versionsbereich von 9 öffentlich bekannten Schwachstelle(n). Ob die Lücke tatsächlich besteht, hängt vom echten Patch-Stand ab, den ein passiver Header-Scan nicht sehen kann.",
      "impact": "Falls kein Vendor-/Distributions-Patch eingespielt wurde: mögliche gezielte Exploitation bis hin zu Remote Code Execution. Bei Linux-Distributionen mit Backports ist die Lücke oft bereits geschlossen.",
      "recommendation": "Prüfen Sie zunächst den tatsächlichen Patch-Stand. Aktualisieren Sie andernfalls zeitnah — eine der effektivsten Sicherheitsmaßnahmen."
     },
@@ -422,9 +478,9 @@
       "API8:2023"
      ]
     },
-    "deductionPoints": 20,
+    "deductionPoints": 24,
     "_attackScenario": "cve-exploitation-timeline",
-    "_detectedValue": "CVE-2021-23017, CVE-2022-41741, CVE-2024-7347"
+    "_detectedValue": "CVE-2021-23017, CVE-2022-41741, CVE-2024-7347, CVE-2026-42945, CVE-2026-9256, CVE-2026-42533, CVE-2026-15176, CVE-2026-118899, CVE-2026-123007"
    },
    {
     "id": "missing-nosniff",
@@ -456,6 +512,13 @@
    "x-powered-by": "Express"
   },
   "scanReliability": "normal",
+  "endpoint": {
+   "statusCode": 200,
+   "website": false
+  },
+  "measurementOrigin": {
+   "finalUrl": "https://api.fixture.test/v1"
+  },
   "analyzerReachability": {
    "unreachable": 0,
    "total": 6

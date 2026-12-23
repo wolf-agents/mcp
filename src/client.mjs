@@ -1,5 +1,6 @@
 import { WolfError, publicError } from './errors.mjs';
 import { sha256, saveOriginal, safeName } from './files.mjs';
+import { normalizeIdentityTarget } from './target.mjs';
 
 export { configuration } from './config.mjs';
 export { WolfError, publicError } from './errors.mjs';
@@ -124,10 +125,13 @@ export class WolfClient {
     }
     throw lastError;
   }
-  async startScan({ request_key, kind, target, fresh = true }, options) {
+  async startScan({ request_key, kind, target, fresh = true, dkim_selectors }, options) {
     if (!['web', 'email', 'api'].includes(kind) || typeof target !== 'string' || target.length < 1 || target.length > 2048
-        || typeof fresh !== 'boolean') throw new WolfError('invalid_scan_selection');
-    const job = await this.request('/api/jobs', { ...options, method: 'POST', key: request_key, body: { kind, target, fresh } });
+        || typeof fresh !== 'boolean' || dkim_selectors !== undefined && (kind !== 'email' || !Array.isArray(dkim_selectors)
+          || dkim_selectors.some(name => typeof name !== 'string'))) throw new WolfError('invalid_scan_selection');
+    // Of an e-mail address only the domain is sent; the platform would remove the rest as well.
+    if (kind === 'email') target = normalizeIdentityTarget(kind, target);
+    const job = await this.request('/api/jobs', { ...options, method: 'POST', key: request_key, body: { kind, target, fresh, ...(dkim_selectors ? { dkim_selectors } : {}) } });
     if (!UUID.test(job.id ?? '') || !['reserved', 'recovery_held', 'complete', 'released'].includes(job.state))
       throw new WolfError('response_contract_invalid', { uncertain: true });
     return job;
@@ -195,7 +199,8 @@ export class WolfClient {
   }
   async saveRawJob(id, filename, options) {
     const job = await this.getJob(id, options), result = job.result;
-    if (job.state !== 'complete' || !result || typeof result.json !== 'string'
+    // A released job can carry an incomplete measurement; it is saved unchanged as well.
+    if (!['complete', 'released'].includes(job.state) || !result || typeof result.json !== 'string'
         || !/^[a-f0-9]{64}$/u.test(result.digest ?? '')) throw new WolfError('measurement_unavailable');
     if (result.id !== job.id || result.kind !== job.kind || result.target !== job.target)
       throw new WolfError('response_contract_invalid');

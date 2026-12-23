@@ -8,17 +8,17 @@
   "measuredAt": "2026-12-07T09:00:00.000Z",
   "sourceExpiresAt": "2026-12-07T09:15:00.000Z",
   "provenance": "fresh",
-  "digest": "2759ea660606538d5946268fa17847bb0c93cf5fba6672469cc85a6deffa1fd3",
-  "gatewayDigest": "4e31214e078f576e846433ffa70d1d12c460c1dfac0cfafb00bef46c3ed2f760",
+  "digest": "cc563d0db338a60f7f80f1fbbde446d78934f255425a7415d116809cbac3dada",
+  "gatewayDigest": "36af9f705af9d0cb131d3dbb43a30feaca890a548c67664c308557adcaee4fad",
   "versions": {
    "publicSource": "4b9dd5605c308ba496656625c133be78eab86a5f",
    "model": "1.10",
-   "catalog": "1.9"
+   "catalog": "1.10"
   }
  },
  "result": {
   "domain": "fixture.test",
-  "catalogVersion": "1.9",
+  "catalogVersion": "1.10",
   "interpretationVersion": "1.9",
   "scoringVersion": "1.8",
   "dnsMeasurementVersion": "1.0",
@@ -669,6 +669,69 @@
        "recordCount": 0
       },
       {
+       "selector": "s1-ionos",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "s2-ionos",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "s42582890",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "strato-dkim-0002",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "strato-dkim-0003",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mbo0001",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mbo0002",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mbo0003",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mbo0004",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
        "selector": "sable",
        "source": "discovery",
        "response": "nxdomain",
@@ -753,7 +816,7 @@
        "recordCount": 0
       }
      ],
-     "selectorsQueried": 84,
+     "selectorsQueried": 93,
      "customSelectorsProvided": [],
      "customSelectorsMissed": []
     },
@@ -1053,6 +1116,7 @@
      ],
      "transportValidated": false,
      "certificateMatched": false,
+     "certificateComparison": "not_checked",
      "mxHost": "mx1.fixture.test",
      "mxRrsetValidated": false,
      "mxQueryName": "fixture.test"
@@ -1385,8 +1449,8 @@
   "mxIsSEG": false,
   "dnsFailureRate": {
    "failures": 1,
-   "total": 90,
-   "rate": 0.011111111111111112
+   "total": 99,
+   "rate": 0.010101010101010102
   },
   "scanReliability": "low",
   "scanReliabilityReason": "base_check_unavailable"

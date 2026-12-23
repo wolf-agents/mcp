@@ -8,15 +8,15 @@
   "measuredAt": "2026-12-07T09:00:00.000Z",
   "sourceExpiresAt": "2026-12-07T09:15:00.000Z",
   "provenance": "fresh",
-  "digest": "a01a8cef91bb72d3acf2ecb2e57835a7b42b6df4f2c8def84a97a052445dda7e",
+  "digest": "c68095e85a466a267c071af1ded08c527c376b0f28906408b8fdb4588eea1401",
   "versions": {
    "publicSource": "4b9dd5605c308ba496656625c133be78eab86a5f",
    "model": "1.4",
-   "catalog": "1.4"
+   "catalog": "1.5"
   }
  },
  "result": {
-  "catalogVersion": "1.4",
+  "catalogVersion": "1.5",
   "url": "https://api.fixture.test/v1",
   "scanTime": "2026-12-07T09:00:00.000Z",
   "score": {
@@ -74,6 +74,7 @@
    "poweredBy": null,
    "cpeString": null,
    "knownCves": [],
+   "cveSelectionDate": "2026-12-22",
    "versionExposed": false,
    "quality": "excellent",
    "findings": []
@@ -110,13 +111,21 @@
    "wasAborted": false,
    "quality": "not_tested",
    "findings": [],
-   "measurementIncomplete": true
+   "measurementIncomplete": true,
+   "endpointResponse": "reported_errors_only"
   },
   "allFindings": [],
   "appliedGradeCaps": [],
   "rawHeaders": {},
   "scanReliability": "low",
   "scanReliabilityReason": "analyzers_incomplete",
+  "endpoint": {
+   "statusCode": 200,
+   "website": false
+  },
+  "measurementOrigin": {
+   "finalUrl": "https://api.fixture.test/v1"
+  },
   "analyzerReachability": {
    "unreachable": 0,
    "total": 6

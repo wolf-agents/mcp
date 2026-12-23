@@ -1,25 +1,25 @@
 {
- "note": "Engine run on the same laboratory data; the legacy TLS probe could not be offered by the measuring side, so the engine states it as not determined.",
+ "note": "Engine run on the same laboratory data; the http:// address gave no usable answer. The engine keeps the scan reliable and leaves the checks about that address open.",
  "chargeable": true,
  "envelope": {
-  "id": "0a6f7c1e-4b1d-4f0a-9c55-3d2e1f0a0022",
+  "id": "0a6f7c1e-4b1d-4f0a-9c55-3d2e1f0a0024",
   "kind": "web",
-  "target": "https://web2.portalfixture.test/",
-  "measuredAt": "2026-12-07T19:56:20.599Z",
-  "sourceExpiresAt": "2026-12-14T19:56:20.599Z",
+  "target": "https://web4.portalfixture.test/",
+  "measuredAt": "2026-12-21T15:48:34.855Z",
+  "sourceExpiresAt": "2026-12-28T15:48:34.855Z",
   "provenance": "fresh",
-  "digest": "7e10da2b7d068d799395628a55be181d7ac8f6b2471f2029ea6a206ce1648e2b",
+  "digest": "b5c3c515fea44d0b4b32d7fa5dd8507061959eb0c7134770063fb996a8909bcf",
   "versions": {
    "publicSource": "4b9dd5605c308ba496656625c133be78eab86a5f",
    "model": "1.4",
-   "catalog": "1.10"
+   "catalog": "1.11"
   }
  },
  "result": {
-  "catalogVersion": "1.10",
-  "domain": "web2.portalfixture.test",
-  "url": "https://web2.portalfixture.test/",
-  "scanTime": "2026-12-07T19:56:20.599Z",
+  "catalogVersion": "1.11",
+  "domain": "web4.portalfixture.test",
+  "url": "https://web4.portalfixture.test/",
+  "scanTime": "2026-12-21T15:48:34.855Z",
   "ipAddress": "203.0.113.7",
   "score": {
    "baseScore": 71,
@@ -60,11 +60,6 @@
     {
      "key": "redirect_https_only",
      "label": "Direkt HTTPS (kein HTTP)",
-     "points": 1
-    },
-    {
-     "key": "redirect_single",
-     "label": "Sauberer HTTP-zu-HTTPS Redirect",
      "points": 1
     },
     {
@@ -320,9 +315,9 @@
     "method": "chromium-reference-v1",
     "status": "not_listed",
     "pending": "not_measured",
-    "revision": "9b0ad281222b01542ede0bf3e53a69f7f8f6680e",
-    "sourceDate": "2026-12-07T19:37:19.000Z",
-    "sourceSha256": "fafed0c6c578cd51575a9808137db1268b44c55b31b41dd5a1ff1d5b8e475018"
+    "revision": "0ca3ac914cd753b8111e82ddef542383a3d0dd9f",
+    "sourceDate": "2026-12-21T15:47:27.000Z",
+    "sourceSha256": "c4253b92e85ef5779d08a1cc76f265efeb66060e1fe1cced690de13a139a12db"
    },
    "quality": "good",
    "score": 20,
@@ -357,16 +352,17 @@
   "redirects": {
    "chain": [],
    "chainLength": 0,
-   "httpToHttps": true,
+   "httpToHttps": false,
    "httpsOnly": true,
    "hasHttpHop": false,
-   "finalUrl": "https://web2.portalfixture.test/",
+   "finalUrl": "https://web4.portalfixture.test/",
    "quality": "excellent",
    "issues": [],
    "score": 1,
    "maxScore": 10,
-   "httpRedirectChecked": true,
-   "httpRedirectClean": true,
+   "httpUnanswered": [
+    "http://web4.portalfixture.test"
+   ],
    "wwwChecked": true,
    "wwwBothAccessible": true,
    "wwwNormalized": false,
@@ -438,23 +434,23 @@
   "statusCode": 200,
   "measurementScope": {
    "version": "web-scope-1",
-   "requestedHost": "web2.portalfixture.test",
-   "finalHost": "web2.portalfixture.test",
+   "requestedHost": "web4.portalfixture.test",
+   "finalHost": "web4.portalfixture.test",
    "sameHost": true,
-   "requestedOrigin": "https://web2.portalfixture.test",
-   "finalOrigin": "https://web2.portalfixture.test",
+   "requestedOrigin": "https://web4.portalfixture.test",
+   "finalOrigin": "https://web4.portalfixture.test",
    "sameOrigin": true,
    "pathChanged": false,
    "families": {
     "redirect": {
      "source": "request-chain",
-     "requestedOrigin": "https://web2.portalfixture.test",
-     "finalOrigin": "https://web2.portalfixture.test"
+     "requestedOrigin": "https://web4.portalfixture.test",
+     "finalOrigin": "https://web4.portalfixture.test"
     },
     "finalResponse": {
      "source": "final-response",
-     "host": "web2.portalfixture.test",
-     "origin": "https://web2.portalfixture.test",
+     "host": "web4.portalfixture.test",
+     "origin": "https://web4.portalfixture.test",
      "families": [
       "headers",
       "cookies",
@@ -466,17 +462,20 @@
      "method": "GET",
      "statusCode": 200,
      "mediaType": "text/html",
-     "measuredAt": "2026-12-07T19:56:20.599Z"
+     "measuredAt": "2026-12-21T15:48:34.855Z"
     },
     "requestedHost": {
      "source": "requested-host",
-     "host": "web2.portalfixture.test",
+     "host": "web4.portalfixture.test",
      "families": [
       "dns",
       "security-txt"
      ]
     }
    }
+  },
+  "measurementOrigin": {
+   "route": "primary"
   },
   "supplementaryMeasurements": {
    "version": "web-supplementary-1",
@@ -536,10 +535,10 @@
    "valid": true,
    "authorized": true,
    "authorizationError": null,
-   "validFrom": "2026-12-07T19:35:55.080Z",
-   "validTo": "2027-12-07T19:35:55.080Z",
+   "validFrom": "2026-12-21T15:28:09.336Z",
+   "validTo": "2027-12-21T15:28:09.336Z",
    "daysUntilExpiry": 364,
-   "measuredAt": "2026-12-07T19:56:20.599Z",
+   "measuredAt": "2026-12-21T15:48:34.855Z",
    "remainingValiditySeconds": 31534774.481,
    "validityPeriodAssessment": {
     "status": "not_determined",
@@ -575,8 +574,8 @@
    "keyBits": 2048,
    "keyCurve": null,
    "protocol": "TLSv1.3",
-   "legacyTLSSupported": null,
-   "legacyTLSProbeStatus": "not_determined",
+   "legacyTLSSupported": false,
+   "legacyTLSProbeStatus": "not_supported",
    "cipher": {
     "name": "TLS_AES_256_GCM_SHA384",
     "standardName": "TLS_AES_256_GCM_SHA384",
@@ -630,7 +629,7 @@
    },
    "analyzedHost": "web.portalfixture.test",
    "hostChangedViaRedirect": false,
-   "legacyTLSProbeReason": "local_policy"
+   "legacyTLSProbeReason": "protocol_rejected"
   },
   "cacheControl": {
    "isPresent": true,
@@ -669,7 +668,7 @@
   "securityTxt": {
    "searched": true,
    "found": true,
-   "url": "https://web2.portalfixture.test/.well-known/security.txt",
+   "url": "https://web4.portalfixture.test/.well-known/security.txt",
    "hasContact": true,
    "hasExpires": true,
    "requiredFieldsValid": true,
@@ -682,7 +681,7 @@
    "contacts": [
     "mailto:***@portalfixture.test"
    ],
-   "expires": "2027-10-03T19:56:20.599Z",
+   "expires": "2027-10-17T15:48:34.855Z",
    "isExpired": false,
    "encryption": null,
    "preferredLanguages": [],
@@ -732,9 +731,18 @@
    "hosting": null,
    "configApproach": "unknown",
    "additionalTech": [],
-   "detectedAt": "2026-12-07T19:56:20.599Z",
+   "detectedAt": "2026-12-21T15:48:34.855Z",
    "htmlAnalyzed": true,
    "detectionFailed": false
+  },
+  "insecureReferences": {
+   "complete": true,
+   "checkedForms": 0,
+   "checkedEmbeds": 0,
+   "insecureForms": 0,
+   "insecureEmbeds": 0,
+   "forms": [],
+   "embeds": []
   },
   "scanReliability": "normal"
  }

@@ -25,7 +25,7 @@ const tools = { scan_start: false, scan_status: true, scan_raw_download: false, 
 export function restFixture(token) {
   const state = { scans: 0, reports: 0, requests: 0, usageRequests: 0, failUsageOnce: true, failPosts: false, deny: false, keys: new Map(),
     posts: [], drafts: 0, offers: 0, acceptances: 0, bindings: 0, transferBlocked: false, offerExpired: false, failReportOnce: false, downloads: 0,
-    acceptanceClosed: false };
+    acceptanceClosed: false, confirmedLocations: ['DE'] };
   // Synthetic transport data only: the fixture does not derive or approve any
   // legal instrument. Backend integration tests verify those decisions.
   const licence = 'synthetic-project-licence';
@@ -79,8 +79,14 @@ export function restFixture(token) {
       if (state.keys.has(key) && state.keys.get(key) !== body) { send(409, { code: 'idempotency_conflict' }); return; }
       let value; try { value = JSON.parse(body); } catch { send(422, { code: 'invalid_json' }); return; }
       if (req.url === '/api/report-processing/offers' && state.offerExpired) { send(410, { code: 'processing_offer_expired' }); return; }
-      if (req.url === '/api/reports' && ['default','draft'].includes(value.presentation?.mode) && value.delivery?.confirmed !== true) {
-        send(422,{code:'delivery_confirmation_required'});return;
+      // Like the platform: a draft says in the request who receives the report. A default uses what its owner
+      // confirmed in the account; without that, or for other countries, nothing is reserved.
+      if (req.url === '/api/reports' && !state.keys.has(key)) {
+        const { presentation, delivery } = value, confirmed = state.confirmedLocations;
+        if (presentation?.mode === 'draft' && !delivery) { send(422, { code: 'delivery_confirmation_required' }); return; }
+        if (presentation?.mode === 'default' && (!confirmed || (delivery && String(delivery.locations) !== String(confirmed)))) {
+          send(409, { code: 'presentation_confirmation_required' }); return;
+        }
       }
       // Like the platform: a replay of an accepted redemption is answered first;
       // a new redemption is refused while acceptance is closed.
@@ -136,7 +142,7 @@ export function restFixture(token) {
       contexts: ['at', 'be', 'ch', 'de', 'eu', 'fr', 'it', 'nl', 'none', 'uk'], locales: ['de', 'en'],
       formats: ['html', 'pdf', 'docx', 'csv'], report_rights: 1,
       confirmation: { de: 'Synthetische Auswahl', en: 'Synthetic selection' },
-      presentation: { licence_version: licence, default: {enabled:true,revision:state.defaultChoice.revision,digest:state.defaultChoice.digest,sender:'Synthetic Recipient Ltd',has_logo:false} },
+      presentation: { licence_version: licence, default: {enabled:true,revision:state.defaultChoice.revision,digest:state.defaultChoice.digest,sender:'Synthetic Recipient Ltd',has_logo:false,confirmed:state.confirmedLocations!==null} },
       delivery: { contract: 'report-delivery-1', buyer: { party: facts.party, country: facts.country }, buyer_unavailable: null,
         confirmation: { de: 'Synthetischer Empfang', en: 'Synthetic delivery' } } });
     else if (req.url === '/api/reports?page=1') send(200, { data: [reportMetadata], page: 1, last_page: 1, per_page: 25 });

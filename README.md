@@ -8,23 +8,23 @@ rights and quota.
 [Agent Skill](skills/wolf-agents/SKILL.md) · [Security](SECURITY.md) ·
 [Changelog](CHANGELOG.md)
 
-This documentation describes `@wolf-agents/mcp@1.0.3`. It reads the platform's
-result versions Web catalog 1.10, e-mail catalog 1.9 and API catalog 1.4.
-Versions up to 1.0.2 report Web catalog 1.10 as unsupported and judge complete
-API and e-mail results as incomplete; use 1.0.3. The optional report identity
-tools also require 1.0.3.
+This documentation describes `@wolf-agents/mcp@1.0.4`. It reads the platform's
+result versions Web catalog 1.11, e-mail catalog 1.10 and API catalog 1.5.
+Version 1.0.3 reports these as unknown versions, so its CI gate cannot pass;
+use 1.0.4. The optional report identity tools require 1.0.3 or later.
 
 ## Getting started
 
 1. Create an account at `https://app.wolf-agents.com` and confirm your e-mail
    address. The API serves only active accounts with a confirmed address.
-2. Choose a plan in the portal: **API**, **Reports 10**, **Reports 25** or
-   **Reports 50**. Every plan includes a monthly quantity of scans through
-   REST, MCP and CI. Creating reports from your own complete scans requires
-   Reports 10, 25 or 50, which include that number of report rights per month.
-   Plans are bought in the portal only. This client cannot buy, upgrade or
-   start a checkout, and there is no free API quantity.
-3. Create an API key in the portal under **Scans & API** and select the scopes
+2. Start without a plan, or choose one in the portal. Without a current plan,
+   your account gets up to five free scans a day through REST, MCP and CI
+   together, without a report. The plans **API**, **Reports 10**,
+   **Reports 25** and **Reports 50** include a monthly quantity of scans.
+   Creating reports from your own complete scans requires Reports 10, 25 or
+   50, which include that number of report rights per month. Plans are bought
+   in the portal only. This client cannot buy, upgrade or start a checkout.
+3. Create an API key in the portal under **Integrations → API keys** and select the scopes
    you need (see [keys](#local-stdio-configuration-and-keys)). The portal
    displays the key once; keep it in a secret store.
 4. Install this client and configure it with the origin
@@ -41,15 +41,15 @@ report rights of the Reports 10, 25 and 50 plans.
 ## Installation
 
 Use Node.js **24.x** and a personal API key. Starting new measurements requires
-an active plan. Install into a separate user-controlled directory with an
+an active plan or a [free scan](#free-scans) of the day. Install into a separate user-controlled directory with an
 exact version and without install scripts. Replace every `/absolute/path/…`
 placeholder below with a real absolute path on your machine.
 
 Install the exact version from npm:
 
 ```sh
-npm view @wolf-agents/mcp@1.0.3 version
-npm install --prefix /absolute/path/wolf-client --save-exact --ignore-scripts @wolf-agents/mcp@1.0.3
+npm view @wolf-agents/mcp@1.0.4 version
+npm install --prefix /absolute/path/wolf-client --save-exact --ignore-scripts @wolf-agents/mcp@1.0.4
 ```
 
 To install from a tarball you received from the maintainer instead of the
@@ -57,13 +57,13 @@ registry, first compare its SHA-256 with the value the maintainer gave you,
 then install that exact file:
 
 ```sh
-shasum -a 256 /absolute/path/downloads/wolf-agents-mcp-1.0.3.tgz
-npm install --prefix /absolute/path/wolf-client --save-exact --ignore-scripts /absolute/path/downloads/wolf-agents-mcp-1.0.3.tgz
+shasum -a 256 /absolute/path/downloads/wolf-agents-mcp-1.0.4.tgz
+npm install --prefix /absolute/path/wolf-client --save-exact --ignore-scripts /absolute/path/downloads/wolf-agents-mcp-1.0.4.tgz
 ```
 
 Direct runtime dependencies are pinned exactly. The accepted 1.0.1 installation
 contained `@modelcontextprotocol/server` 2.3.1, `@modelcontextprotocol/core` 2.3.1
-and `zod` 4.6.7; version 1.0.3 retains the same direct dependencies.
+and `zod` 4.6.7; version 1.0.4 retains the same direct dependencies.
 `npm ls --all --prefix /absolute/path/wolf-client` shows the actually installed
 tree.
 The source repository's `package-lock.json` locks development and CI
@@ -103,7 +103,7 @@ its protected environment or secret configuration, never as tool arguments:
 | Variable | Meaning |
 | --- | --- |
 | `WOLF_AGENTS_API_ORIGIN` | `https://app.wolf-agents.com`, the HTTPS origin of the portal, without `/api`, query, fragment or credentials. |
-| `WOLF_AGENTS_API_KEY` | Your personal bearer key created in the portal under **Scans & API**. Keep it in a secret store or protected process configuration. |
+| `WOLF_AGENTS_API_KEY` | Your personal bearer key created in the portal under **Integrations → API keys**. Keep it in a secret store or protected process configuration. |
 | `WOLF_AGENTS_DOWNLOAD_DIR` | Optional when no files are saved; required for downloads. An existing private directory owned by the process user, with an absolute path and mode `0700`, and no symlink in its path. |
 
 Keys expire after **90 days** and can be revoked in the portal. Never put a key
@@ -134,6 +134,25 @@ explain `paid_period_required` on a new reservation. The API plan has no report
 rights (`studio_period_required`). `scan_quota_exhausted` and
 `report_quota_exhausted` refer to the respective allowance.
 
+### Free scans
+
+An account with a confirmed e-mail address and no current paid period gets up to
+five free scans per calendar day (UTC). All keys, REST, MCP and CI share them.
+They do not include a report. `usage_get` then returns `free_checks` with
+`limit`, `used`, `reserved`, `available`, `paused` and `resets_at`; with a paid
+period it is `null`. A scan without a usable result is not counted. Paid orders
+take priority, and a daily limit applies to all accounts together.
+
+| `error.code` (HTTP 429) | Meaning |
+| --- | --- |
+| `free_daily_limit_reached` | Today's free scans of this account are used. |
+| `free_attempt_limit_reached` | Too many free scans of today ended without a result. |
+| `free_checks_paused_today` | The daily limit of all accounts is reached. |
+| `free_checks_busy` | No free slot at the moment. Try again shortly. |
+
+`retry_after_seconds` names the earliest useful retry. For the first three it is
+the next day at 00:00 UTC, so do not poll.
+
 ## Tools and workflow
 
 | Tool | Effect |
@@ -156,11 +175,20 @@ rights (`studio_period_required`). `scan_quota_exhausted` and
    **before** the first mutation. Call `scan_start` with `kind:web|email|api`,
    your authorized target, `fresh:true` and that key. `fresh:false` may reuse
    your own complete result from the last minute without a new quota charge.
+   With `kind:email`, optional `dkim_selectors` names the DKIM selectors of the
+   domain (at most ten), for names the platform does not know. They belong to
+   the request: keep the list unchanged when repeating a key.
    The server decides admission, cache reuse and quota consumption.
 2. Read `scan_status` using its job ID. `reserved` is pending, `complete` is a
    usable measured result, `released` has no scan charge. A measurement the
    platform judges unreliable ends as `released` with
-   `error_code:scan_incomplete`. `recovery_held` remains
+   `error_code:scan_incomplete`. If only a part is missing, the job still
+   carries the findings, without score and grade; `limitation` names the reason
+   and what is missing. With a complete job, `limitation` says that an error
+   page such as 404 was graded. If something other than the target answered,
+   there is no result, and `cause` names the reason and the next step in
+   German and English, for example `bot_protection`, `access_forbidden` or
+   `service_unavailable` (a disruption on our side). `recovery_held` remains
    open and cannot pass. An open job is neither proof of a target defect nor a
    successful quality check. Missing measurements never constitute a pass.
    `start_by` is the start deadline and `lease_until` the execution lease,
@@ -178,7 +206,11 @@ rights (`studio_period_required`). `scan_quota_exhausted` and
    `report_acceptance_closed` means report redemption is switched off on the
    platform. It is a definite refusal: the adapter returns `outcome:error` at
    once and does not retry, and nothing was created or consumed. Do not repeat
-   the call in a loop or under a new key.
+   the call in a loop or under a new key. `measurement_refused` means the
+   target refused the check, or only an error answered at the API address, so
+   there is no report for this measurement; `cause` in `scan_status` names the
+   reason and the next step. `presentation_confirmation_required` concerns your own
+   name and logo, see [Optional own sender identity](#optional-own-sender-identity).
 4. Call `report_status` with the acquisition ID. Keep the processing state and
    `quota_state` (`reserved`, `charged`, `released`, `not_applicable`) separate.
    Provisioning charges the report right once; delivered languages, formats,
@@ -253,7 +285,9 @@ At most three drafts and three offers can be active at once. Keep the same
 key for each retry. Let expired drafts or offers be reviewed again.
 
 Web targets are public HTTP/HTTPS URLs on standard ports; API targets require
-public HTTPS; email targets are DNS domain names. IP literals, private/internal
+public HTTPS; email targets are DNS domain names. An email address or a web
+address is accepted too: only its domain is sent and checked, the part before the
+`@` never leaves this process. IP literals, private/internal
 destinations, URL credentials and nonstandard ports are unsupported. No local
 scans. Normal scan results, targets and aliases are retrievable for seven days;
 timely preservation requests have separate rules. Paid originals use their own
@@ -277,16 +311,22 @@ the scan.
 Any entry blocks the CI gate. `measurement.not_evaluated` lists checks the
 engine observed but could not assess: for example API error handling when the
 error probe is answered with 401 or 403, DANE in an unsigned zone, an optional
-SMTP probe that did not complete, or an undetermined legacy TLS probe. Such a
-check adds no deduction (Web, API) and earns no points (e-mail). It is
-disclosed and does not block the gate. A regular e-mail result needs six base
-checks (MX, SPF, DKIM, DMARC, MTA-STS, TLS-RPT). A non-sending domain needs
-all three short-form checks (`SPF-Härtung`, `DMARC-Härtung`, `Null MX`).
+SMTP probe that did not complete, an undetermined legacy TLS probe, or an
+`http://` address without a usable answer (named in `address`). Such a check
+adds no deduction (Web, API) and earns no points (e-mail). It is disclosed and
+does not block the gate. A regular e-mail result needs six base checks (MX,
+SPF, DKIM, DMARC, MTA-STS, TLS-RPT). A non-sending domain needs all three
+short-form checks (`SPF-Härtung`, `DMARC-Härtung`, `Null MX`).
 
 Scores are the engine's points, not percentages, and comparable only within the
 same kind, model and catalog. For e-mail, `assessment.max_score` gives the
 scale. The short form has its own scale and `assessment.measured_max_score`
 is `null`.
+
+Grade F never passes the CI gate, whatever the score. The platform limits a
+website without HTTPS or with an expired certificate to F even when its headers
+earn many points; `assessment.grade_cause` then names the reason. An optional
+minimum grade is described in the [CI recipe](examples/CI.md).
 
 ## File and client boundaries
 
@@ -319,7 +359,7 @@ separate raw JSON-RPC acceptance run over stdio against an isolated REST mock. T
 files of 1.0.0 were additionally accepted on 2026-10-16 with **Codex CLI 0.162.1**
 over stdio in an isolated lab: all nine tools, replay with the same key and
 resumption after a dropped connection. That historical check is not an
-acceptance claim for 1.0.3. Other clients, such as Claude Code or
+acceptance claim for 1.0.4. Other clients, such as Claude Code or
 Cursor, have not been tested and are not claimed. Browser-only clients that
 cannot launch local stdio processes cannot use this adapter directly.
 The [SDK probe](examples/sdk-probe.mjs) is optional. In a separate lab
@@ -352,21 +392,24 @@ info@wolf-agents.com.
 
 ## Optional own sender identity
 
-White Label is included in eligible paid reports, including Reports 10/25/50 redemption. Read `report_options`; explicitly choose the disclosed `default`, an owned `draft`, or `none` in `studio_report_redeem.presentation`. Omitting the field preserves legacy branding and CSV, even if a default exists. For a default send `presentation:{mode:"default",revision:options.presentation.default.revision,digest:options.presentation.default.digest,licence_version:options.presentation.licence_version}`; `default` also contains display metadata that must not be sent as selection fields. Retain the exact choice and key on retries. Later profile changes do not alter acquired originals.
+White Label is included in eligible paid reports, including Reports 10/25/50 redemption. Read `report_options`; explicitly choose the disclosed `default`, an owned `draft`, or `none` in `studio_report_redeem.presentation`. `default` is the default template of the account; other templates saved in the portal under **White Label** cannot be selected here. Omitting the field preserves legacy branding and CSV, even if a default exists. For a default send `presentation:{mode:"default",revision:options.presentation.default.revision,digest:options.presentation.default.digest,licence_version:options.presentation.licence_version}`; `default` also contains display metadata that must not be sent as selection fields. Retain the exact choice and key on retries. Later template changes do not alter acquired originals.
 
-Every new `default`/`draft` redemption also needs `delivery:{recipient:"buyer"|"named",party,country,locations:[...],confirmed:true}`. Confirm the actual receiving entity and all its access countries, including for `company`/`private` identity. `report_options.delivery.buyer` shows the effective Studio buyer; `party` and `country` must match that actual accessing buyer in either mode. A separate client belongs in the onward schedule; naming it cannot hide the buyer’s access. EEA-only delivery needs no DPA. Otherwise supply a matching accepted `agreement:{id,digest}`, or explicitly confirm the matching existing business identity agreement. A report-only offer uses `scope:"report",fields:[]` and carries no identity DPA. A country alone is not a transfer instrument. Legacy/`none` requests need no delivery input.
+The owner of the account confirms each template once in the portal under **White Label**: the right to use name and logo, who receives the reports and from which countries they are accessed. `report_options.presentation.default.confirmed` shows whether this covers the current buyer. If so, omit `delivery` for `default`; the confirmed recipient and countries apply. If the confirmation is missing or `delivery` names other countries, redemption is refused with `presentation_confirmation_required`. Nothing was reserved or consumed. This confirmation cannot be given through API or MCP: ask the user to confirm the template in the portal, then redeem.
 
-`report_presentation_prepare` accepts text identity, explicit rights confirmation and `content_kind:company|private|business` (`company`: company details without personal names; `private`: only the contracting natural person's own details, private individual or sole trader, no DPA; `business`: details of other people, after an accepted data processing agreement). No scan/report consumption; drafts expire after 15 minutes. Logos use the authorised Portal or REST upload. All four real formats use the chosen identity. Custom CSV uses `report-csv-identity-2`: the original findings table stays unchanged and directly filterable, the sender details are added as structured text rows (public CSV) or `sender_*` columns with a final `row_type=sender` row (private annex). Import as text; formula-like sender cells are protected.
+Every new `draft` redemption needs `delivery:{recipient:"buyer"|"named",party,country,locations:[...],confirmed:true}`. Name the actual receiving entity and all its access countries, including for `company`/`private` identity. `report_options.delivery.buyer` shows the effective Studio buyer; `party` and `country` must match that actual accessing buyer in either mode. A separate client belongs in the onward schedule; naming it cannot hide the buyer’s access. EEA-only delivery needs no DPA. Otherwise supply a matching accepted `agreement:{id,digest}`, or rely on the matching existing business identity agreement. A report-only offer uses `scope:"report",fields:[]` and carries no identity DPA. A country alone is not a transfer instrument. Legacy/`none` requests need no delivery input.
+
+`report_presentation_prepare` accepts text identity, explicit rights confirmation and `content_kind:company|private|business` (`company`: company details, no details of other people; `private`: only the contracting natural person's own details, private individual or sole trader, no DPA; `business`: details of other people, after an accepted data processing agreement). No scan/report consumption; drafts expire after 15 minutes. Logos use the authorised Portal or REST upload. All four real formats use the chosen identity. Custom CSV uses `report-csv-identity-2`: the original findings table stays unchanged and directly filterable, the sender details are added as structured text rows (public CSV) or `sender_*` columns with a final `row_type=sender` row (private annex). Import as text; formula-like sender cells are protected.
 
 The delivery check is separate from the agreement required for personal
 details about other people in the sender identity. Leave `contact` empty for
 `company`. The platform treats it as a named person.
 
 For a text draft supply `name` and `rights_confirmed:true`. The name is also
-the CSV sender. `address` allows up to six lines of 60 characters each.
-The 365-character total includes surrounding spaces and counts each line
-break once. Use
-the returned `presentation` object unchanged when redeeming the report.
+the CSV sender. `address` allows up to four lines of 60 characters each;
+blank lines do not count. `website` needs no `https://`: `www.muster-it.example`
+is enough. A sender detail that does not fit into the header or
+footer of the report is refused before you redeem anything, and `fields` names
+it. Use the returned `presentation` object unchanged when redeeming the report.
 The separate `expires_at` value belongs to the draft response only.
 
 For business personal data, obtain `report_processing_offer` from actual recipient facts before uploading sender content. The backend derives actual adequacy/DPF/SCC coverage and supplies complete filled terms and annexes. Review these with the authorised user. `report_processing_accept` requires explicit assent to the exact offer/digest. Pass its returned processing reference to the draft tool. Never invent legal facts or accept merely to unblock rendering. Offers expire after 30 minutes.
