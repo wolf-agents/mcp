@@ -8,15 +8,15 @@
   "measuredAt": "2026-12-07T09:00:00.000Z",
   "sourceExpiresAt": "2026-12-14T09:00:00.000Z",
   "provenance": "fresh",
-  "digest": "42c26d5a35ca72cdee5f88b14eb156e244c0d1d74ca4cc38be6b4fcfc3770a1b",
+  "digest": "2d946f6985968a37c83c54acf6a4b759cd7203d119bd6acf4574efcb6032abe9",
   "versions": {
    "publicSource": "4b9dd5605c308ba496656625c133be78eab86a5f",
    "model": "1.4",
-   "catalog": "1.5"
+   "catalog": "1.7"
   }
  },
  "result": {
-  "catalogVersion": "1.5",
+  "catalogVersion": "1.7",
   "url": "https://api.fixture.test/v1",
   "scanTime": "2026-12-07T09:00:00.000Z",
   "score": {
@@ -102,7 +102,7 @@
      "technical": {
       "title": "Keine Rate-Limit-Header erkannt",
       "description": "In der Antwort wurden keine unterstützten Rate-Limit-Signale erkannt. Daraus lässt sich nicht ableiten, ob eine Drosselung fehlt: Limits können unsichtbar, nutzerabhängig oder erst bei Überschreitung erkennbar sein.",
-      "recommendation": "Prüfen und dokumentieren Sie vorhandene Quoten und den Client-Backoff. Der aktive IETF-Entwurf draft-ietf-httpapi-ratelimit-headers-11 (23.05.2026) verwendet RateLimit und RateLimit-Policy; er ist noch kein RFC. Retry-After kann bei HTTP 429 die Wartezeit als Sekunden oder HTTP-Datum nennen.",
+      "recommendation": "Prüfen Sie die tatsächlichen Abrufgrenzen und Ausnahmen beim Betreiber. Fehlende Hinweise in dieser Antwort beweisen keine fehlende Begrenzung. Vergleichen Sie RateLimit und RateLimit-Policy mit der IETF-Spezifikation draft-ietf-httpapi-ratelimit-headers. Prüfen Sie bei HTTP 429 die Wartezeit in Retry-After (Sekunden oder HTTP-Datum).",
       "cweId": "CWE-770"
      },
      "business": {
@@ -206,14 +206,14 @@
      "technical": {
       "title": "Server-Version exponiert",
       "description": "Der Server-Header enthält Versionsinformationen: \"nginx/1.18.0\". Erkannter Server: nginx v1.18.0.",
-      "recommendation": "Minimieren Sie den Server-Header:\n- nginx: server_tokens off;\n- Apache: ServerTokens Prod + ServerSignature Off\n- IIS: Remove Server header via URL Rewrite\n- Express: app.disable('x-powered-by')",
+      "recommendation": "Ermitteln Sie, wer das Feld Server setzt. Sichern Sie die Konfiguration. Bei Apache ist ServerTokens Prod eine eigene Zeile der Serverkonfiguration, bei nginx begrenzt „server_tokens off;“ die Versionsangabe. Bei IIS prüfen Sie die Unterstützung für removeServerHeader. Testen Sie die Konfiguration und die öffentliche Antwort. Stellen Sie bei Fehlern den alten Stand wieder her.",
       "cweId": "CWE-200"
      },
      "business": {
       "title": "Angreifer können gezielt nach Schwachstellen suchen",
       "description": "Die exponierte Server-Version ermöglicht es Angreifern, gezielt nach bekannten Sicherheitslücken (CVEs) für diese spezifische Version zu suchen.",
       "impact": "Erhöhtes Angriffsrisiko bei bekannten Vulnerabilities, vereinfachte Reconnaissance für Angreifer",
-      "recommendation": "Konfigurieren Sie Ihren Webserver, um keine Versionsinformationen preiszugeben. Dies ist eine einfache Änderung mit sofortiger Wirkung."
+      "recommendation": "Lassen Sie die Versionsangabe dort begrenzen, wo sie entsteht. Kontrollieren Sie die öffentliche Antwort und halten Sie die Software weiterhin aktuell."
      },
      "compliance": {
       "owasp": [
@@ -231,14 +231,14 @@
      "technical": {
       "title": "X-Powered-By Header exponiert",
       "description": "Der X-Powered-By Header verrät die verwendete Technologie: \"Express\" (erkannt: EXPRESS).",
-      "recommendation": "Entfernen Sie den X-Powered-By Header:\n- PHP: expose_php = Off in php.ini\n- Express: app.disable('x-powered-by')\n- ASP.NET: <httpRuntime enableVersionHeader=\"false\" />\n- Django/Flask: Wird nicht standardmäßig gesendet",
+      "recommendation": "Prüfen Sie, wer X-Powered-By setzt. Sichern Sie die Konfiguration. Bei Express hilft app.disable(\"x-powered-by\"), bei PHP expose_php = Off in php.ini. Für einen geerbten IIS-Eintrag nutzen Sie bei erlaubter Änderung <remove name=\"X-Powered-By\" /> unter system.webServer/httpProtocol/customHeaders. Prüfen Sie außen alle Header. Bei Fehlern stellen Sie die Sicherung wieder her.",
       "cweId": "CWE-200"
      },
      "business": {
       "title": "Verwendete Technologie ist öffentlich sichtbar",
       "description": "Die Information über die verwendete Technologie hilft Angreifern, gezielte Angriffe vorzubereiten.",
       "impact": "Erhöhtes Angriffsrisiko, vereinfachte Reconnaissance",
-      "recommendation": "Entfernen Sie den Header in Ihrer Server-Konfiguration. Aufwand: Wenige Minuten."
+      "recommendation": "Lassen Sie nur die unnötige Angabe X-Powered-By an ihrer Quelle entfernen. Prüfen Sie, dass die übrigen Antwortfelder unverändert sind."
      },
      "compliance": {
       "owasp": [
@@ -317,14 +317,14 @@
      "technical": {
       "title": "X-Content-Type-Options: nosniff fehlt",
       "description": "Der X-Content-Type-Options Header ist nicht auf \"nosniff\" gesetzt. Browser könnten den Content-Type raten (MIME-Sniffing), was zu Sicherheitsproblemen führen kann.",
-      "recommendation": "Setzen Sie den Header: X-Content-Type-Options: nosniff",
+      "recommendation": "Prüfen Sie zuerst den Inhaltstyp (Content-Type) für Skripte und Stylesheets. Korrigieren Sie falsche Typen. Testen Sie dann X-Content-Type-Options: nosniff und die betroffenen Seiten. Bei Ladefehlern stellen Sie die vorige Konfiguration wieder her.",
       "cweId": "CWE-16"
      },
      "business": {
       "title": "Browser-Sicherheitsfunktion nicht aktiviert",
       "description": "Ohne diesen Header könnten Browser versuchen, den Dateityp zu erraten, was zu unbeabsichtigter Skriptausführung führen kann.",
       "impact": "Potenzielle XSS-Angriffe durch MIME-Type-Confusion",
-      "recommendation": "Fügen Sie den Header in Ihrer Server-Konfiguration hinzu. Einmalige Änderung ohne Risiko."
+      "recommendation": "Prüfen Sie vor der Änderung die Dateitypen. Testen Sie danach, ob die Seiten weiterhin richtig aussehen und funktionieren."
      },
      "compliance": {
       "owasp": [
@@ -378,7 +378,7 @@
     "technical": {
      "title": "Keine Rate-Limit-Header erkannt",
      "description": "In der Antwort wurden keine unterstützten Rate-Limit-Signale erkannt. Daraus lässt sich nicht ableiten, ob eine Drosselung fehlt: Limits können unsichtbar, nutzerabhängig oder erst bei Überschreitung erkennbar sein.",
-     "recommendation": "Prüfen und dokumentieren Sie vorhandene Quoten und den Client-Backoff. Der aktive IETF-Entwurf draft-ietf-httpapi-ratelimit-headers-11 (23.05.2026) verwendet RateLimit und RateLimit-Policy; er ist noch kein RFC. Retry-After kann bei HTTP 429 die Wartezeit als Sekunden oder HTTP-Datum nennen.",
+     "recommendation": "Prüfen Sie die tatsächlichen Abrufgrenzen und Ausnahmen beim Betreiber. Fehlende Hinweise in dieser Antwort beweisen keine fehlende Begrenzung. Vergleichen Sie RateLimit und RateLimit-Policy mit der IETF-Spezifikation draft-ietf-httpapi-ratelimit-headers. Prüfen Sie bei HTTP 429 die Wartezeit in Retry-After (Sekunden oder HTTP-Datum).",
      "cweId": "CWE-770"
     },
     "business": {
@@ -402,14 +402,14 @@
     "technical": {
      "title": "Server-Version exponiert",
      "description": "Der Server-Header enthält Versionsinformationen: \"nginx/1.18.0\". Erkannter Server: nginx v1.18.0.",
-     "recommendation": "Minimieren Sie den Server-Header:\n- nginx: server_tokens off;\n- Apache: ServerTokens Prod + ServerSignature Off\n- IIS: Remove Server header via URL Rewrite\n- Express: app.disable('x-powered-by')",
+     "recommendation": "Ermitteln Sie, wer das Feld Server setzt. Sichern Sie die Konfiguration. Bei Apache ist ServerTokens Prod eine eigene Zeile der Serverkonfiguration, bei nginx begrenzt „server_tokens off;“ die Versionsangabe. Bei IIS prüfen Sie die Unterstützung für removeServerHeader. Testen Sie die Konfiguration und die öffentliche Antwort. Stellen Sie bei Fehlern den alten Stand wieder her.",
      "cweId": "CWE-200"
     },
     "business": {
      "title": "Angreifer können gezielt nach Schwachstellen suchen",
      "description": "Die exponierte Server-Version ermöglicht es Angreifern, gezielt nach bekannten Sicherheitslücken (CVEs) für diese spezifische Version zu suchen.",
      "impact": "Erhöhtes Angriffsrisiko bei bekannten Vulnerabilities, vereinfachte Reconnaissance für Angreifer",
-     "recommendation": "Konfigurieren Sie Ihren Webserver, um keine Versionsinformationen preiszugeben. Dies ist eine einfache Änderung mit sofortiger Wirkung."
+     "recommendation": "Lassen Sie die Versionsangabe dort begrenzen, wo sie entsteht. Kontrollieren Sie die öffentliche Antwort und halten Sie die Software weiterhin aktuell."
     },
     "compliance": {
      "owasp": [
@@ -427,14 +427,14 @@
     "technical": {
      "title": "X-Powered-By Header exponiert",
      "description": "Der X-Powered-By Header verrät die verwendete Technologie: \"Express\" (erkannt: EXPRESS).",
-     "recommendation": "Entfernen Sie den X-Powered-By Header:\n- PHP: expose_php = Off in php.ini\n- Express: app.disable('x-powered-by')\n- ASP.NET: <httpRuntime enableVersionHeader=\"false\" />\n- Django/Flask: Wird nicht standardmäßig gesendet",
+     "recommendation": "Prüfen Sie, wer X-Powered-By setzt. Sichern Sie die Konfiguration. Bei Express hilft app.disable(\"x-powered-by\"), bei PHP expose_php = Off in php.ini. Für einen geerbten IIS-Eintrag nutzen Sie bei erlaubter Änderung <remove name=\"X-Powered-By\" /> unter system.webServer/httpProtocol/customHeaders. Prüfen Sie außen alle Header. Bei Fehlern stellen Sie die Sicherung wieder her.",
      "cweId": "CWE-200"
     },
     "business": {
      "title": "Verwendete Technologie ist öffentlich sichtbar",
      "description": "Die Information über die verwendete Technologie hilft Angreifern, gezielte Angriffe vorzubereiten.",
      "impact": "Erhöhtes Angriffsrisiko, vereinfachte Reconnaissance",
-     "recommendation": "Entfernen Sie den Header in Ihrer Server-Konfiguration. Aufwand: Wenige Minuten."
+     "recommendation": "Lassen Sie nur die unnötige Angabe X-Powered-By an ihrer Quelle entfernen. Prüfen Sie, dass die übrigen Antwortfelder unverändert sind."
     },
     "compliance": {
      "owasp": [
@@ -489,14 +489,14 @@
     "technical": {
      "title": "X-Content-Type-Options: nosniff fehlt",
      "description": "Der X-Content-Type-Options Header ist nicht auf \"nosniff\" gesetzt. Browser könnten den Content-Type raten (MIME-Sniffing), was zu Sicherheitsproblemen führen kann.",
-     "recommendation": "Setzen Sie den Header: X-Content-Type-Options: nosniff",
+     "recommendation": "Prüfen Sie zuerst den Inhaltstyp (Content-Type) für Skripte und Stylesheets. Korrigieren Sie falsche Typen. Testen Sie dann X-Content-Type-Options: nosniff und die betroffenen Seiten. Bei Ladefehlern stellen Sie die vorige Konfiguration wieder her.",
      "cweId": "CWE-16"
     },
     "business": {
      "title": "Browser-Sicherheitsfunktion nicht aktiviert",
      "description": "Ohne diesen Header könnten Browser versuchen, den Dateityp zu erraten, was zu unbeabsichtigter Skriptausführung führen kann.",
      "impact": "Potenzielle XSS-Angriffe durch MIME-Type-Confusion",
-     "recommendation": "Fügen Sie den Header in Ihrer Server-Konfiguration hinzu. Einmalige Änderung ohne Risiko."
+     "recommendation": "Prüfen Sie vor der Änderung die Dateitypen. Testen Sie danach, ob die Seiten weiterhin richtig aussehen und funktionieren."
     },
     "compliance": {
      "owasp": [

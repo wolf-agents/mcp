@@ -3,8 +3,8 @@
 The complete English documentation is now the default [README.md](README.md).
 The complete German translation is [README.de.md](README.de.md).
 
-See the [English README](README.md#installation) for installation of
-`@wolf-agents/mcp@1.0.4` from npm, the first steps with account, plan and API
+See the [English README](README.md#quick-setup) for the setup of
+`@wolf-agents/mcp@1.1.0` from npm, the first steps with account, plan and API
 key, local stdio configuration, account rights and operating limits. This file
 remains as a compatibility link for existing bookmarks.
 

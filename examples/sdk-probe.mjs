@@ -4,14 +4,18 @@
 // Default: list tools only. Optional stdin: {"name":"usage_get","arguments":{}}.
 // The program started by stdio is the actual installed tarball entry, not a
 // source checkout. No LLM service is involved.
-import { Client } from '@modelcontextprotocol/client';
-import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import path from 'node:path';
-import { configuration } from '../src/config.mjs';
+import { configuration, nodeMessage, supportsNode } from '../src/config.mjs';
 import { publicError, redact, WolfError } from '../src/errors.mjs';
 
 let client;
-try {
+if (!supportsNode()) {
+  const error = { code: 'unsupported_node', message: nodeMessage() };
+  process.stdout.write(`${JSON.stringify({ outcome: 'probe_error', error })}\n`);
+  process.exitCode = 1;
+} else try {
+  const { Client } = await import('@modelcontextprotocol/client');
+  const { StdioClientTransport } = await import('@modelcontextprotocol/client/stdio');
   const config = configuration(), entry = process.env.WOLF_AGENTS_MCP_ENTRY;
   if (!entry || !path.isAbsolute(entry)) throw new WolfError('probe_installed_entry_required');
   const allowedEnv = ['PATH', 'NODE_EXTRA_CA_CERTS', 'WOLF_AGENTS_API_ORIGIN', 'WOLF_AGENTS_API_KEY', 'WOLF_AGENTS_DOWNLOAD_DIR', 'WOLF_AGENTS_LAB_MODE'];

@@ -1,11 +1,17 @@
 #!/usr/bin/env node
-import { serveStdio } from '@modelcontextprotocol/server/stdio';
-import { createServer } from '../src/server.mjs';
-import { configuration } from '../src/config.mjs';
+import { configuration, nodeMessage, supportsNode } from '../src/config.mjs';
 import { publicError } from '../src/errors.mjs';
 
-try {
+if (!supportsNode()) {
+  process.stderr.write(`${nodeMessage()}\n`);
+  process.exitCode = 1;
+} else if (process.argv[2] === 'setup') {
+  const { setup } = await import('../src/setup.mjs');
+  process.exitCode = await setup({ args: process.argv.slice(3) });
+} else try {
   const config = configuration();
+  const { serveStdio } = await import('@modelcontextprotocol/server/stdio');
+  const { createServer } = await import('../src/server.mjs');
   const handle = serveStdio(() => createServer(config));
   for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => { void handle.close(); });
 } catch (error) {

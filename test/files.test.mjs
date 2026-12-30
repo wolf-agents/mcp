@@ -37,6 +37,15 @@ test('traversal, subdirectories, symlinks and writable approved directory fail c
   await assert.rejects(saveOriginal(root, 'file.pdf', bytes), /directory_writable/u);
 });
 
+test('a URL cannot become a final or temporary filename and errors do not repeat it', async t => {
+  const root = await directory(t);
+  for (const name of ['test.json?hideQuery', 'test.json#hideFragment', 'hideUser:hidePass@host.test', 'https://hideUser@host.test/a']) {
+    await assert.rejects(saveOriginal(root, name, async () => assert.fail('requested bytes')),
+      error => error.code === 'download_filename_invalid' && !String(error.stack).includes('hide'));
+    assert.deepEqual(await fs.readdir(root), []);
+  }
+});
+
 test('competing writers commit exactly once and clean only their own partials', async t => {
   const root = await directory(t);
   const results = await Promise.allSettled([saveOriginal(root, 'same.pdf', bytes), saveOriginal(root, 'same.pdf', bytes)]);
@@ -81,6 +90,19 @@ test('download uses a constructed same-origin REST path and rejects mismatched b
   assert.equal(result.file.sha256, sha256(bytes));
   assert.deepEqual(visited, [`https://portal.example.test/api/reports/${id}`, `https://portal.example.test/api/reports/${id}/files/report.pdf`]);
   await assert.rejects(saveOriginal(root, 'secret.pdf', Buffer.from('contains synthetic-only-token'), {}, 'synthetic-only-token'), /secret_in_response/u);
+});
+
+test('a mixed-case variant UUID selects the same file as its canonical form', async t => {
+  const root = await directory(t), id = crypto.randomUUID(), variant = crypto.randomUUID().replace(/^./u, 'a');
+  const files = [{ name: 'variant.pdf', bytes: bytes.length, sha256: sha256(bytes) }];
+  const client = new WolfClient({ downloadDirectory: root });
+  client.request = async path => {
+    if (path === `/api/reports/${id}`) return { id, state: 'ready', variants: [{ id: variant, files }] };
+    assert.equal(path, `/api/reports/${id}/variants/${variant}/files/variant.pdf`);
+    return bytes;
+  };
+  await client.downloadReport({ report_id: id, variant_id: variant.toUpperCase(), filename: 'variant.pdf' });
+  assert.deepEqual(await fs.readFile(path.join(root, 'variant.pdf')), bytes);
 });
 
 test('local failures never request original or variant bytes, even when the manifest is available', async t => {

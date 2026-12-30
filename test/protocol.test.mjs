@@ -29,6 +29,31 @@ async function localTools(t, fetchImpl) {
   return client;
 }
 
+test('report descriptions name the paid right and keep the technical redemption tool', async t => {
+  const client = await localTools(t, () => assert.fail('reading tool names makes no request'));
+  const { tools } = await client.listTools();
+  const redeem = tools.find(tool => tool.name === 'studio_report_redeem');
+  assert.ok(redeem);
+  const oldName = /\bstudio[- ](?:report|buyer)\b/iu;
+  assert.match(client.getInstructions(), /existing paid report right/iu);
+  assert.equal(oldName.test(client.getInstructions()), false, 'instructions');
+  for (const tool of tools) {
+    assert.equal(oldName.test(tool.description), false, tool.name);
+    assert.equal(oldName.test(JSON.stringify(tool.inputSchema)), false, tool.name + ' inputs');
+  }
+  assert.match(redeem.description, /existing paid report right/iu);
+  assert.match(redeem.description, /no new scan, card charge or checkout/iu);
+});
+
+test('scan_start does not promise a late result while delivery is only a proposal', async t => {
+  const client = await localTools(t, () => assert.fail('listing tools makes no request'));
+  const { tools } = await client.listTools();
+  const start = tools.find(tool => tool.name === 'scan_start');
+  assert.match(start.description, /released jobs do not/iu);
+  assert.doesNotMatch(start.description, /delivered_late|delivered late/iu);
+  assert.match(start.description, /queue_message/u);
+});
+
 test('only the report file tool flags a possible retrieval consequence', async t => {
   const client = await localTools(t, () => assert.fail('listing tools makes no request'));
   const { tools } = await client.listTools();
@@ -36,6 +61,76 @@ test('only the report file tool flags a possible retrieval consequence', async t
   assert.equal(byName('report_download').destructiveHint, true);
   for (const name of ['report_status', 'reports_list', 'scan_raw_download'])
     assert.equal(byName(name).destructiveHint, false);
+});
+
+test('both MCP output forms omit URL secrets on accepted, released and refused scans', async t => {
+  const target = 'https://owned.example.test/check?hideQuery';
+  let state = 'reserved';
+  const client = await localTools(t, async (_, init) => {
+    if (init.method === 'POST') assert.equal(JSON.parse(init.body).target, target);
+    if (state === 'denied') return Response.json({ code: 'scope_missing', message: target }, { status: 403 });
+    return Response.json({ id: jobId, target, kind: 'web', state, quota_state: state, error_code: null,
+      cause: { code: 'blocked', text: { de: { message: 'https://hideUser:hidePass@second.test/path#hideFragment' } } } });
+  });
+  for (state of ['reserved', 'released', 'denied']) for (const name of ['scan_start', 'scan_status']) {
+    const reply = await client.callTool({ name, arguments: name === 'scan_start'
+      ? { request_key: 'scan-safe-001', kind: 'web', target } : { job_id: jobId } });
+    assert.ok(!JSON.stringify(reply).includes('hide'), name);
+    assert.deepEqual(JSON.parse(reply.content[0].text), reply.structuredContent);
+    if (state === 'denied') assert.equal(reply.structuredContent.error.code, 'scope_missing');
+    else assert.equal(reply.structuredContent.data.target, 'https://owned.example.test/check');
+  }
+});
+
+test('waiting scans keep the public retry details and clean both MCP outputs, including nested fields', async t => {
+  const target = 'https://example.test/plan?hideQuery=x#hideFragment', retry = '2031-02-20T14:00:20.000000Z';
+  const client = await localTools(t, async (_, init) => {
+    if (init.method === 'POST') assert.equal(JSON.parse(init.body).target, target);
+    return Response.json({ id: jobId, target, kind: 'web', state: 'reserved', quota_state: 'reserved',
+      queue_ticket: 99, queue_state: 'retrying', queue_position: 3, estimated_wait_minutes: 4, retry_at: retry, queue_message: 'hideRemote',
+      cause: { code: 'blocked', text: { en: { message: 'Nested ' + target } } } });
+  });
+  for (const locale of ['de', 'en']) for (const name of ['scan_start', 'scan_status']) {
+    const reply = await client.callTool({ name, arguments: name === 'scan_start'
+      ? { request_key: 'scan-fixture', kind: 'web', target, locale } : { job_id: jobId, locale } });
+    assert.deepEqual(JSON.parse(reply.content[0].text), reply.structuredContent);
+    assert.ok(!JSON.stringify(reply).includes('hide'));
+    const { data } = reply.structuredContent;
+    assert.equal(data.retry_at, retry);
+    assert.equal(data.queue_position, 3);
+    assert.equal(data.estimated_wait_minutes, 4);
+    assert.ok(data.queue_message.includes(locale === 'de' ? 'ungefähr 4 Minuten' : 'approximately 4 minutes'));
+    assert.equal(data.queue_state, 'retrying');
+    assert.equal(data.queue_ticket, undefined);
+    assert.ok(data.queue_message.includes(locale === 'de' ? 'Platz 3' : 'Queue position 3'));
+  }
+});
+
+test('scan_status hides invalid wait estimates in text and structured data', async t => {
+  const client = await localTools(t, async () => Response.json({ id: jobId, kind: 'web', state: 'reserved',
+    quota_state: 'reserved', queue_state: 'waiting', queue_position: 2, estimated_wait_minutes: { en: 'hideRemote' } }));
+  const reply = await client.callTool({ name: 'scan_status', arguments: { job_id: jobId } });
+  assert.deepEqual(JSON.parse(reply.content[0].text), reply.structuredContent);
+  assert.equal(reply.structuredContent.data.queue_position, 2);
+  assert.doesNotMatch(JSON.stringify(reply), /estimated_wait_minutes|hideRemote|approximately/);
+});
+
+test('scan_status never presents a waiting, running or held check as finished', async t => {
+  let state;
+  const client = await localTools(t, async (_, init) => {
+    assert.equal(init.method, 'GET');
+    return Response.json({ id: jobId, kind: 'web', ...state });
+  });
+  for (state of [{ state: 'reserved' }, { state: 'recovery_held' },
+    { state: 'reserved', queue_state: 'waiting', queue_position: 20 }, { state: 'reserved', queue_state: 'running' }]) {
+    const reply = await client.callTool({ name: 'scan_status', arguments: { job_id: jobId, locale: 'de' } });
+    const value = reply.structuredContent;
+    assert.equal(value.outcome, 'open');
+    assert.equal(value.data.job_id, jobId);
+    assert.ok(value.data.poll_after_seconds >= 5);
+    assert.match(value.data.queue_message ?? value.data.status_message, /scan_status.*nicht neu/i);
+    assert.equal(value.data.measurement.complete_for_gate, false);
+  }
 });
 
 test('a sender address allows four full lines and preserves the exact draft input on replay', async t => {
@@ -117,7 +212,35 @@ test('a completed scan replay includes the result, and a pending read retains it
   assert.equal(pending.data.job_id, job.id);
   assert.equal(pending.request_key, args.request_key);
   assert.equal(pending.error.code, 'rate_limited');
+  assert.equal(pending.data.last_known, true);
+  assert.match(pending.error.message, /read.*scan_status.*do not start/i);
   assert.equal(reads, 2);
+});
+
+test('scan_start explains a refused place without claiming a pending check in either language', async t => {
+  for (const [code, status] of [['scan_capacity', 429], ['measurement_unavailable', 503], ['free_checks_busy', 429]]) {
+    const client = await localTools(t, () => Response.json({ code, message: 'not trusted' }, { status, headers: { 'Retry-After': '10' } }));
+    for (const locale of ['de', 'en']) {
+      const { structuredContent: value } = await client.callTool({ name: 'scan_start', arguments: {
+        request_key: 'wave-refusal', kind: 'web', target: 'https://owned.example.test/', locale,
+      } });
+      assert.equal(value.outcome, 'open');
+      assert.equal(value.data, undefined);
+      assert.equal(value.error.code, code);
+      assert.equal(value.error.temporary, true);
+      assert.equal(value.error.uncertain, false);
+      assert.equal(value.error.retry_after_seconds, 10);
+      assert.match(value.error.message, locale === 'de' ? /kein neuer Check.*10 Sekunden.*derselben/i : /no new check.*10 seconds.*same/i);
+      assert.doesNotMatch(value.error.message, /not trusted/);
+      assert.match(value.error.message, locale === 'de'
+        ? /zählt nicht zum Verbrauch und nicht als kostenloser Versuch/u
+        : /does not count towards your quota and does not count as a free attempt/u);
+      if (code === 'free_checks_busy') {
+        assert.match(value.error.message, locale === 'de' ? /kostenlos.*zählt nicht/ : /free check.*does not count/);
+        assert.doesNotMatch(value.error.message, /Tageskontingent|daily allowance/);
+      }
+    }
+  }
 });
 
 test('scan_start passes the DKIM selectors of an e-mail check on', async t => {
@@ -129,6 +252,16 @@ test('scan_start passes the DKIM selectors of an e-mail check on', async t => {
   });
   await client.callTool({ name: 'scan_start', arguments: { kind: 'email', target: 'owned.example.test', request_key: 'scan-dkim-001', dkim_selectors: ['s1-own'] } });
   assert.deepEqual(sent.map(body => body.dkim_selectors), [['s1-own']]);
+});
+
+test('a refused DKIM selector is a clear error that needs no repetition', async t => {
+  let calls = 0;
+  const client = await localTools(t, async () => { calls += 1; return Response.json({ code: 'invalid_dkim_selectors', message: 'platform text' }, { status: 422 }); });
+  const args = { kind: 'email', target: 'owned.example.test', request_key: 'scan-dkim-002', dkim_selectors: ['DKIM-Signature: v=1; d=owned.example.test; s=s1-own; b=AbC'] };
+  const { isError, structuredContent } = await client.callTool({ name: 'scan_start', arguments: args });
+  assert.equal(isError, true);
+  assert.deepEqual(structuredContent, { outcome: 'error', request_key: args.request_key, error: { code: 'invalid_dkim_selectors', status: 422, temporary: false, uncertain: false } });
+  assert.equal(calls, 1);
 });
 
 test('after redemption a missing read scope is a warning on the successful reservation', async t => {
@@ -386,4 +519,36 @@ test('packed npm installation serves real SDK stdio calls, schemas, restart and 
   const revoked = await client.callTool({ name: 'usage_get', arguments: {} }); assert.equal(revoked.isError, true);
   assert.equal(revoked.structuredContent.error.status, 401);
   assert.ok(!stderr.includes(token)); assert.equal(stderr, '');
+});
+
+test('ambiguous start and denied or interrupted reads give distinct instructions without a replacement key', async t => {
+  let mode;
+  const client = await localTools(t, async () => {
+    if (mode === 'lost') throw new Error('hideBody');
+    if (mode === 'bad') return Response.json({ state: 'reserved' }, { status: 202 });
+    if (mode === 'busy') return Response.json({ code: 'rate_limited' }, { status: 429, headers: { 'Retry-After': '72' } });
+    return Response.json({ code: 'unauthenticated' }, { status: 401 });
+  });
+  for (const locale of ['de', 'en']) {
+    for (mode of ['lost', 'bad']) {
+      const reply = await client.callTool({ name: 'scan_start', arguments: {
+        kind: 'web', target: 'https://example.test/', request_key: 'long-enough?hideTail', locale,
+      } });
+      assert.ok(!JSON.stringify(reply).includes('hide'));
+      const value = reply.structuredContent;
+      assert.equal(value.outcome, 'open');
+      assert.equal(value.request_key, undefined); // A shortened echo could create a second job.
+      assert.equal(value.error.uncertain, true);
+      assert.match(value.error.message, locale === 'de' ? /unklar.*request_key/ : /unclear.*request_key/);
+    }
+    for (mode of ['lost', 'busy', 'denied']) {
+      const { structuredContent: value } = await client.callTool({ name: 'scan_status', arguments: { job_id: jobId, locale } });
+      assert.equal(value.data.job_id, jobId);
+      assert.equal(value.data.state, undefined);
+      assert.equal(value.outcome, mode === 'denied' ? 'error' : 'open');
+      assert.match(value.error.message, locale === 'de' ? /Abruf.*nicht neu/i : /read.*do not start/i);
+      if (mode === 'busy') assert.equal(value.data.poll_after_seconds, 72);
+      if (mode === 'denied') assert.equal(value.data.poll_after_seconds, undefined);
+    }
+  }
 });

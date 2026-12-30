@@ -8,15 +8,15 @@
   "measuredAt": "2026-12-07T09:00:00.000Z",
   "sourceExpiresAt": "2026-12-07T09:15:00.000Z",
   "provenance": "fresh",
-  "digest": "c68095e85a466a267c071af1ded08c527c376b0f28906408b8fdb4588eea1401",
+  "digest": "a14b7e9c37a0d02c9c6e5feef863a4ad500fef3a7b56e5777aee56f74bc2aa4a",
   "versions": {
    "publicSource": "4b9dd5605c308ba496656625c133be78eab86a5f",
    "model": "1.4",
-   "catalog": "1.5"
+   "catalog": "1.7"
   }
  },
  "result": {
-  "catalogVersion": "1.5",
+  "catalogVersion": "1.7",
   "url": "https://api.fixture.test/v1",
   "scanTime": "2026-12-07T09:00:00.000Z",
   "score": {

@@ -1,0 +1,1524 @@
+{
+ "note": "Engine run on a badly configured synthetic website; every area has findings.",
+ "chargeable": true,
+ "envelope": {
+  "id": "0a6f7c1e-4b1d-4f0a-9c55-3d2e1f0a0025",
+  "kind": "web",
+  "target": "https://web5.portalfixture.test/",
+  "measuredAt": "2026-12-21T15:48:34.855Z",
+  "sourceExpiresAt": "2026-12-28T15:48:34.855Z",
+  "provenance": "fresh",
+  "digest": "e525f3a204717c68a0a0fa4b6566016066a2a986f855eef00e9a263a98082bf2",
+  "versions": {
+   "publicSource": "4b9dd5605c308ba496656625c133be78eab86a5f",
+   "model": "1.4",
+   "catalog": "1.15"
+  }
+ },
+ "result": {
+  "catalogVersion": "1.15",
+  "domain": "web5.portalfixture.test",
+  "url": "https://web5.portalfixture.test/",
+  "scanTime": "2026-12-21T15:48:34.855Z",
+  "ipAddress": "203.0.113.7",
+  "score": {
+   "baseScore": 0,
+   "bonusScore": 0,
+   "totalScore": 0,
+   "qualityDeductions": 105,
+   "bonusEarned": [
+    {
+     "key": "csp_reporting",
+     "label": "CSP Reporting (report-uri)",
+     "points": 1
+    },
+    {
+     "key": "hsts_preload_flag",
+     "label": "HSTS preload Flag",
+     "points": 1
+    },
+    {
+     "key": "caa_records",
+     "label": "CAA issue/issuewild-Records",
+     "points": 2
+    },
+    {
+     "key": "ssl_tls13",
+     "label": "TLS 1.3",
+     "points": 2
+    }
+   ]
+  },
+  "grade": {
+   "grade": "F",
+   "label": "Ungenügend",
+   "color": "#b91c1c",
+   "description": "Sehr wenige bewertete Schutzmerkmale im erfassten Ausschnitt"
+  },
+  "headers": [
+   {
+    "header": "Content-Security-Policy",
+    "checkId": "content-security-policy",
+    "status": "present",
+    "value": "default-src * data: blob:; script-src * 'unsafe-inline' 'unsafe-eval' data: blob: http:; style-src 'unsafe-inline' *; report-uri https://reports.example.test/csp?sentry_key=synthetic-report-key",
+    "severity": "medium",
+    "color": "#f97316",
+    "title_de": "Content Security Policy aktiv",
+    "description_de": "Eine durchgesetzte CSP kann die Wirkung eingeschleuster Inhalte begrenzen. Die beobachteten Direktiven bestimmen den zusätzlichen Schutz.",
+    "recommendation": null,
+    "score": 0,
+    "maxScore": 25,
+    "isNegative": false,
+    "isDeprecated": false
+   },
+   {
+    "header": "Strict-Transport-Security",
+    "checkId": "strict-transport-security",
+    "status": "present",
+    "value": "max-age=300; preload",
+    "severity": "good",
+    "color": "#10b981",
+    "title_de": "Erzwungene Verschlüsselung (HSTS)",
+    "description_de": "HSTS kann unterstützende Browser nach Empfang einer gültigen Richtlinie zu HTTPS verpflichten. Die Detailanalyse prüft max-age und Zusatzdirektiven. Ein Headerabruf belegt weder alle Subdomains noch die Preload-Liste jedes Browsers.",
+    "recommendation": null,
+    "score": 20,
+    "maxScore": 20,
+    "isNegative": false,
+    "isDeprecated": false
+   },
+   {
+    "header": "X-Frame-Options",
+    "checkId": "x-frame-options",
+    "status": "present",
+    "value": "ALLOW-FROM https://partner.example.test",
+    "severity": "warning",
+    "color": "#eab308",
+    "title_de": "Schutz vor Clickjacking-Angriffen",
+    "description_de": "X-Frame-Options verwendet das veraltete ALLOW-FROM. Dieser Header liefert in modernen Browsern keinen verlässlichen Einbettungsschutz; eine wirksame CSP frame-ancestors kann den Schutz separat übernehmen.",
+    "recommendation": "ALLOW-FROM ist deprecated und wird von modernen Browsern ignoriert (Chrome, Firefox, Edge). Verwenden Sie stattdessen CSP frame-ancestors.",
+    "score": 5,
+    "maxScore": 15,
+    "isNegative": false,
+    "isDeprecated": false
+   },
+   {
+    "header": "X-Content-Type-Options",
+    "checkId": "x-content-type-options",
+    "status": "present",
+    "value": "nosniff",
+    "severity": "good",
+    "color": "#10b981",
+    "title_de": "MIME-Type-Schutz",
+    "description_de": "nosniff begrenzt MIME-Sniffing; insbesondere müssen Skripte und Styles mit passendem Content-Type geliefert werden. Es ersetzt weder korrekte MIME-Typen noch die Absicherung von Datei-Uploads.",
+    "recommendation": null,
+    "score": 10,
+    "maxScore": 10,
+    "isNegative": false,
+    "isDeprecated": false
+   },
+   {
+    "header": "Referrer-Policy",
+    "checkId": "referrer-policy",
+    "status": "present",
+    "value": "unsafe-url",
+    "severity": "warning",
+    "color": "#eab308",
+    "title_de": "Kontrolle über URL-Weitergabe",
+    "description_de": "Referrer-Policy ist auf \"unsafe-url\" gesetzt — dies sendet die vollständige URL an externe Seiten, einschließlich sensibler Pfade und Parameter. Das ist ein Datenschutzrisiko.",
+    "recommendation": "Testen Sie „Referrer-Policy: strict-origin-when-cross-origin“. Fremde HTTPS-Ziele können die Herkunft (Protokoll, Host und Port) sehen, eigene auch Pfad und Suchparameter. Beim Wechsel von HTTPS zu unsicherem HTTP entfällt die Angabe. Prüfen Sie für vertrauliche Seiten no-referrer. Testen Sie die Anfragen im Browser. Bei Ausfällen wechseln Sie zurück.",
+    "score": 2,
+    "maxScore": 10,
+    "isNegative": false,
+    "isDeprecated": false
+   },
+   {
+    "header": "Permissions-Policy",
+    "checkId": "permissions-policy",
+    "status": "missing",
+    "value": null,
+    "severity": "low",
+    "color": "#f59e0b",
+    "title_de": "Browser-API-Einschränkungen",
+    "description_de": "Es fehlt eine zusätzliche seitenbezogene Begrenzung von Browserfunktionen. Browser haben weiterhin eigene Standardregeln und verlangen etwa für Kamera und Mikrofon Nutzerfreigaben. Der fehlende Header belegt keinen Zugriff auf diese Funktionen.",
+    "recommendation": "Deaktivieren Sie nicht benötigte APIs: Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()",
+    "score": 0,
+    "maxScore": 10,
+    "isNegative": false,
+    "isDeprecated": false
+   },
+   {
+    "header": "Cross-Origin-Opener-Policy",
+    "checkId": "cross-origin-opener-policy",
+    "status": "missing",
+    "value": null,
+    "severity": "low",
+    "color": "#f59e0b",
+    "title_de": "Cross-Origin Isolation (COOP)",
+    "description_de": "Eine ausdrückliche COOP-Richtlinie wurde nicht beobachtet. Sie ist zusätzlicher Schutz für Fensterbeziehungen und für bestimmte isolierte Browserfunktionen relevant. Ihr Fehlen allein beweist keinen Seitenkanalangriff.",
+    "recommendation": "Brauchen Sie getrennte Fenster? Testen Sie „Cross-Origin-Opener-Policy: same-origin“ vorab mit Login, Zahlung und Popup-Rückkehr. Bei Fehlern zurückwechseln. Prüfen Sie dann same-origin-allow-popups. Das isoliert die Seite nur teilweise.",
+    "score": 0,
+    "maxScore": 5,
+    "isNegative": false,
+    "isDeprecated": false
+   },
+   {
+    "header": "Cross-Origin-Embedder-Policy",
+    "checkId": "cross-origin-embedder-policy",
+    "status": "missing",
+    "value": null,
+    "severity": "low",
+    "color": "#f59e0b",
+    "title_de": "Cross-Origin Embedder (COEP)",
+    "description_de": "COEP ist eine optionale Voraussetzung für Cross-Origin-Isolation. Sein Fehlen beweist keine ausnutzbare Sicherheitslücke. Eine Aktivierung kann vorhandene Drittanbieterressourcen blockieren.",
+    "recommendation": "Brauchen Sie Browserisolierung? Testen Sie „Cross-Origin-Embedder-Policy: require-corp“ vorab. Fremde Dateien brauchen eine Freigabe (CORS oder CORP). Prüfen Sie Bilder und Skripte im Browser. Bei Fehlern zurückwechseln.",
+    "score": 0,
+    "maxScore": 5,
+    "isNegative": false,
+    "isDeprecated": false
+   },
+   {
+    "header": "X-XSS-Protection",
+    "status": "present",
+    "value": "1; mode=block",
+    "severity": "warning",
+    "color": "#eab308",
+    "title_de": "X-XSS-Protection (Deprecated)",
+    "description_de": "Dieser Header ist seit 2019 veraltet und wurde aus allen modernen Browsern entfernt. Der XSS-Auditor konnte selbst Sicherheitslücken verursachen (XSS-Auditor-Bypass). Moderne Browser ignorieren diesen Header komplett.",
+    "recommendation": "Entfernen Sie diesen Header. Verwenden Sie stattdessen eine starke Content-Security-Policy.",
+    "score": -2,
+    "maxScore": 0,
+    "isDeprecated": true
+   },
+   {
+    "header": "Expect-CT",
+    "status": "present",
+    "value": "max-age=0",
+    "severity": "warning",
+    "color": "#eab308",
+    "title_de": "Expect-CT (Deprecated)",
+    "description_de": "Seit Chrome 107 (Oktober 2022) ist dieser Header deprecated. Certificate Transparency ist jetzt für alle öffentlich vertrauenswürdigen Zertifikate Pflicht — der Header hat keine Wirkung mehr.",
+    "recommendation": "Entfernen Sie diesen Header — er hat keine Funktion mehr.",
+    "score": 0,
+    "maxScore": 0,
+    "isDeprecated": true
+   },
+   {
+    "header": "Public-Key-Pins",
+    "status": "present",
+    "value": "pin-sha256=\"synthetic\"; max-age=1",
+    "severity": "warning",
+    "color": "#eab308",
+    "title_de": "Public-Key-Pins (Deprecated)",
+    "description_de": "HPKP wurde 2017 aus Sicherheitsgründen deprecated. Das Risiko, sich selbst auszusperren, war zu hoch. Alle Browser haben den Support entfernt.",
+    "recommendation": "Entfernen Sie diesen Header sofort. Er kann Probleme verursachen.",
+    "score": -3,
+    "maxScore": 0,
+    "isDeprecated": true
+   },
+   {
+    "header": "X-Powered-By",
+    "status": "present",
+    "value": "PHP/7.4.3",
+    "severity": "high",
+    "color": "#3b82f6",
+    "title_de": "PHP Version 7.4.3 erkannt — Angreifer können gezielt nach Schwachstellen suchen",
+    "description_de": "PHP Version 7.4.3 erkannt — Angreifer können gezielt nach Schwachstellen suchen",
+    "recommendation": "Entfernen Sie den X-Powered-By Header komplett (PHP-Konfiguration)",
+    "score": -8,
+    "maxScore": 0,
+    "isNegative": true
+   },
+   {
+    "header": "Server",
+    "status": "present",
+    "value": "Apache/2.4.29 (Ubuntu) OpenSSL/1.1.1",
+    "severity": "high",
+    "color": "#3b82f6",
+    "title_de": "Apache 2.4.29 — Versionshinweis erleichtert die Suche nach bekannten Problemen; Patchstand und Ausnutzbarkeit sind nicht geprüft",
+    "description_de": "Apache 2.4.29 — Versionshinweis erleichtert die Suche nach bekannten Problemen; Patchstand und Ausnutzbarkeit sind nicht geprüft",
+    "recommendation": "Version mit ServerTokens Prod begrenzen und Patchstand intern prüfen.",
+    "score": -5,
+    "maxScore": 0,
+    "isNegative": true
+   },
+   {
+    "header": "X-AspNet-Version",
+    "status": "present",
+    "value": "4.0.30319",
+    "severity": "medium",
+    "color": "#3b82f6",
+    "title_de": "Verrät exakte Version: 4.0.30319",
+    "description_de": "Verrät exakte Version: 4.0.30319",
+    "recommendation": "Wenn klassisches ASP.NET X-AspNet-Version setzt, sichern Sie die web.config. Setzen Sie im vorhandenen Element system.web/httpRuntime das Attribut enableVersionHeader=\"false\". Prüfen Sie die Seite und den öffentlichen Header. Bei Fehlern stellen Sie die Sicherung wieder her.",
+    "score": -3,
+    "maxScore": 0,
+    "isNegative": true
+   },
+   {
+    "header": "X-Generator",
+    "status": "present",
+    "value": "Drupal 8",
+    "severity": "low",
+    "color": "#3b82f6",
+    "title_de": "Generator: Drupal 8",
+    "description_de": "Generator: Drupal 8",
+    "recommendation": "Entfernen Sie diesen Header oder anonymisieren Sie ihn",
+    "score": -2,
+    "maxScore": 0,
+    "isNegative": true
+   }
+  ],
+  "csp": {
+   "isPresent": true,
+   "scriptPolicyPresent": true,
+   "isReportOnly": false,
+   "rawValue": "default-src * data: blob:; script-src * 'unsafe-inline' 'unsafe-eval' data: blob: http:; style-src 'unsafe-inline' *; report-uri https://reports.example.test/csp?sentry_key=synthetic-report-key",
+   "hasUnsafeInline": true,
+   "hasUnsafeEval": true,
+   "hasWasmUnsafeEval": false,
+   "hasUnsafeHashes": false,
+   "hasWildcard": true,
+   "hasHttpScheme": true,
+   "hasDataScheme": true,
+   "hasBlobScheme": true,
+   "usesNonces": false,
+   "usesHashes": false,
+   "usesStrictDynamic": false,
+   "hasReportUri": true,
+   "hasReportTo": false,
+   "hasTrustedTypes": false,
+   "defaultSrcNone": false,
+   "objectSrcNone": false,
+   "baseUriRestricted": false,
+   "frameAncestorsSet": false,
+   "frameAncestorsPresent": false,
+   "formActionRestricted": false,
+   "upgradeInsecureRequests": false,
+   "quality": "poor",
+   "score": 0,
+   "maxScore": 25,
+   "issues": [
+    {
+     "directive": "script-src",
+     "befundId": "csp-unsafe-inline-script",
+     "issue": "'unsafe-inline' erlaubt Inline-JavaScript dort, wo diese Quellenliste gilt; dies schwächt diese CSP-Schutzmaßnahme und ist kein Nachweis eines XSS-Exploits",
+     "severity": "high",
+     "deduction": 10
+    },
+    {
+     "directive": "script-src",
+     "befundId": "csp-unsafe-eval",
+     "issue": "'unsafe-eval' erlaubt eval() — Code-Injection möglich",
+     "severity": "medium",
+     "deduction": 5
+    },
+    {
+     "directive": "script-src",
+     "befundId": "csp-breite-quelle-script",
+     "issue": "Breite Quelle: * erlaubt Skripte von vielen Netzwerkquellen dort, wo diese Quellenliste gilt. Inline-Skripte werden dadurch allein nicht erlaubt; andere CSP-Direktiven und Policies können die Ausführung weiter begrenzen.",
+     "severity": "high",
+     "deduction": 10
+    },
+    {
+     "directive": "default-src",
+     "befundId": "csp-default-src-wildcard",
+     "issue": "default-src: * erlaubt breit gefasste Netzwerkquellen für Fetch-Direktiven, die diese Direktive als Fallback nutzen; ausdrücklich gesetzte Direktiven können ihre Ressourcentypen weiterhin beschränken",
+     "severity": "critical",
+     "deduction": 0
+    },
+    {
+     "directive": "script-src",
+     "befundId": "csp-http-schema",
+     "issue": "http: Scheme in script-src erlaubt — unsichere Ressourcen können geladen werden",
+     "severity": "high",
+     "deduction": 15
+    },
+    {
+     "directive": "script-src",
+     "befundId": "csp-data-uri-script",
+     "issue": "data: URI in script-src — XSS über Data-URLs möglich",
+     "severity": "medium",
+     "deduction": 10
+    },
+    {
+     "directive": "script-src",
+     "befundId": "csp-blob-uri-script",
+     "issue": "blob: URI in script-src — kann für XSS missbraucht werden",
+     "severity": "low",
+     "deduction": 5
+    },
+    {
+     "directive": "style-src",
+     "befundId": "csp-unsafe-inline-style",
+     "issue": "Die ausgewerteten Style-Quellenlisten erlauben über 'unsafe-inline' beliebiges Inline-CSS in mindestens einem Kontext. Das kann eingeschleustes HTML oder CSS begünstigen; ein Angriff wurde nicht nachgewiesen.",
+     "severity": "low",
+     "deduction": 2
+    },
+    {
+     "directive": "object-src",
+     "befundId": "csp-object-src-offen",
+     "issue": "object-src nicht auf 'none' gesetzt — <object>/<embed> können für Legacy-Bypass-Vektoren missbraucht werden (Defense-in-Depth-Empfehlung des CSP-Evaluators)",
+     "severity": "low",
+     "deduction": 2
+    },
+    {
+     "directive": "base-uri",
+     "befundId": "csp-base-uri-fehlt",
+     "issue": "base-uri nicht gesetzt — Base-Tag-Hijacking möglich",
+     "severity": "low",
+     "deduction": 2
+    }
+   ],
+   "bonuses": [
+    {
+     "key": "csp_reporting",
+     "description": "CSP-Reportziel konfiguriert; erfolgreiche Zustellung nicht geprüft",
+     "points": 1
+    }
+   ],
+   "isEnforcementReady": false,
+   "scoringContext": {
+    "scriptBase": true,
+    "scriptElementsBlocked": false,
+    "scriptAttributes": true,
+    "scriptHttp": true,
+    "scriptWildcard": true
+   },
+   "stylePolicyAssessment": {
+    "version": 1,
+    "enforced": {
+     "complete": true,
+     "contexts": [
+      {
+       "context": "style-src-elem",
+       "policies": [
+        {
+         "policyIndex": 1,
+         "directive": "style-src",
+         "value": "'unsafe-inline' *",
+         "hasUnsafeInline": true,
+         "hasNonceOrHash": false,
+         "allowsAllInline": true
+        }
+       ],
+       "allowsAllInline": true
+      },
+      {
+       "context": "style-src-attr",
+       "policies": [
+        {
+         "policyIndex": 1,
+         "directive": "style-src",
+         "value": "'unsafe-inline' *",
+         "hasUnsafeInline": true,
+         "hasNonceOrHash": false,
+         "allowsAllInline": true
+        }
+       ],
+       "allowsAllInline": true
+      }
+     ]
+    }
+   }
+  },
+  "hsts": {
+   "isPresent": true,
+   "rawValue": "max-age=300; preload",
+   "maxAge": 300,
+   "maxAgeYears": 0.000009512937595129377,
+   "includesSubDomains": false,
+   "preload": true,
+   "isPreloaded": false,
+   "preloadStatus": "unknown",
+   "preloadReference": {
+    "method": "chromium-reference-v1",
+    "status": "not_listed",
+    "pending": "not_measured",
+    "revision": "0ca3ac914cd753b8111e82ddef542383a3d0dd9f",
+    "sourceDate": "2026-12-21T15:47:27.000Z",
+    "sourceSha256": "c4253b92e85ef5779d08a1cc76f265efeb66060e1fe1cced690de13a139a12db"
+   },
+   "quality": "weak",
+   "score": 10,
+   "maxScore": 20,
+   "issues": [
+    {
+     "key": "maxAge",
+     "befundId": "hsts-max-age-zu-kurz",
+     "issue": "max-age zu kurz: 0 Monat(e) (Minimum: 6 Monate)",
+     "severity": "high",
+     "deduction": 10
+    },
+    {
+     "key": "includeSubDomains",
+     "befundId": "hsts-subdomains-fehlt",
+     "issue": "includeSubDomains fehlt — dieser Header dehnt seine HSTS-Policy nicht auf Subdomains aus; deren eigene Policies wurden nicht geprüft",
+     "severity": "medium",
+     "deduction": 0
+    },
+    {
+     "key": "preloadMaxAge",
+     "befundId": "hsts-preload-max-age-zu-kurz",
+     "issue": "Für Preload ist max-age >= 1 Jahr erforderlich",
+     "severity": "high",
+     "deduction": 0
+    },
+    {
+     "key": "preloadSubDomains",
+     "befundId": "hsts-preload-subdomains-fehlt",
+     "issue": "Für Preload ist includeSubDomains erforderlich",
+     "severity": "high",
+     "deduction": 0
+    }
+   ],
+   "bonuses": [
+    {
+     "key": "preloadFlag",
+     "label": "preload Flag gesetzt",
+     "points": 1
+    }
+   ],
+   "appliesToRequestedHost": true
+  },
+  "cookies": {
+   "totalCookies": 12,
+   "cookies": [
+    {
+     "name": "PHPSESSID",
+     "secure": false,
+     "httpOnly": false,
+     "sameSite": "None",
+     "path": "/app",
+     "hasExplicitPath": true,
+     "domain": "portalfixture.test",
+     "hasHostPrefix": false,
+     "hasSecurePrefix": false,
+     "isSession": true
+    },
+    {
+     "name": "session_token",
+     "secure": false,
+     "httpOnly": false,
+     "sameSite": "None",
+     "path": "/app",
+     "hasExplicitPath": true,
+     "domain": "portalfixture.test",
+     "hasHostPrefix": false,
+     "hasSecurePrefix": false,
+     "isSession": true
+    },
+    {
+     "name": "__Host-id",
+     "secure": false,
+     "httpOnly": false,
+     "sameSite": "None",
+     "path": "/app",
+     "hasExplicitPath": true,
+     "domain": "portalfixture.test",
+     "hasHostPrefix": true,
+     "hasSecurePrefix": false,
+     "isSession": false
+    },
+    {
+     "name": "__Secure-login",
+     "secure": false,
+     "httpOnly": false,
+     "sameSite": "None",
+     "path": "/app",
+     "hasExplicitPath": true,
+     "domain": "portalfixture.test",
+     "hasHostPrefix": false,
+     "hasSecurePrefix": true,
+     "isSession": true
+    },
+    {
+     "name": "lang",
+     "secure": false,
+     "httpOnly": false,
+     "sameSite": "None",
+     "path": "/app",
+     "hasExplicitPath": true,
+     "domain": "portalfixture.test",
+     "hasHostPrefix": false,
+     "hasSecurePrefix": false,
+     "isSession": false
+    },
+    {
+     "name": "theme",
+     "secure": false,
+     "httpOnly": false,
+     "sameSite": "None",
+     "path": "/app",
+     "hasExplicitPath": true,
+     "domain": "portalfixture.test",
+     "hasHostPrefix": false,
+     "hasSecurePrefix": false,
+     "isSession": false
+    },
+    {
+     "name": "_ga",
+     "secure": false,
+     "httpOnly": false,
+     "sameSite": "None",
+     "path": "/app",
+     "hasExplicitPath": true,
+     "domain": "portalfixture.test",
+     "hasHostPrefix": false,
+     "hasSecurePrefix": false,
+     "isSession": false
+    },
+    {
+     "name": "_gid",
+     "secure": false,
+     "httpOnly": false,
+     "sameSite": "None",
+     "path": "/app",
+     "hasExplicitPath": true,
+     "domain": "portalfixture.test",
+     "hasHostPrefix": false,
+     "hasSecurePrefix": false,
+     "isSession": false
+    },
+    {
+     "name": "consent",
+     "secure": false,
+     "httpOnly": false,
+     "sameSite": "None",
+     "path": "/app",
+     "hasExplicitPath": true,
+     "domain": "portalfixture.test",
+     "hasHostPrefix": false,
+     "hasSecurePrefix": false,
+     "isSession": false
+    },
+    {
+     "name": "ab_test",
+     "secure": false,
+     "httpOnly": false,
+     "sameSite": "None",
+     "path": "/app",
+     "hasExplicitPath": true,
+     "domain": "portalfixture.test",
+     "hasHostPrefix": false,
+     "hasSecurePrefix": false,
+     "isSession": false
+    },
+    {
+     "name": "cart",
+     "secure": false,
+     "httpOnly": false,
+     "sameSite": "None",
+     "path": "/app",
+     "hasExplicitPath": true,
+     "domain": "portalfixture.test",
+     "hasHostPrefix": false,
+     "hasSecurePrefix": false,
+     "isSession": false
+    },
+    {
+     "name": "last_seen",
+     "secure": false,
+     "httpOnly": false,
+     "sameSite": "None",
+     "path": "/app",
+     "hasExplicitPath": true,
+     "domain": "portalfixture.test",
+     "hasHostPrefix": false,
+     "hasSecurePrefix": false,
+     "isSession": false
+    }
+   ],
+   "sessionCookies": [
+    {
+     "name": "PHPSESSID",
+     "secure": false,
+     "httpOnly": false,
+     "sameSite": "None",
+     "path": "/app",
+     "hasExplicitPath": true,
+     "domain": "portalfixture.test",
+     "hasHostPrefix": false,
+     "hasSecurePrefix": false,
+     "isSession": true
+    },
+    {
+     "name": "session_token",
+     "secure": false,
+     "httpOnly": false,
+     "sameSite": "None",
+     "path": "/app",
+     "hasExplicitPath": true,
+     "domain": "portalfixture.test",
+     "hasHostPrefix": false,
+     "hasSecurePrefix": false,
+     "isSession": true
+    },
+    {
+     "name": "__Secure-login",
+     "secure": false,
+     "httpOnly": false,
+     "sameSite": "None",
+     "path": "/app",
+     "hasExplicitPath": true,
+     "domain": "portalfixture.test",
+     "hasHostPrefix": false,
+     "hasSecurePrefix": true,
+     "isSession": true
+    }
+   ],
+   "secureCount": 0,
+   "httpOnlyCount": 0,
+   "sameSiteCount": 12,
+   "issues": [
+    {
+     "cookie": "PHPSESSID",
+     "befundId": "cookie-session-ohne-secure",
+     "issue": "Session-Cookie ohne Secure-Flag — kann über HTTP abgefangen werden",
+     "severity": "critical",
+     "deduction": 15
+    },
+    {
+     "cookie": "PHPSESSID",
+     "befundId": "cookie-session-ohne-httponly",
+     "issue": "Session-Cookie ohne HttpOnly-Flag — JavaScript kann Session stehlen",
+     "severity": "high",
+     "deduction": 10
+    },
+    {
+     "cookie": "PHPSESSID",
+     "befundId": "cookie-session-samesite-none-ohne-secure",
+     "issue": "SameSite=None ohne Secure — Browser blockieren dies",
+     "severity": "high",
+     "deduction": 2
+    },
+    {
+     "cookie": "session_token",
+     "befundId": "cookie-session-ohne-secure",
+     "issue": "Session-Cookie ohne Secure-Flag — kann über HTTP abgefangen werden",
+     "severity": "critical",
+     "deduction": 15
+    },
+    {
+     "cookie": "session_token",
+     "befundId": "cookie-session-ohne-httponly",
+     "issue": "Session-Cookie ohne HttpOnly-Flag — JavaScript kann Session stehlen",
+     "severity": "high",
+     "deduction": 10
+    },
+    {
+     "cookie": "session_token",
+     "befundId": "cookie-session-samesite-none-ohne-secure",
+     "issue": "SameSite=None ohne Secure — Browser blockieren dies",
+     "severity": "high",
+     "deduction": 2
+    },
+    {
+     "cookie": "__Host-id",
+     "befundId": "cookie-ohne-secure",
+     "issue": "Cookie ohne Secure-Flag",
+     "severity": "low",
+     "deduction": 3
+    },
+    {
+     "cookie": "__Host-id",
+     "befundId": "cookie-samesite-none-ohne-secure",
+     "issue": "SameSite=None ohne Secure",
+     "severity": "medium",
+     "deduction": 2
+    },
+    {
+     "cookie": "__Host-id",
+     "befundId": "cookie-host-prefix-ohne-secure",
+     "issue": "__Host- Prefix erfordert Secure-Flag",
+     "severity": "medium",
+     "deduction": 3
+    },
+    {
+     "cookie": "__Host-id",
+     "befundId": "cookie-host-prefix-falscher-pfad",
+     "issue": "__Host- Prefix erfordert Path=/",
+     "severity": "low",
+     "deduction": 1
+    },
+    {
+     "cookie": "__Host-id",
+     "befundId": "cookie-host-prefix-mit-domain",
+     "issue": "__Host- Prefix darf kein Domain-Attribut haben",
+     "severity": "low",
+     "deduction": 1
+    },
+    {
+     "cookie": "__Secure-login",
+     "befundId": "cookie-session-ohne-secure",
+     "issue": "Session-Cookie ohne Secure-Flag — kann über HTTP abgefangen werden",
+     "severity": "critical",
+     "deduction": 15
+    },
+    {
+     "cookie": "__Secure-login",
+     "befundId": "cookie-session-ohne-httponly",
+     "issue": "Session-Cookie ohne HttpOnly-Flag — JavaScript kann Session stehlen",
+     "severity": "high",
+     "deduction": 10
+    },
+    {
+     "cookie": "__Secure-login",
+     "befundId": "cookie-session-samesite-none-ohne-secure",
+     "issue": "SameSite=None ohne Secure — Browser blockieren dies",
+     "severity": "high",
+     "deduction": 2
+    },
+    {
+     "cookie": "__Secure-login",
+     "befundId": "cookie-secure-prefix-ohne-secure",
+     "issue": "__Secure- Prefix erfordert Secure-Flag",
+     "severity": "medium",
+     "deduction": 3
+    },
+    {
+     "cookie": "lang",
+     "befundId": "cookie-ohne-secure",
+     "issue": "Cookie ohne Secure-Flag",
+     "severity": "low",
+     "deduction": 3
+    },
+    {
+     "cookie": "lang",
+     "befundId": "cookie-samesite-none-ohne-secure",
+     "issue": "SameSite=None ohne Secure",
+     "severity": "medium",
+     "deduction": 2
+    },
+    {
+     "cookie": "theme",
+     "befundId": "cookie-ohne-secure",
+     "issue": "Cookie ohne Secure-Flag",
+     "severity": "low",
+     "deduction": 3
+    },
+    {
+     "cookie": "theme",
+     "befundId": "cookie-samesite-none-ohne-secure",
+     "issue": "SameSite=None ohne Secure",
+     "severity": "medium",
+     "deduction": 2
+    },
+    {
+     "cookie": "_ga",
+     "befundId": "cookie-ohne-secure",
+     "issue": "Cookie ohne Secure-Flag",
+     "severity": "low",
+     "deduction": 3
+    },
+    {
+     "cookie": "_ga",
+     "befundId": "cookie-samesite-none-ohne-secure",
+     "issue": "SameSite=None ohne Secure",
+     "severity": "medium",
+     "deduction": 2
+    },
+    {
+     "cookie": "_gid",
+     "befundId": "cookie-ohne-secure",
+     "issue": "Cookie ohne Secure-Flag",
+     "severity": "low",
+     "deduction": 3
+    },
+    {
+     "cookie": "_gid",
+     "befundId": "cookie-samesite-none-ohne-secure",
+     "issue": "SameSite=None ohne Secure",
+     "severity": "medium",
+     "deduction": 2
+    },
+    {
+     "cookie": "consent",
+     "befundId": "cookie-ohne-secure",
+     "issue": "Cookie ohne Secure-Flag",
+     "severity": "low",
+     "deduction": 3
+    },
+    {
+     "cookie": "consent",
+     "befundId": "cookie-samesite-none-ohne-secure",
+     "issue": "SameSite=None ohne Secure",
+     "severity": "medium",
+     "deduction": 2
+    },
+    {
+     "cookie": "ab_test",
+     "befundId": "cookie-ohne-secure",
+     "issue": "Cookie ohne Secure-Flag",
+     "severity": "low",
+     "deduction": 3
+    },
+    {
+     "cookie": "ab_test",
+     "befundId": "cookie-samesite-none-ohne-secure",
+     "issue": "SameSite=None ohne Secure",
+     "severity": "medium",
+     "deduction": 2
+    },
+    {
+     "cookie": "cart",
+     "befundId": "cookie-ohne-secure",
+     "issue": "Cookie ohne Secure-Flag",
+     "severity": "low",
+     "deduction": 3
+    },
+    {
+     "cookie": "cart",
+     "befundId": "cookie-samesite-none-ohne-secure",
+     "issue": "SameSite=None ohne Secure",
+     "severity": "medium",
+     "deduction": 2
+    },
+    {
+     "cookie": "last_seen",
+     "befundId": "cookie-ohne-secure",
+     "issue": "Cookie ohne Secure-Flag",
+     "severity": "low",
+     "deduction": 3
+    },
+    {
+     "cookie": "last_seen",
+     "befundId": "cookie-samesite-none-ohne-secure",
+     "issue": "SameSite=None ohne Secure",
+     "severity": "medium",
+     "deduction": 2
+    }
+   ],
+   "quality": "poor",
+   "score": -134,
+   "maxScore": 0
+  },
+  "redirects": {
+   "chain": [],
+   "chainLength": 0,
+   "httpToHttps": false,
+   "httpsOnly": true,
+   "hasHttpHop": false,
+   "finalUrl": "https://web5.portalfixture.test/",
+   "quality": "weak",
+   "issues": [
+    {
+     "befundId": "redirect-http-ohne-weiterleitung",
+     "issue": "Unter http://web5.portalfixture.test antwortet die Website unverschlüsselt und leitet nicht auf HTTPS weiter (SSL-Stripping-Angriffsfläche)",
+     "severity": "high"
+    }
+   ],
+   "score": 0,
+   "maxScore": 10,
+   "httpRedirectChecked": true,
+   "httpReachableWithoutRedirect": true,
+   "wwwChecked": true,
+   "wwwBothAccessible": true,
+   "wwwNormalized": false,
+   "wwwTarget": "non-www"
+  },
+  "sri": {
+   "complete": true,
+   "externalScripts": [
+    {
+     "url": "https://cdn0.example.test/lib/app-0.min.js?token=synthetic-url-token",
+     "type": "script",
+     "hasIntegrity": false,
+     "integrityValue": null,
+     "hasCrossorigin": false,
+     "isCdn": false,
+     "domain": "cdn0.example.test"
+    },
+    {
+     "url": "https://cdn1.example.test/lib/app-1.min.js?token=synthetic-url-token",
+     "type": "script",
+     "hasIntegrity": false,
+     "integrityValue": null,
+     "hasCrossorigin": false,
+     "isCdn": false,
+     "domain": "cdn1.example.test"
+    },
+    {
+     "url": "https://cdn2.example.test/lib/app-2.min.js?token=synthetic-url-token",
+     "type": "script",
+     "hasIntegrity": false,
+     "integrityValue": null,
+     "hasCrossorigin": false,
+     "isCdn": false,
+     "domain": "cdn2.example.test"
+    },
+    {
+     "url": "https://cdn3.example.test/lib/app-3.min.js?token=synthetic-url-token",
+     "type": "script",
+     "hasIntegrity": false,
+     "integrityValue": null,
+     "hasCrossorigin": false,
+     "isCdn": false,
+     "domain": "cdn3.example.test"
+    },
+    {
+     "url": "https://cdn4.example.test/lib/app-4.min.js?token=synthetic-url-token",
+     "type": "script",
+     "hasIntegrity": false,
+     "integrityValue": null,
+     "hasCrossorigin": false,
+     "isCdn": false,
+     "domain": "cdn4.example.test"
+    },
+    {
+     "url": "https://cdn5.example.test/lib/app-5.min.js?token=synthetic-url-token",
+     "type": "script",
+     "hasIntegrity": false,
+     "integrityValue": null,
+     "hasCrossorigin": false,
+     "isCdn": false,
+     "domain": "cdn5.example.test"
+    },
+    {
+     "url": "https://cdn6.example.test/lib/app-6.min.js?token=synthetic-url-token",
+     "type": "script",
+     "hasIntegrity": false,
+     "integrityValue": null,
+     "hasCrossorigin": false,
+     "isCdn": false,
+     "domain": "cdn6.example.test"
+    },
+    {
+     "url": "https://cdn7.example.test/lib/app-7.min.js?token=synthetic-url-token",
+     "type": "script",
+     "hasIntegrity": false,
+     "integrityValue": null,
+     "hasCrossorigin": false,
+     "isCdn": false,
+     "domain": "cdn7.example.test"
+    }
+   ],
+   "externalStyles": [
+    {
+     "url": "https://cdn.example.test/site.css",
+     "type": "stylesheet",
+     "hasIntegrity": false,
+     "integrityValue": null,
+     "hasCrossorigin": false,
+     "isCdn": false,
+     "domain": "cdn.example.test"
+    }
+   ],
+   "cdnResources": [],
+   "protectedScripts": 0,
+   "protectedStyles": 0,
+   "unprotectedScripts": 8,
+   "unprotectedStyles": 1,
+   "quality": "missing",
+   "issues": [
+    {
+     "befundId": "sri-ohne-cdn-zuordnung",
+     "issue": "9 externe Ressourcen ohne bekannte CDN-Zuordnung (SRI-Metadaten wurden geprüft; der Anbieter ist nicht in der CDN-Liste)",
+     "severity": "medium"
+    },
+    {
+     "befundId": "html-einbindung-unverschluesselt",
+     "issue": "Die Seite bindet Dateien unverschlüsselt über http:// ein. Browser sperren solche Skripte, Stile und Rahmen auf verschlüsselten Seiten. Anzahl: 1. Fundstelle (Zeile im Seitentext): http://embed.example.test/frame (1). Stellen Sie die Adresse auf https:// um, sofern sie über HTTPS antwortet.",
+     "severity": "medium"
+    }
+   ],
+   "score": 0,
+   "maxScore": 0
+  },
+  "crossOrigin": {
+   "coop": {
+    "isPresent": false,
+    "value": null,
+    "isSecure": false,
+    "recommendation": "Brauchen Sie getrennte Fenster? Testen Sie „Cross-Origin-Opener-Policy: same-origin“ vorab mit Login, Zahlung und Popup-Rückkehr. Bei Fehlern zurückwechseln. Prüfen Sie dann same-origin-allow-popups. Das isoliert die Seite nur teilweise."
+   },
+   "coep": {
+    "isPresent": false,
+    "value": null,
+    "isSecure": false,
+    "recommendation": "Brauchen Sie Browserisolierung? Testen Sie „Cross-Origin-Embedder-Policy: require-corp“ vorab. Fremde Dateien brauchen eine Freigabe (CORS oder CORP). Prüfen Sie Bilder und Skripte im Browser. Bei Fehlern zurückwechseln."
+   },
+   "corp": {
+    "isPresent": false,
+    "value": null,
+    "isSecure": false,
+    "recommendation": "Setzen Sie Cross-Origin-Resource-Policy: same-origin oder same-site"
+   },
+   "hasIsolationHeaderConfiguration": false,
+   "isCrossOriginIsolated": false,
+   "quality": "missing",
+   "score": 5,
+   "maxScore": 15
+  },
+  "deprecated": {
+   "found": [
+    {
+     "header": "X-XSS-Protection",
+     "value": "1; mode=block",
+     "reason": "Dieser Header ist seit 2019 veraltet und wurde aus allen modernen Browsern entfernt. Der XSS-Auditor konnte selbst Sicherheitslücken verursachen (XSS-Auditor-Bypass). Moderne Browser ignorieren diesen Header komplett.",
+     "recommendation": "Entfernen Sie diesen Header. Verwenden Sie stattdessen eine starke Content-Security-Policy.",
+     "penalty": 2,
+     "details": "Aktiviert den veralteten XSS-Auditor im Blockier-Modus — dieses Blockierverhalten war als Cross-Site-Orakel (XS-Leaks) missbrauchbar. CSP ist der bessere Schutz."
+    },
+    {
+     "header": "Expect-CT",
+     "value": "max-age=0",
+     "reason": "Seit Chrome 107 (Oktober 2022) ist dieser Header deprecated. Certificate Transparency ist jetzt für alle öffentlich vertrauenswürdigen Zertifikate Pflicht — der Header hat keine Wirkung mehr.",
+     "recommendation": "Entfernen Sie diesen Header — er hat keine Funktion mehr.",
+     "penalty": 0,
+     "details": "max-age: 0 Tage — veraltet; Browser wenden ihre eigene CT-Richtlinie an"
+    },
+    {
+     "header": "Public-Key-Pins",
+     "value": "pin-sha256=\"synthetic\"; max-age=1",
+     "reason": "HPKP wurde 2017 aus Sicherheitsgründen deprecated. Das Risiko, sich selbst auszusperren, war zu hoch. Alle Browser haben den Support entfernt.",
+     "recommendation": "Entfernen Sie diesen Header sofort. Er kann Probleme verursachen.",
+     "penalty": 3,
+     "details": "max-age: 0 Tage, 1 Pin(s) definiert — HPKP wurde aus allen Browsern entfernt"
+    }
+   ],
+   "totalPenalty": 5,
+   "hasDeprecated": true
+  },
+  "negative": {
+   "found": [
+    {
+     "header": "X-Powered-By",
+     "value": "PHP/7.4.3",
+     "severity": "high",
+     "actualPenalty": 8,
+     "details": "PHP Version 7.4.3 erkannt — Angreifer können gezielt nach Schwachstellen suchen",
+     "recommendation": "Entfernen Sie den X-Powered-By Header komplett (PHP-Konfiguration)"
+    },
+    {
+     "header": "Server",
+     "value": "Apache/2.4.29 (Ubuntu) OpenSSL/1.1.1",
+     "severity": "high",
+     "actualPenalty": 5,
+     "details": "Apache 2.4.29 — Versionshinweis erleichtert die Suche nach bekannten Problemen; Patchstand und Ausnutzbarkeit sind nicht geprüft",
+     "recommendation": "Version mit ServerTokens Prod begrenzen und Patchstand intern prüfen."
+    },
+    {
+     "header": "X-AspNet-Version",
+     "value": "4.0.30319",
+     "severity": "medium",
+     "actualPenalty": 3,
+     "details": "Verrät exakte Version: 4.0.30319",
+     "recommendation": "Wenn klassisches ASP.NET X-AspNet-Version setzt, sichern Sie die web.config. Setzen Sie im vorhandenen Element system.web/httpRuntime das Attribut enableVersionHeader=\"false\". Prüfen Sie die Seite und den öffentlichen Header. Bei Fehlern stellen Sie die Sicherung wieder her."
+    },
+    {
+     "header": "X-Generator",
+     "value": "Drupal 8",
+     "severity": "low",
+     "actualPenalty": 2,
+     "details": "Generator: Drupal 8",
+     "recommendation": "Entfernen Sie diesen Header oder anonymisieren Sie ihn"
+    }
+   ],
+   "totalPenalty": 18,
+   "hasNegative": true
+  },
+  "rawHeaders": {
+   "content-type": "text/html; charset=utf-8",
+   "server": "Apache/2.4.29 (Ubuntu) OpenSSL/1.1.1",
+   "x-powered-by": "PHP/7.4.3",
+   "x-aspnet-version": "4.0.30319",
+   "x-generator": "Drupal 8",
+   "x-xss-protection": "1; mode=block",
+   "expect-ct": "max-age=0",
+   "public-key-pins": "pin-sha256=\"synthetic\"; max-age=1",
+   "access-control-allow-origin": "*",
+   "content-security-policy": "default-src * data: blob:; script-src * 'unsafe-inline' 'unsafe-eval' data: blob: http:; style-src 'unsafe-inline' *; report-uri https://reports.example.test/csp?sentry_key=synthetic-report-key",
+   "strict-transport-security": "max-age=300; preload",
+   "referrer-policy": "unsafe-url",
+   "x-content-type-options": "nosniff",
+   "x-frame-options": "ALLOW-FROM https://partner.example.test",
+   "cache-control": "public, max-age=86400"
+  },
+  "httpVersion": "1.1",
+  "statusCode": 200,
+  "measurementScope": {
+   "version": "web-scope-1",
+   "requestedHost": "web5.portalfixture.test",
+   "finalHost": "web5.portalfixture.test",
+   "sameHost": true,
+   "requestedOrigin": "https://web5.portalfixture.test",
+   "finalOrigin": "https://web5.portalfixture.test",
+   "sameOrigin": true,
+   "pathChanged": false,
+   "families": {
+    "redirect": {
+     "source": "request-chain",
+     "requestedOrigin": "https://web5.portalfixture.test",
+     "finalOrigin": "https://web5.portalfixture.test"
+    },
+    "finalResponse": {
+     "source": "final-response",
+     "host": "web5.portalfixture.test",
+     "origin": "https://web5.portalfixture.test",
+     "families": [
+      "headers",
+      "cookies",
+      "csp",
+      "hsts",
+      "tls",
+      "content"
+     ],
+     "method": "GET",
+     "statusCode": 200,
+     "mediaType": "text/html",
+     "measuredAt": "2026-12-21T15:48:34.855Z"
+    },
+    "requestedHost": {
+     "source": "requested-host",
+     "host": "web5.portalfixture.test",
+     "families": [
+      "dns",
+      "security-txt"
+     ]
+    }
+   }
+  },
+  "measurementOrigin": {
+   "route": "primary"
+  },
+  "supplementaryMeasurements": {
+   "version": "web-supplementary-1",
+   "securityTxt": "complete",
+   "dns": "complete"
+  },
+  "waf": {
+   "detected": false,
+   "provider": null,
+   "confidence": "low",
+   "indicators": [],
+   "hasWaf": false,
+   "wafVerified": false,
+   "hasCdn": false,
+   "securityImplications": []
+  },
+  "dns": {
+   "caa": {
+    "hasRecords": true,
+    "records": [
+     {
+      "flags": 0,
+      "tag": "issue",
+      "value": "ca.example.test"
+     }
+    ],
+    "hasIssuerRestriction": true,
+    "hasNonWildcardPolicy": true,
+    "allowedIssuers": [
+     "ca.example.test"
+    ],
+    "wildcardIssuers": [
+     "ca.example.test"
+    ],
+    "hasWildcardPolicy": false,
+    "hasIodefReporting": false,
+    "policySyntaxValid": true,
+    "unknownCriticalTags": [],
+    "authorizationStatus": "not_evaluated",
+    "quality": "good",
+    "score": 2,
+    "maxScore": 3,
+    "issues": [
+     {
+      "befundId": "caa-kein-issuewild",
+      "issue": "Wildcard-Ausstellung folgt der issue-Policy (kein separater issuewild-Record vorhanden)",
+      "severity": "info"
+     },
+     {
+      "befundId": "caa-kein-iodef",
+      "issue": "Kein iodef-Record für Fehlerberichte",
+      "severity": "info"
+     }
+    ]
+   },
+   "dnssec": {
+    "validationTrustChecked": true,
+    "enabled": false,
+    "validated": false,
+    "hasDs": false,
+    "hasDnskey": false,
+    "quality": "missing",
+    "score": 0,
+    "maxScore": 2,
+    "issues": [
+     {
+      "befundId": "dnssec-nicht-aktiviert",
+      "issue": "DNSSEC ist nicht aktiviert",
+      "severity": "low"
+     }
+    ],
+    "_queryFailed": false
+   }
+  },
+  "ssl": {
+   "success": true,
+   "valid": true,
+   "authorized": true,
+   "authorizationError": null,
+   "validFrom": "2026-12-21T15:28:09.336Z",
+   "validTo": "2027-12-21T15:28:09.336Z",
+   "daysUntilExpiry": 364,
+   "measuredAt": "2026-12-21T15:48:34.855Z",
+   "remainingValiditySeconds": 31534774.481,
+   "validityPeriodAssessment": {
+    "status": "not_determined",
+    "dateBasis": "notBefore",
+    "referenceMaxDays": 200,
+    "exceedsReference": true
+   },
+   "totalValidityDays": 365,
+   "isExpired": false,
+   "isNotYetValid": false,
+   "isShortLived": false,
+   "subject": {
+    "commonName": "portalfixture.test",
+    "organization": null,
+    "country": null
+   },
+   "issuer": {
+    "commonName": "portalfixture.test",
+    "organization": null,
+    "country": null
+   },
+   "issuerType": "unknown",
+   "subjectAltNames": [
+    "portalfixture.test",
+    "*.portalfixture.test",
+    "www.web.portalfixture.test",
+    "mx.mail.portalfixture.test",
+    "mta-sts.mail.portalfixture.test"
+   ],
+   "serialNumber": "33E4C4B92994859A2F777B03169AA86A26FE9AD7",
+   "fingerprint256": "7E:2C:74:09:D5:9D:C0:49:D2:23:00:FB:3D:BB:AD:54:DE:35:5B:B8:F7:6B:C8:EB:BA:84:EA:C1:62:82:F1:BB",
+   "keyAlgorithm": "RSA",
+   "keyBits": 2048,
+   "keyCurve": null,
+   "protocol": "TLSv1.3",
+   "legacyTLSSupported": true,
+   "legacyTLSProbeStatus": "supported",
+   "cipher": {
+    "name": "TLS_AES_256_GCM_SHA384",
+    "standardName": "TLS_AES_256_GCM_SHA384",
+    "version": "TLSv1.3",
+    "bits": null
+   },
+   "chainLength": 1,
+   "chainComplete": true,
+   "trustPathStatus": "trusted",
+   "warnings": [
+    {
+     "severity": "info",
+     "code": "CERT_VALIDITY_REFERENCE_EXCEEDED",
+     "message": "Gesamtlaufzeit (365 Tage) über dem CA/B-Vergleichswert von 200 Tagen für eine Ausstellung ab dem Gültigkeitsbeginn. Ausstellungstag und öffentliche PKI nicht bestätigt; kein nachgewiesener CA/B-Verstoß.",
+     "message_en": "Total validity (365 days) exceeds the 200-day CA/B reference for issuance from the notBefore date. Issuance date and public-PKI scope are unconfirmed; this is not a proven CA/B violation."
+    }
+   ],
+   "score": {
+    "score": 10,
+    "maxScore": 10,
+    "details": [
+     {
+      "item": "Gültiges Zertifikat",
+      "points": 5
+     },
+     {
+      "item": "Vertrauenswürdige Zertifikatskette",
+      "points": 2
+     },
+     {
+      "item": "TLS 1.3",
+      "points": 2
+     },
+     {
+      "item": "Gesunde Restlaufzeit",
+      "points": 1
+     }
+    ]
+   },
+   "certificateTransparency": {
+    "success": true,
+    "hasEmbeddedSCTs": false,
+    "sctCount": 0,
+    "scts": [],
+    "deliveryMethod": "embedded",
+    "requiredSctCount": 3,
+    "hasMultipleOperators": false,
+    "complianceStatus": "indeterminate",
+    "isCompliant": false,
+    "observedStructureMeetsPolicy": false
+   },
+   "analyzedHost": "web.portalfixture.test",
+   "hostChangedViaRedirect": false,
+   "legacyTLSProbeReason": "handshake_completed"
+  },
+  "cacheControl": {
+   "isPresent": true,
+   "rawValue": "public, max-age=86400",
+   "hasNoStore": false,
+   "hasNoCache": false,
+   "hasPrivate": false,
+   "hasPublic": true,
+   "hasMustRevalidate": false,
+   "hasMaxAge": true,
+   "maxAgeValue": 86400,
+   "hasPragmaNoCache": false,
+   "quality": "context_required",
+   "contentSensitivity": "not_determined",
+   "score": 8,
+   "maxScore": 8,
+   "bonusPoints": 0,
+   "issues": [
+    {
+     "befundId": "cache-public-ohne-schutz",
+     "issue": "Cache-Control erlaubt gemeinsames Caching. Für öffentliche Inhalte kann das beabsichtigt sein. Nur wenn diese Antwort sensible oder nutzerspezifische Daten enthält, ist die Cache-Freigabe zu korrigieren; dies wurde nicht festgestellt.",
+     "severity": "info",
+     "deduction": 0
+    },
+    {
+     "befundId": "cache-ohne-no-store-oder-no-cache",
+     "issue": "In dieser Antwort fehlen no-store und no-cache in ihrer allgemeinen Form. Öffentliche Inhalte dürfen häufig gespeichert werden. Regelkonforme HTTP-Caches dürfen die Antwort mit no-store nicht speichern. Mit no-cache müssen sie die Antwort vor der Wiederverwendung bestätigen lassen.",
+     "severity": "info",
+     "deduction": 0
+    }
+   ],
+   "bonuses": [],
+   "severity": "info",
+   "recommendation": "Den Inhalts- und Anwendungskontext prüfen: Öffentliche Antworten dürfen gezielt gecacht werden; sensible Antworten benötigen passende Speicherbegrenzungen. Dieser Scan hat den Kontext nicht festgestellt.",
+   "cdnInfo": {
+    "detected": false,
+    "provider": null,
+    "cacheStatus": null,
+    "edgeCached": false,
+    "cdnHeaders": {}
+   }
+  },
+  "securityTxt": {
+   "searched": true,
+   "found": true,
+   "url": "https://web5.portalfixture.test/.well-known/security.txt",
+   "hasContact": true,
+   "hasExpires": true,
+   "requiredFieldsValid": false,
+   "hasEncryption": false,
+   "hasPreferredLanguages": false,
+   "hasCanonical": false,
+   "hasPolicy": false,
+   "hasAcknowledgments": false,
+   "hasHiring": false,
+   "contacts": [
+    "***@portalfixture.test",
+    "mailto:***@portalfixture.test"
+   ],
+   "expires": "2020-01-01T00:00:00.000Z",
+   "isExpired": true,
+   "encryption": null,
+   "preferredLanguages": [],
+   "canonical": null,
+   "policy": null,
+   "acknowledgments": null,
+   "hiring": null,
+   "quality": "partial",
+   "issues": [
+    {
+     "befundId": "security-txt-contact-ungueltig",
+     "issue": "Mindestens ein Contact-Wert ist keine gültige Kontakt-URI; Webkontakte müssen HTTPS verwenden. Die Erreichbarkeit wurde nicht geprüft.",
+     "severity": "warning"
+    },
+    {
+     "befundId": "security-txt-abgelaufen",
+     "issue": "security.txt ist abgelaufen",
+     "severity": "warning"
+    }
+   ],
+   "hints": [],
+   "isClearsigned": false,
+   "signatureStructure": "unsigned",
+   "bonusPoints": 0,
+   "bonuses": []
+  },
+  "clearSiteData": {
+   "isPresent": false,
+   "rawValue": null,
+   "hasCache": false,
+   "hasCookies": false,
+   "hasStorage": false,
+   "hasWildcard": false,
+   "hasExecutionContexts": false,
+   "quality": "not_verifiable",
+   "directiveCount": 0,
+   "isStatelessWebsite": false,
+   "bonusPoints": 0,
+   "bonuses": [],
+   "recommendation": "Clear-Site-Data wurde auf dieser URL nicht beobachtet. Das ist für viele Antworten normal. Prüfen Sie bei vorhandenen Sitzungen den Logout und die gewünschte Datenbereinigung im Browser; ein pauschales Löschen aller Cookies und Speicher ist nicht für jede Anwendung geeignet."
+  },
+  "stackDetected": {
+   "webServer": {
+    "name": "Apache",
+    "confidence": "medium",
+    "indicators": [
+     {
+      "type": "header",
+      "name": "server",
+      "value": "Apache/2.4.29 (Ubuntu) OpenSSL/1.1.1",
+      "description": "Apache server header"
+     }
+    ]
+   },
+   "cms": {
+    "name": "Drupal",
+    "confidence": "high",
+    "indicators": [
+     {
+      "type": "header",
+      "name": "x-generator",
+      "value": "Drupal 8",
+      "description": "x-generator generator signal"
+     }
+    ]
+   },
+   "framework": {
+    "name": "ASP.NET",
+    "confidence": "high",
+    "indicators": [
+     {
+      "type": "header",
+      "name": "x-aspnet-version",
+      "value": "4.0.30319",
+      "description": "ASP.NET version header"
+     }
+    ]
+   },
+   "hosting": null,
+   "configApproach": "htaccess",
+   "additionalTech": [
+    {
+     "name": "PHP",
+     "kind": "header"
+    }
+   ],
+   "detectedAt": "2026-12-21T15:48:34.855Z",
+   "htmlAnalyzed": true,
+   "detectionFailed": false
+  },
+  "insecureReferences": {
+   "complete": true,
+   "checkedForms": 1,
+   "checkedEmbeds": 10,
+   "insecureForms": 0,
+   "insecureEmbeds": 1,
+   "forms": [],
+   "embeds": [
+    {
+     "element": "iframe",
+     "url": "http://embed.example.test/frame",
+     "line": 1
+    }
+   ]
+  },
+  "scanReliability": "normal"
+ }
+}

@@ -8,18 +8,18 @@
   "measuredAt": "2026-12-07T09:00:00.000Z",
   "sourceExpiresAt": "2026-12-14T09:00:00.000Z",
   "provenance": "fresh",
-  "digest": "13072981ccce115ca39b0a7b30f22f639c68b913a16f84683dd696083f9f4e16",
-  "gatewayDigest": "e08ce6bd740a1048c6519bb6df0818575ad2e0a8bb1ac17dc8d651980455c5c1",
+  "digest": "35dc29e9797b0efae9e024b3f8d9e1006b5bdc3ff144df7d349a6adc5bee6c72",
+  "gatewayDigest": "9ad8537cd6a7265459714fa81aec892044a8009f362d44db66fc74fa71a348eb",
   "versions": {
    "publicSource": "4b9dd5605c308ba496656625c133be78eab86a5f",
    "model": "1.10",
-   "catalog": "1.10"
+   "catalog": "1.12"
   }
  },
  "result": {
   "domain": "fixture.test",
-  "catalogVersion": "1.10",
-  "interpretationVersion": "1.9",
+  "catalogVersion": "1.12",
+  "interpretationVersion": "1.10",
   "scoringVersion": "1.8",
   "dnsMeasurementVersion": "1.0",
   "scanTime": "2026-12-07T09:00:00.000Z",
@@ -328,6 +328,20 @@
       },
       {
        "selector": "brevo",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "brevo1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "brevo2",
        "source": "discovery",
        "response": "nxdomain",
        "keyFound": false,
@@ -824,7 +838,7 @@
        "recordCount": 0
       }
      ],
-     "selectorsQueried": 93,
+     "selectorsQueried": 95,
      "customSelectorsProvided": [],
      "customSelectorsMissed": []
     },
@@ -971,6 +985,7 @@
      ],
      "tlsRptTargets": {
       "ruaFieldCount": 1,
+      "invalidAssignment": false,
       "targets": [
        "mailto:tlsrpt@fixture.test"
       ],
@@ -1405,7 +1420,7 @@
      "inheritedPolicyChecked": false
     },
     "description": "Am abgefragten Namen wurde kein CAA-Record gefunden. Eine geerbte CAA-Policy an übergeordneten Namen wurde nicht vollständig ermittelt; uneingeschränkte Ausstellung ist deshalb nicht bewiesen. CAA beschränkt gegebenenfalls die Zertifikatsausstellung, nicht den Nachrichtenversand.",
-    "recommendation": "Ermitteln Sie zuerst die anwendbare Policy einschließlich übergeordneter Namen. Planen Sie eine optionale Einschränkung der Zertifikatsausstellung erst anhand der tatsächlich benötigten Zertifikatsanbieter."
+    "recommendation": "Ermitteln Sie zuerst übergeordnete Regeln und alle nötigen Aussteller, auch für Wildcard-Zertifikate (mehrere Unterdomains). Eine Beschränkung ist freiwillig. Stimmen Sie die Freigaben (issue, issuewild) mit den Anbietern ab. Testen Sie jede Erneuerung. Bei Fehlern stellen Sie die bisherigen Regeln wieder her."
    },
    {
     "name": "DKIM-Ed25519",
@@ -1543,6 +1558,7 @@
   "mxProvider": "Self-Hosted",
   "mxCategory": "Eigener Mailserver",
   "mxIsSEG": false,
+  "dnsUnanswered": 0,
   "scanReliability": "normal"
  }
 }

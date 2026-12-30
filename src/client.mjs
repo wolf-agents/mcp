@@ -1,6 +1,10 @@
-import { WolfError, publicError } from './errors.mjs';
+import { WolfError, publicError, scanStartRefusal } from './errors.mjs';
 import { sha256, saveOriginal, safeName } from './files.mjs';
 import { normalizeIdentityTarget } from './target.mjs';
+import { nodeMessage, supportsNode } from './config.mjs';
+
+// Both public imports (the client and ./ci) enter here, even without a CLI.
+if (!supportsNode()) throw Object.assign(new WolfError('unsupported_node'), { message: nodeMessage() });
 
 export { configuration } from './config.mjs';
 export { WolfError, publicError } from './errors.mjs';
@@ -11,6 +15,40 @@ export function requireKey(key) {
   return key;
 }
 const temporaryStatuses = new Set([408, 429, 500, 502, 503, 504]);
+const jobStates = new Set(['reserved', 'recovery_held', 'complete', 'released']);
+export const MAX_SCAN_WAIT_MS = 65 * 60_000;
+
+function portalMillis(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?Z$/.test(value)) return null;
+  const time = Date.parse(value);
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 19) === value.slice(0, 19) ? time : null;
+}
+
+// One schedule for the waiting client and for callers resuming after it stops.
+// The portal's retry_at is the worker's earliest attempt, never an ETA.
+export function scanProgress(job) {
+  // Keep the accepted start deadline verbatim, independent of the client's budget.
+  const deadline = { start_by: portalMillis(job.start_by) === null ? null : job.start_by };
+  if (job.state === 'recovery_held') return { ...deadline, poll_after_seconds: 60 };
+  if (job.state !== 'reserved') return deadline;
+  const legacy = { ...deadline, poll_after_seconds: 5 };
+  const state = job.queue_state, position = job.queue_position, retry = job.retry_at;
+  if (state === 'running') return { ...legacy, queue_state: state, queue_position: null, retry_at: null };
+  if (!['waiting', 'retrying'].includes(state) || !Number.isSafeInteger(position) || position < 1 || position > 20) return legacy;
+  let seconds = 15;
+  if (state === 'retrying') {
+    const time = portalMillis(retry);
+    if (time === null) return legacy;
+    // Date truncates the portal's microseconds. Never round a wait down.
+    const fraction = /\.\d{3}(\d+)Z$/.exec(retry);
+    seconds = Math.max(seconds, Math.ceil((time + (Number(fraction?.[1]) > 0 ? 1 : 0) - Date.now()) / 1000));
+  }
+  // Only the portal knows the load. An estimate must never drive polling.
+  const minutes = job.estimated_wait_minutes;
+  return { ...deadline, queue_state: state, queue_position: position, retry_at: state === 'retrying' ? retry : null,
+    ...(Number.isInteger(minutes) && minutes >= 1 && minutes <= 60 ? { estimated_wait_minutes: minutes } : {}),
+    poll_after_seconds: seconds };
+}
 // Server states that reject a request for good although their HTTP status is
 // otherwise retried. `report_acceptance_closed`: report redemption is switched
 // off on the platform. The server checks this before accepting anything, so
@@ -75,6 +113,7 @@ export class WolfClient {
     // Snapshot once: profile/fact objects may change while a request is in
     // flight, but retrying the same logical mutation must send identical bytes.
     const encodedBody = body === undefined ? undefined : JSON.stringify(body);
+    const scanRead = method === 'GET' && path.startsWith('/api/jobs/');
     let lastError;
     for (let attempt = 0; attempt <= this.maxRetries; attempt++) {
       if (signal?.aborted) throw new WolfError('client_cancelled', { temporary: true, uncertain: method === 'POST' });
@@ -112,13 +151,21 @@ export class WolfClient {
         const previouslyUnclear = lastError?.uncertain;
         const reason = signal?.aborted ? 'client_cancelled' : timeout.aborted ? 'client_timeout' : 'transport_unavailable';
         lastError = error instanceof WolfError ? error : new WolfError(reason, { temporary: true, uncertain: method === 'POST' });
+        if (method === 'POST' && path === '/api/jobs' && scanStartRefusal(lastError)) {
+          // A customer who received a refusal chooses whether to resubmit.
+          // The refusal cannot clarify an earlier lost response.
+          lastError.uncertain = Boolean(previouslyUnclear);
+          throw lastError;
+        }
         // A successful/unclear response that cannot be interpreted does not
         // prove rejection. Preserve the original key even for a local parse,
         // size or integrity failure after POST.
         if (method === 'POST' && !definitiveCodes.has(lastError.code)
-            && (previouslyUnclear || !lastError.status || lastError.status >= 500 || lastError.status < 400)) lastError.uncertain = true;
-        if (!lastError.temporary || attempt === this.maxRetries) throw lastError;
-        const delay = lastError.retryAfter === undefined ? Math.min(500 * 2 ** attempt, 4_000) : lastError.retryAfter * 1000;
+            && (previouslyUnclear || !lastError.status || lastError.status >= 500 || lastError.status < 400
+              || (path === '/api/jobs' && lastError.status === 408))) lastError.uncertain = true;
+        if (!lastError.temporary || attempt === this.maxRetries || (scanRead && lastError.status === 429)) throw lastError;
+        const backoff = (scanRead ? 5_000 : 500) * 2 ** attempt;
+        const delay = lastError.retryAfter === undefined ? backoff : Math.max(scanRead ? backoff : 0, lastError.retryAfter * 1000);
         if (Date.now() + delay >= deadline) throw lastError;
         await pause(delay, signal, lastError.uncertain);
       }
@@ -132,13 +179,13 @@ export class WolfClient {
     // Of an e-mail address only the domain is sent; the platform would remove the rest as well.
     if (kind === 'email') target = normalizeIdentityTarget(kind, target);
     const job = await this.request('/api/jobs', { ...options, method: 'POST', key: request_key, body: { kind, target, fresh, ...(dkim_selectors ? { dkim_selectors } : {}) } });
-    if (!UUID.test(job.id ?? '') || !['reserved', 'recovery_held', 'complete', 'released'].includes(job.state))
+    if (typeof job.id !== 'string' || !UUID.test(job.id) || !jobStates.has(job.state))
       throw new WolfError('response_contract_invalid', { uncertain: true });
     return job;
   }
   async getJob(id, options) {
     const job = await this.request(`/api/jobs/${requireId(id)}`, options);
-    if (job.id !== id.toLowerCase()) throw new WolfError('response_contract_invalid');
+    if (job.id !== id.toLowerCase() || !jobStates.has(job.state)) throw new WolfError('response_contract_invalid');
     return job;
   }
   usage(options) { return this.request('/api/usage', options); }
@@ -179,23 +226,30 @@ export class WolfClient {
   async waitFor(type, initial, { deadline = Date.now() + this.budgetMs, signal } = {}) {
     // A replay or cache hit may already be terminal. The start response
     // contains neither the result nor the reason for a released reservation.
-    if (type === 'scan' && ((initial.state === 'complete' && !Object.hasOwn(initial, 'result'))
-        || (initial.state === 'released' && !Object.hasOwn(initial, 'error_code'))))
-      return { outcome: 'finished', value: await this.getJob(initial.id, { deadline, signal }) };
     let value = initial;
-    for (let polls = 0; polls < 60; polls++) {
-      const open = type === 'scan' ? ['reserved', 'recovery_held'].includes(value.state) : !['ready', 'failed', 'revoked'].includes(value.state);
+    const scan = type === 'scan';
+    if (scan) deadline = Math.min(deadline, Date.now() + MAX_SCAN_WAIT_MS);
+    const read = () => scan
+      ? this.getJob(value.id, { deadline: Math.min(deadline, Date.now() + this.budgetMs), signal })
+      : this.getReport(value.id, { deadline, signal });
+    if (scan && ((initial.state === 'complete' && !Object.hasOwn(initial, 'result'))
+        || (initial.state === 'released' && !Object.hasOwn(initial, 'error_code'))))
+      value = await read();
+    // Keep an independent ceiling even if the system clock moves backwards.
+    const maxPolls = scan ? MAX_SCAN_WAIT_MS / 5_000 : 60;
+    for (let polls = 0; ; polls++) {
+      const open = scan ? ['reserved', 'recovery_held'].includes(value.state) : !['ready', 'failed', 'revoked'].includes(value.state);
       if (!open) return { outcome: 'finished', value };
-      if (Date.now() + 2_000 >= deadline) return { outcome: 'open', value };
+      const delay = scan ? scanProgress(value).poll_after_seconds * 1000 : 2_000;
+      if (polls === maxPolls || Date.now() + delay >= deadline) return { outcome: 'open', value };
       try {
-        await pause(2_000, signal);
-        value = await (type === 'scan' ? this.getJob(value.id, { deadline, signal }) : this.getReport(value.id, { deadline, signal }));
+        await pause(delay, signal);
+        value = await read();
       } catch (error) {
         if (!(error instanceof WolfError) || !error.temporary) throw error;
         return { outcome: 'open', value, error: publicError(error) };
       }
     }
-    return { outcome: 'open', value };
   }
   async saveRawJob(id, filename, options) {
     const job = await this.getJob(id, options), result = job.result;
@@ -215,9 +269,10 @@ export class WolfClient {
       metadata = report.contract; endpoint = `/api/reports/${report_id}/contract`;
     } else {
       if (!safeName(filename)) throw new WolfError('download_filename_invalid');
-      const files = variant_id ? report.variants?.find(value => value.id === requireId(variant_id))?.files : report.files;
+      const variant = variant_id ? requireId(variant_id).toLowerCase() : undefined;
+      const files = variant ? report.variants?.find(value => value.id === variant)?.files : report.files;
       metadata = files?.find(value => value.name === filename);
-      endpoint = `/api/reports/${report_id}/${variant_id ? `variants/${variant_id}/` : ''}files/${encodeURIComponent(filename)}`;
+      endpoint = `/api/reports/${report_id}/${variant ? `variants/${variant}/` : ''}files/${encodeURIComponent(filename)}`;
     }
     if (!metadata || !Number.isSafeInteger(metadata.bytes) || metadata.bytes < 0 || metadata.bytes > 64 * 1024 * 1024
         || !/^[a-f0-9]{64}$/u.test(metadata.sha256 ?? '')) throw new WolfError('original_unavailable');

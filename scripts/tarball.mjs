@@ -100,8 +100,8 @@ const allowedEmails = new Set(['security@wolf-agents.com', 'info@wolf-agents.com
 // RFC 2606/6761 reserved names are synthetic by definition.
 const reservedDomain = /(?:\.(?:test|example|invalid|localhost)|(?:^|\.)example\.(?:com|net|org))$/iu;
 // Public links are deliberate: a new host must be added here consciously.
-const allowedHosts = new Set(['wolf-agents.com', 'app.wolf-agents.com', 'registry.npmjs.org', 'docs.npmjs.com', 'github.com', 'docs.github.com', 'docs.gitlab.com',
-  'agentskills.io', 'modelcontextprotocol.io', 'ts.sdk.modelcontextprotocol.io', 'www.apache.org', 'opensource.org', 'localhost', '127.0.0.1', '[::1]']);
+const allowedHosts = new Set(['wolf-agents.com', 'app.wolf-agents.com', 'registry.npmjs.org', 'docs.npmjs.com', 'nodejs.org', 'github.com', 'docs.github.com', 'docs.gitlab.com',
+  'agentskills.io', 'docs.mistral.ai', 'modelcontextprotocol.io', 'ts.sdk.modelcontextprotocol.io', 'www.apache.org', 'opensource.org', 'localhost', '127.0.0.1', '[::1]']);
 const hostOf = authority => {
   const host = authority.slice(authority.lastIndexOf('@') + 1);
   return (host.startsWith('[') ? host.slice(0, host.indexOf(']') + 1) : host.split(/[:/?#]/u)[0]).replace(/\.$/u, '').toLowerCase();
@@ -115,6 +115,8 @@ export function sensitiveFindings(entries, { extraPatterns = [], checkNames = tr
     const text = entry.data.toString('utf8');
     for (const [rule, pattern] of [...sensitive, ...extraPatterns]) if (pattern.test(text)) findings.push({ path: entry.path, rule });
     for (const [, authority] of text.matchAll(/\bhttps?:\/\/([^\s/"'`)<>\]]+\]?)/gu)) {
+      // "… starting with http://." ends a sentence and names no host.
+      if (authority === '.') continue;
       const host = hostOf(authority);
       if (!allowedHosts.has(host) && !reservedDomain.test(host)) findings.push({ path: entry.path, rule: 'url_host', value: host });
     }

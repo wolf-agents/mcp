@@ -8,15 +8,15 @@
   "measuredAt": "2026-12-21T15:48:34.855Z",
   "sourceExpiresAt": "2026-12-28T15:48:34.855Z",
   "provenance": "fresh",
-  "digest": "b5c3c515fea44d0b4b32d7fa5dd8507061959eb0c7134770063fb996a8909bcf",
+  "digest": "9e84b58019b577c95ca157b7dd19df065ddd71d8f856b85e6ae9ee06452cad07",
   "versions": {
    "publicSource": "4b9dd5605c308ba496656625c133be78eab86a5f",
    "model": "1.4",
-   "catalog": "1.11"
+   "catalog": "1.15"
   }
  },
  "result": {
-  "catalogVersion": "1.11",
+  "catalogVersion": "1.15",
   "domain": "web4.portalfixture.test",
   "url": "https://web4.portalfixture.test/",
   "scanTime": "2026-12-21T15:48:34.855Z",
@@ -54,7 +54,7 @@
     },
     {
      "key": "sri_self_hosted",
-     "label": "Keine externen Abhängigkeiten",
+     "label": "Keine direkt eingebundenen fremden Skripte oder Stylesheets erkannt (ohne später nachgeladene Dateien)",
      "points": 3
     },
     {
@@ -79,7 +79,7 @@
     },
     {
      "key": "cache_excellent",
-     "label": "Cache-Control: OWASP-konforme Konfiguration (no-store)",
+     "label": "Speicherung mit no-store untersagt",
      "points": 1
     },
     {
@@ -200,7 +200,7 @@
     "color": "#f59e0b",
     "title_de": "Cross-Origin Isolation (COOP)",
     "description_de": "Eine ausdrückliche COOP-Richtlinie wurde nicht beobachtet. Sie ist zusätzlicher Schutz für Fensterbeziehungen und für bestimmte isolierte Browserfunktionen relevant. Ihr Fehlen allein beweist keinen Seitenkanalangriff.",
-    "recommendation": "Prüfen Sie COOP: same-origin, wenn Fensterbeziehungen getrennt werden sollen. Testen Sie SSO, Zahlungen und Popups vor der Aktivierung; same-origin-allow-popups kann benötigte Integrationen erhalten, stellt aber keine Cross-Origin-Isolation her.",
+    "recommendation": "Brauchen Sie getrennte Fenster? Testen Sie „Cross-Origin-Opener-Policy: same-origin“ vorab mit Login, Zahlung und Popup-Rückkehr. Bei Fehlern zurückwechseln. Prüfen Sie dann same-origin-allow-popups. Das isoliert die Seite nur teilweise.",
     "score": 0,
     "maxScore": 5,
     "isNegative": false,
@@ -215,7 +215,7 @@
     "color": "#f59e0b",
     "title_de": "Cross-Origin Embedder (COEP)",
     "description_de": "COEP ist eine optionale Voraussetzung für Cross-Origin-Isolation. Sein Fehlen beweist keine ausnutzbare Sicherheitslücke. Eine Aktivierung kann vorhandene Drittanbieterressourcen blockieren.",
-    "recommendation": "Setzen Sie COEP nur nach Prüfung des Isolationsbedarfs und aller Einbindungen: require-corp verlangt passende CORS-/CORP-Freigaben; credentialless lässt bestimmte Abrufe ohne Zugangsdaten zu. Prüfen Sie das Ergebnis im Browser zusammen mit COOP.",
+    "recommendation": "Brauchen Sie Browserisolierung? Testen Sie „Cross-Origin-Embedder-Policy: require-corp“ vorab. Fremde Dateien brauchen eine Freigabe (CORS oder CORP). Prüfen Sie Bilder und Skripte im Browser. Bei Fehlern zurückwechseln.",
     "score": 0,
     "maxScore": 5,
     "isNegative": false,
@@ -265,6 +265,13 @@
     }
    ],
    "isEnforcementReady": false,
+   "scoringContext": {
+    "scriptBase": true,
+    "scriptElementsBlocked": false,
+    "scriptAttributes": true,
+    "scriptHttp": false,
+    "scriptWildcard": false
+   },
    "stylePolicyAssessment": {
     "version": 1,
     "enforced": {
@@ -387,13 +394,13 @@
     "isPresent": false,
     "value": null,
     "isSecure": false,
-    "recommendation": "Wenn zusätzliche Trennung von Fenstern benötigt wird, COOP: same-origin erproben und Popup-Integrationen testen."
+    "recommendation": "Brauchen Sie getrennte Fenster? Testen Sie „Cross-Origin-Opener-Policy: same-origin“ vorab mit Login, Zahlung und Popup-Rückkehr. Bei Fehlern zurückwechseln. Prüfen Sie dann same-origin-allow-popups. Das isoliert die Seite nur teilweise."
    },
    "coep": {
     "isPresent": false,
     "value": null,
     "isSecure": false,
-    "recommendation": "Bei Bedarf an Cross-Origin-Isolation COEP: require-corp oder credentialless mit den eingebundenen Diensten testen."
+    "recommendation": "Brauchen Sie Browserisolierung? Testen Sie „Cross-Origin-Embedder-Policy: require-corp“ vorab. Fremde Dateien brauchen eine Freigabe (CORS oder CORP). Prüfen Sie Bilder und Skripte im Browser. Bei Fehlern zurückwechseln."
    },
    "corp": {
     "isPresent": false,

@@ -1,4 +1,19 @@
 import { WolfError } from './errors.mjs';
+import { speaker } from './setup-text.mjs';
+
+// Keep this module free of SDK and JSON imports. The executables check Node
+// before loading either, reading configuration or opening a transport.
+export function supportsNode(version = process.versions.node) {
+  const parts = typeof version === 'string' && /^(24|26)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/u.exec(version);
+  if (!parts) return false;
+  const minor = Number(parts[2]), patch = Number(parts[3]);
+  if (!Number.isSafeInteger(minor) || !Number.isSafeInteger(patch)) return false;
+  return parts[1] === '24' ? minor >= 24 : minor > 15 || (minor === 15 && patch >= 1);
+}
+
+export function nodeMessage() {
+  return speaker()('node', { version: process.versions.node });
+}
 
 export function configuration(env = process.env) {
   let origin;

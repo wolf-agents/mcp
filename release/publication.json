@@ -2,7 +2,7 @@
   "schema": "wolf-agents-mcp-publication-1",
   "package": {
     "name": "@wolf-agents/mcp",
-    "version": "1.0.4",
+    "version": "1.1.0",
     "registry": "https://registry.npmjs.org/",
     "files": [
       "CHANGELOG.md",
@@ -16,14 +16,22 @@
       "examples/CI.md",
       "examples/sdk-probe.mjs",
       "package.json",
+      "skills/wolf-agents/SKILL.de.md",
       "skills/wolf-agents/SKILL.md",
       "src/ci.mjs",
       "src/client.mjs",
+      "src/clipboard.mjs",
       "src/config.mjs",
       "src/errors.mjs",
       "src/files.mjs",
+      "src/finding-texts.json",
       "src/presentation.mjs",
       "src/server.mjs",
+      "src/setup-files.mjs",
+      "src/setup-format.mjs",
+      "src/setup-program.mjs",
+      "src/setup-text.mjs",
+      "src/setup.mjs",
       "src/summary.mjs",
       "src/target.mjs"
     ]

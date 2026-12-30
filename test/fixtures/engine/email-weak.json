@@ -1,0 +1,1589 @@
+{
+ "note": "Engine run: badly configured sending domain, every query answered.",
+ "chargeable": true,
+ "envelope": {
+  "id": "0a6f7c1e-4b1d-4f0a-9c55-3d2e1f0a0016",
+  "kind": "email",
+  "target": "weak.test",
+  "measuredAt": "2026-12-07T09:00:00.000Z",
+  "sourceExpiresAt": "2026-12-14T09:00:00.000Z",
+  "provenance": "fresh",
+  "digest": "bcf62734a2bb9ee0350cb915debcb5c4f3b933d18312238ff36c3c85665e31e3",
+  "gatewayDigest": "260533c7c0df55364c56ef4894ffc01b5c1f184730d82a2cf1135a67e8da2377",
+  "versions": {
+   "publicSource": "4b9dd5605c308ba496656625c133be78eab86a5f",
+   "model": "1.10",
+   "catalog": "1.12"
+  }
+ },
+ "result": {
+  "domain": "weak.test",
+  "catalogVersion": "1.12",
+  "interpretationVersion": "1.10",
+  "scoringVersion": "1.8",
+  "dnsMeasurementVersion": "1.0",
+  "scanTime": "2026-12-07T09:00:00.000Z",
+  "totalScore": 41,
+  "maxScore": 142,
+  "measuredMaxScore": 128,
+  "baseScore": 36,
+  "maxBaseScore": 90,
+  "bonusScore": 5,
+  "maxBonusScore": 50,
+  "grade": "D",
+  "gradeLabel": "Konfiguration mit vielen offenen Punkten",
+  "gradeColor": "#7f1d1d",
+  "assessment": "Die gemessene Konfiguration erreicht eine niedrige Stufe dieses Außenchecks. Es besteht Verbesserungsbedarf an den bestätigten Befunden; eine konkrete Kompromittierung wurde nicht geprüft oder nachgewiesen.",
+  "checks": [
+   {
+    "name": "MX",
+    "status": "warning",
+    "score": 0,
+    "maxScore": 0,
+    "headline": "MX-Einträge gefunden; PTR-Abweichung an untersuchter Adresse",
+    "description": "2 MX-Eintrag/Einträge beobachtet: 10 mx1.weak.test, 20 mx2.weak.test. Aus den gespeicherten Namensmustern ist kein Anbieter bestimmt. Ein eigener Domainname im MX beweist weder Eigenbetrieb noch fehlenden Schutz.\n\nDie MX-Einträge haben unterschiedliche Prioritäten; kleinere Werte werden bei der SMTP-Zielauswahl bevorzugt. Eine funktionierende Ausfallumschaltung wurde nicht getestet.\n\nPTR/FCrDNS für die ausgewählte IPv4-Adresse 198.51.100.25 des MX mx1.weak.test: PTR host-25.provider.test; die abgefragten A-Einträge enthalten 198.51.100.25 nicht. Untersucht wurde höchstens eine IPv4-Adresse des ersten MX (A-Antwort: 1 Adressen); weitere Adressen, IPv6 und andere MX sind damit nicht abgedeckt. Der eingehende MX ist kein Nachweis der ausgehenden Serverkonfiguration oder Reputation.\n\nMX-DNS-Einträge belegen weder aktive Schutzfunktionen noch SMTP-Erreichbarkeit oder erfolgreiche Zustellung. Eine separat gespeicherte SMTP-Messung gilt nur für ihren Host, Zeitpunkt und Verbindungsabschnitt.",
+    "details": {
+     "provider": "Self-Hosted",
+     "category": "Eigener Mailserver",
+     "isSEG": false,
+     "records": [
+      {
+       "priority": 10,
+       "host": "mx1.weak.test"
+      },
+      {
+       "priority": 20,
+       "host": "mx2.weak.test"
+      }
+     ],
+     "ptrCheck": {
+      "ip": "198.51.100.25",
+      "ptrHostname": "host-25.provider.test",
+      "matchesMx": false,
+      "fcrdnsValid": false,
+      "queryState": "complete",
+      "mxHost": "mx1.weak.test",
+      "availableIpv4Count": 1,
+      "forwardAddresses": [
+       "198.51.100.99"
+      ]
+     },
+     "mxObservation": {
+      "response": "definitive",
+      "records": [
+       {
+        "priority": 10,
+        "host": "mx1.weak.test"
+       },
+       {
+        "priority": 20,
+        "host": "mx2.weak.test"
+       }
+      ],
+      "ptrAttempted": true
+     },
+     "priorityAnalysis": {
+      "count": 2,
+      "allSamePriority": false
+     }
+    },
+    "rawRecord": "10 mx1.weak.test\n20 mx2.weak.test",
+    "recommendation": "Prüfen Sie PTR und A-Rückauflösung für die konkret untersuchte Adresse 198.51.100.25 mit dem zuständigen Betreiber. Ob diese Adresse auch für den Versand genutzt wird, muss gesondert geklärt werden.",
+    "evidence": {
+     "assessment": "deviation",
+     "reason": "mx_address_ptr_deviation",
+     "severity": "low"
+    }
+   },
+   {
+    "name": "SPF",
+    "status": "warning",
+    "score": 8,
+    "maxScore": 20,
+    "headline": "SPF mit ?all (Neutral) — keine Aussage, Konfiguration prüfen",
+    "description": "Ihr SPF-Record endet mit ?all (Neutral). Neutral trifft KEINE Autorisierungsaussage — RFC 7208 §8.4 schreibt vor, das Ergebnis für die Durchsetzung wie \"kein SPF-Record\" zu behandeln. Es bietet damit KEINE Anti-Spoofing-Durchsetzung. Anders als +all bedeutet ?all aber NICHT, dass jeder Server senden darf: Die im Record explizit gelisteten Mechanismen (include:, ip4:, mx …) erzeugen weiterhin ein Pass und helfen so beim DMARC-Alignment.\n\n⚠️ Hinweise: ptr-Mechanismus ist veraltet (RFC 7208) und sollte vermieden werden\n\nDNS-Prüfname: weak.test. Statische SPF-Policyanalyse am eingegebenen DNS-Namen einschließlich begrenzter include-/redirect-Verfolgung. Keine konkrete Nachricht oder Senderautorisierung für MAIL FROM, HELO/EHLO oder leeren SMTP-Rückpfad geprüft; die Eingabe belegt keine tatsächliche Absenderrolle.",
+    "recommendation": "Prüfen Sie Versand und Weiterleitungen. Erst wenn alle Sender erfasst sind, ersetzen Sie ?all durch -all oder ergänzen den Abschluss. Bei redirect nur das Ziel ändern. Jeden Dienst auf SPF-Pass testen. Bei Ausfällen zur alten Regel zurückkehren.",
+    "details": {
+     "effectivePolicyRecord": "v=spf1 a mx ptr include:_spf.weak.test include:mail.weak.test ?all",
+     "effectivePolicyDomain": "weak.test",
+     "evaluatedRecords": [
+      {
+       "domain": "weak.test",
+       "record": "v=spf1 a mx ptr include:_spf.weak.test include:mail.weak.test ?all"
+      },
+      {
+       "domain": "_spf.weak.test",
+       "record": "v=spf1 ip4:198.51.100.0/24 ~all"
+      },
+      {
+       "domain": "mail.weak.test",
+       "record": "v=spf1 ip4:203.0.113.0/24 ~all"
+      }
+     ],
+     "policyRecords": [
+      {
+       "domain": "weak.test",
+       "record": "v=spf1 a mx ptr include:_spf.weak.test include:mail.weak.test ?all"
+      }
+     ],
+     "lookupDetails": [
+      {
+       "mechanism": "a",
+       "domain": "weak.test"
+      },
+      {
+       "mechanism": "mx",
+       "domain": "weak.test"
+      },
+      {
+       "mechanism": "ptr",
+       "domain": "weak.test"
+      },
+      {
+       "mechanism": "include",
+       "domain": "_spf.weak.test",
+       "nestedLookups": 0
+      },
+      {
+       "mechanism": "include",
+       "domain": "mail.weak.test",
+       "nestedLookups": 0
+      }
+     ],
+     "staticAnalysisComplete": true,
+     "providers": [],
+     "totalLookups": 5,
+     "voidLookups": 0,
+     "lookupCount": 5,
+     "hasBroadCidr": false,
+     "warnings": [
+      "ptr-Mechanismus ist veraltet (RFC 7208) und sollte vermieden werden"
+     ],
+     "scope": {
+      "version": "1.0",
+      "analysis": "static-dns-policy",
+      "queryName": "weak.test",
+      "smtpContext": "not-provided",
+      "identitiesChecked": {
+       "mailFrom": false,
+       "helo": false,
+       "nullReversePath": false
+      },
+      "checkHostEvaluated": false
+     }
+    },
+    "rawRecord": "v=spf1 a mx ptr include:_spf.weak.test include:mail.weak.test ?all",
+    "_attackScenario": "SPF"
+   },
+   {
+    "name": "DKIM",
+    "evidence": {
+     "assessment": "hardening",
+     "reason": "rsa_below_recommendation"
+    },
+    "status": "info",
+    "score": 12,
+    "maxScore": 20,
+    "headline": "DKIM-Schlüssel unter empfohlener RSA-Schlüssellänge",
+    "description": "Gefundene öffentliche DNS-Schlüssel: selector1: RSA 1024 Bit.\n\nRSA mit 1024 bis unter 2048 Bit erfüllt das Mindestmaß von RFC 8301, unterschreitet aber dessen Empfehlung von mindestens 2048 Bit. Die Teilwertung ist Produktgewichtung für Härtung, kein Nachweis einer gebrochenen Signatur.\n\nTestflag t=y gefunden: selector1. RFC 6376 §3.6.1 fordert, fehlgeschlagene Testsignaturen nicht anders als unsignierte Nachrichten zu behandeln. Die Signaturprüfung selbst bleibt erforderlich.\n\nDieser DNS-Check prüft keine Nachrichtensignatur. Aktive Signierung, Integrität einer Nachricht und DMARC-Alignment bleiben ungeprüft; unbekannte weitere Selektoren sind nicht ausgeschlossen. Die Punkte bewerten ausschließlich die gefundenen Schlüssel.",
+    "recommendation": "Optionale Härtung gemäß RFC 8301: Planen Sie einen kontrollierten Wechsel auf mindestens 2048-Bit-RSA.",
+    "details": {
+     "selectors": [
+      "selector1"
+     ],
+     "keyAnalyses": [
+      {
+       "selector": "selector1",
+       "record": "v=DKIM1; k=rsa; t=y; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQIDAQAB",
+       "keyType": "rsa",
+       "keyBits": 1024,
+       "isWeak": true,
+       "recordFingerprint": "b79a5d170d0306916abbde484e891e9a",
+       "belowMinimum": false,
+       "recommendation": "1024-Bit-RSA erfüllt das Mindestmaß von RFC 8301, unterschreitet aber dessen Empfehlung von mindestens 2048 Bit. Rotation planen."
+      }
+     ],
+     "messageSignaturesVerified": false,
+     "testingMode": [
+      "selector1"
+     ],
+     "partialReason": "weak-key",
+     "selectorObservations": [
+      {
+       "selector": "google",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "selector1",
+       "source": "discovery",
+       "response": "noerror",
+       "keyFound": true,
+       "recordCount": 1
+      },
+      {
+       "selector": "selector2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "default",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "dkim",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mail",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "email",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "smtp",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "s1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "s2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "smtpapi",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "sg",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "sendgrid",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "k1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "k2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "k3",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mandrill",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mg",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "pic",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mailo",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "pdk1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "pdk2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "brevo",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "brevo1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "brevo2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "sendinblue",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "hs1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "hs2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "zoho",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "zmail",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "protonmail",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "protonmail2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "protonmail3",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "pm",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "postmark",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "kl",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "kl2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "ck",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "cka",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "dk",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "acdkim1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "acdkim2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mimecast",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "cf",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "cloudflare",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "sf",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "sf1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "sf2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "cm",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "zendesk",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "zendesk1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "zendesk2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "freshdesk",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "intercom",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "fm1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "fm2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "fm3",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "litesrv",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "ml",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mailjet",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "aweber_key_a",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "aweber_key_b",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "aweber_key_c",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "scph",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "sign",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mta",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "krs",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "ms",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "api",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "e2ma-k1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "e2ma-k2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "e2ma-k3",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "key1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "key2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "s1-ionos",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "s2-ionos",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "s42582890",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "strato-dkim-0002",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "strato-dkim-0003",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mbo0001",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mbo0002",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mbo0003",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mbo0004",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "sable",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "everlytickey1",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "everlytickey2",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "eversrv",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "key",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "primary",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "selector",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "mxvault",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "s1024",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "s2048",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "postfix",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      },
+      {
+       "selector": "exim",
+       "source": "discovery",
+       "response": "nxdomain",
+       "keyFound": false,
+       "recordCount": 0
+      }
+     ],
+     "selectorsQueried": 95,
+     "customSelectorsProvided": [],
+     "customSelectorsMissed": []
+    },
+    "rawRecord": "selector1: v=DKIM1; k=rsa; t=y; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQIDAQAB"
+   },
+   {
+    "name": "DMARC",
+    "status": "warning",
+    "evidence": {
+     "assessment": "deviation",
+     "reason": "policy_none",
+     "severity": "medium"
+    },
+    "score": 15,
+    "maxScore": 35,
+    "headline": "DMARC-Policy none",
+    "description": "Die ausgewählte Policy none fordert keine Quarantäne oder Ablehnung aufgrund eines DMARC-Fehlschlags. Das ist eine gültige Beobachtungspolicy, kein Nachweis eines gescheiterten DMARC-Verfahrens.\n\nPolicyquelle: _dmarc.weak.test; eigener Record. Veröffentlicht: p=none, sp=nicht angegeben, np=nicht angegeben.\n\nFehlendes sp ist kein Mangel: Im einschlägigen geerbten Namensraum wird p=none verwendet, soweit np nicht anwendbar ist.\n\nOhne np gilt für nicht existierende Subdomains sp, ersatzweise p.\n\nEigene gültige Subdomain-Records haben Vorrang; deren Bestand wurde nicht vollständig erhoben.\n\nHistorisches pct=50: RFC 9989 berücksichtigt dieses Tag nicht mehr. Es verändert die aktuelle Wertung nicht. Verhalten älterer Empfänger und Durchsetzungsquoten wurden nicht gemessen.\n\nAlignment-Einstellungen: SPF r, DKIM r; beide Modi r und s sind standardkonform.\n\nAggregate-Reportziele veröffentlicht: jane.doe@reports.other.test. Das belegt weder Reporterzeugung noch Zustellung oder Auswertung.\n\nProduktgewichtung für die DNS-Konfiguration: quarantine ist standardkonform; zusätzliche Punkte für reject sind eine strengere Produktgewichtung. Ein Punkteabstand allein begründet keine Fehlerbehebung.\n\nGeprüft wurde die DNS-Policy. Nachrichtensignaturen, SPF-/DKIM-Erfolge, Alignment, Annahme, Ablehnung und tatsächliche Empfängerbehandlung wurden nicht geprüft. Empfänger entscheiden nach ihren eigenen Regeln.",
+    "recommendation": "Prüfen Sie legitime Versandwege und verfügbare Berichte. Planen Sie bei gewünschter Quarantäne-/Ablehnungspräferenz einen kontrollierten Wechsel; eine feste Sofortfrist folgt aus none allein nicht.",
+    "details": {
+     "recordSourceDomain": "weak.test",
+     "record": "v=DMARC1; p=none; pct=50; rua=mailto:jane.doe@reports.other.test",
+     "localRecordState": "valid",
+     "localRecords": [
+      "v=DMARC1; p=none; pct=50; rua=mailto:jane.doe@reports.other.test"
+     ],
+     "queries": [
+      {
+       "domain": "weak.test",
+       "records": [
+        "v=DMARC1; p=none; pct=50; rua=mailto:jane.doe@reports.other.test"
+       ]
+      }
+     ],
+     "domainExistence": "exists",
+     "subdomainScope": "unknown",
+     "existenceEvidence": "local_txt",
+     "isInherited": false,
+     "inheritedFrom": null,
+     "messageAuthenticationVerified": false,
+     "policy": "none",
+     "publishedP": "none",
+     "hasPolicyTag": true,
+     "invalidPolicy": false,
+     "versionValid": true,
+     "hasMalformedSyntax": false,
+     "ambiguousTags": [],
+     "ignoredTags": [],
+     "subdomainPolicy": null,
+     "nonexistentPolicy": null,
+     "testMode": false,
+     "ruaAddresses": [
+      "jane.doe@reports.other.test"
+     ],
+     "ruaAddress": "jane.doe@reports.other.test",
+     "rufAddresses": [],
+     "rufAddress": null,
+     "hasValidReportingUri": true,
+     "reportingUris": [
+      "mailto:jane.doe@reports.other.test"
+     ],
+     "spfAlignment": "r",
+     "dkimAlignment": "r",
+     "legacyPct": "50",
+     "percentage": 50,
+     "failureOptions": "0",
+     "reportInterval": 86400,
+     "publishedPolicy": "none",
+     "publishedSp": null,
+     "publishedNp": null,
+     "npPolicy": null,
+     "hasReporting": true,
+     "applicablePolicy": "none",
+     "selectedPolicy": "none",
+     "policySelectionUncertain": false,
+     "policyForExistingSubdomains": "none",
+     "policyForNonexistentSubdomains": "none"
+    },
+    "rawRecord": "v=DMARC1; p=none; pct=50; rua=mailto:jane.doe@reports.other.test"
+   },
+   {
+    "name": "MTA-STS",
+    "status": "warning",
+    "score": 0,
+    "maxScore": 10,
+    "headline": "Policyhost liefert keine MTA-STS-Datei mit HTTP 200",
+    "description": "Der HTTPS-Abruf antwortete mit HTTP 404; keine Policy wurde geladen. Weiterleitungen werden nicht verfolgt. Das ist ein Befund dieses Abrufs. Zuvor von Sendern gespeicherte Policies können bis zu ihrem Ablauf weiter gelten; der aktuelle Befund beweist keine weltweit fehlende Wirkung.\n\nDNS: _mta-sts.weak.test; 1 Record(s) mit Versionsmarker, erkanntes id=1. Kandidatenzahl und id-Marker sind keine vollständige DNS-Syntaxprüfung.\n\nHTTPS-Antwort: HTTP 404.\n\nPolicy-Modus nicht ausreichend dokumentiert.\n\nMX-Eingaben dieses Abgleichs: 10 mx1.weak.test, 20 mx2.weak.test.\n\nmax_age nicht ausreichend dokumentiert.\n\nDer Policyabruf über HTTPS ist keine STARTTLS- oder SMTP-Zertifikatsprüfung der MX. Tatsächliche Senderanwendung, Nachrichtenversand, Zustellung und Berichtsempfang wurden hier nicht geprüft; separate SMTP-Befunde gelten nur für ihren eigenen Host, Messzeitpunkt und Prüfumfang.",
+    "rawRecord": "v=STSv1; id=1",
+    "details": {
+     "mtaStsObservation": {
+      "dns": {
+       "queryName": "_mta-sts.weak.test",
+       "response": "definitive",
+       "records": [
+        "v=STSv1; id=1"
+       ]
+      },
+      "mxRecords": [
+       {
+        "priority": 10,
+        "host": "mx1.weak.test"
+       },
+       {
+        "priority": 20,
+        "host": "mx2.weak.test"
+       }
+      ],
+      "https": {
+       "outcome": "http_error",
+       "status": 404
+      }
+     }
+    },
+    "evidence": {
+     "assessment": "deviation",
+     "reason": "mta_sts_http_status",
+     "severity": "low"
+    },
+    "recommendation": "Prüfen Sie den veröffentlichten Policyendpunkt, seine HTTPS-Konfiguration und die Antwort ohne Weiterleitung.",
+    "_attackScenario": "MTA-STS"
+   },
+   {
+    "name": "TLS-RPT",
+    "maxScore": 5,
+    "details": {
+     "tlsRptObservation": {
+      "response": "definitive",
+      "records": [
+       "v=TLSRPTv1;"
+      ]
+     },
+     "ruaAddress": null,
+     "ruaAddresses": [],
+     "tlsRptTargets": {
+      "ruaFieldCount": 0,
+      "invalidAssignment": false,
+      "targets": [],
+      "usable": [],
+      "unsupported": [],
+      "unusable": []
+     }
+    },
+    "rawRecord": "v=TLSRPTv1;",
+    "status": "warning",
+    "score": 1,
+    "evidence": {
+     "assessment": "deviation",
+     "reason": "tls_reporting_rua_missing",
+     "severity": "low"
+    },
+    "headline": "TLS-RPT-Record ohne rua-Feld",
+    "description": "Ein Record mit v=TLSRPTv1 wurde gefunden, aber kein erforderliches rua-Feld. Die Prüfung umfasst TXT-Versionsmarker, Anzahl passender Records, rua-Felder und begrenzte URI-Merkmale (mailto-Adresse beziehungsweise HTTPS-Host ohne Zugangsdaten). Sie ist keine vollständige RFC-Validierung. Erzeugung durch sendende Systeme, Erreichbarkeit des Ziels, Übertragung, tatsächlicher Empfang, Auswertung und Alarmierung wurden nicht getestet.",
+    "recommendation": "Ergänzen Sie das erforderliche rua-Feld, etwa rua=mailto:tls-reports@weak.test. Prüfen Sie am vorgesehenen Reportingziel mit dessen Betreiber den tatsächlichen Empfang und die Auswertung von TLS-Berichten sowie die gewünschte Alarmierung. Auch sendende Systeme müssen Berichte erzeugen und übertragen; eine DNS-Veröffentlichung allein belegt diesen Betrieb nicht."
+   },
+   {
+    "name": "BIMI",
+    "status": "info",
+    "score": 0,
+    "maxScore": 0,
+    "headline": "BIMI ohne verwendbare Logo-URL",
+    "description": "Der Check liest die Logo-URL aus dem DNS-Record. Die Logo-Datei, Empfängeranzeige und Markenberechtigung werden nicht abgerufen oder validiert. Ein leeres l= kann BIMI bewusst deaktivieren. Eine Logoanzeige hängt außerdem von DMARC und den Regeln des Empfängers ab.",
+    "details": {},
+    "rawRecord": "v=BIMI1; l=http://weak.test/logo.svg; a=",
+    "_bimiRecord": "v=BIMI1; l=http://weak.test/logo.svg; a="
+   },
+   {
+    "name": "VMC",
+    "status": "info",
+    "score": 0,
+    "maxScore": 0,
+    "headline": "Kein Zertifikatsverweis für BIMI gefunden",
+    "description": "Im BIMI-Record wurde keine verwendbare HTTPS-Adresse für ein Markenzertifikat gefunden. Das ist ein optionales Merkmal zur Markenanzeige und kein Nachweis einer E-Mail-Sicherheitslücke.",
+    "recommendation": "Prüfen Sie nur bei gewünschter BIMI-Anzeige die aktuellen Zertifikatsanforderungen Ihrer Ziel-Empfänger. Dieser Scanner validiert keine Markenzertifikate."
+   },
+   {
+    "name": "ARC",
+    "status": "info",
+    "score": 0,
+    "maxScore": 0,
+    "headline": "ARC per Domaincheck nicht verifizierbar",
+    "description": "Am untersuchten Namen arc._domainkey wurde kein verwendeter Namens-/Taghinweis auf ARC erkannt. Andere Selektoren und Nachrichtenwege wurden nicht untersucht; fehlendes ARC ist damit nicht nachgewiesen. ARC kann frühere Authentifizierungsergebnisse über Zwischenstationen weiterreichen. Dieser Domaincheck hat keine Nachricht, Kopfzeile, Signatur oder ARC-Kette geprüft. ARC ist in diesem Lauf ein ungewichteter Hinweis (0/0); sein Fehlen ist kein Mangel und mindert die Sicherheitsnote nicht. Standards-Stand 09.09.2026: RFC 8617 ist Experimental. Der aktive WG-Entwurf draft-ietf-dmarc-arc-to-historic-00 schlägt Historic vor; diese Einstufung ist noch nicht beschlossen. Auch DKIM2 ist ein Entwurf, ohne zugesagten Migrationstermin. Daraus folgt keine automatische Empfehlung, ARC abzuschalten.",
+    "details": {
+     "arcObservation": {
+      "dnsResponse": "definitive",
+      "selectorHint": false
+     }
+    },
+    "evidence": {
+     "assessment": "hardening",
+     "reason": "arc_not_verifiable"
+    },
+    "recommendation": "Ein separater Selektor namens arc ist nicht vorgeschrieben. ARC verwendet DNS-Schlüsselabfragen ähnlich DKIM; daraus folgt keine zwingende Wiederverwendung eines gewöhnlichen DKIM-Schlüssels. Bei Mailinglisten oder Weiterleitungen können Sie eine kontrolliert empfangene Nachricht gesondert untersuchen lassen: ARC-Seal, ARC-Message-Signature und ARC-Authentication-Results sind zunächst nur Kopfzeilen. Eine ARC-Validierung prüft unter anderem vollständige, konsistente ARC-Sets und kryptografische Signaturen; das Vertrauen in die Zwischenstationen ist anschließend eigenständig zu bewerten. Ein übernommenes cv=pass ist eine Angabe der Nachricht, kein vom Domaincheck berechnetes Prüfergebnis. Selbst eine validierte Kette garantiert weder ungefährliche Inhalte noch erfolgreiche Zustellung."
+   },
+   {
+    "name": "SEG-Provider",
+    "status": "info",
+    "score": 0,
+    "maxScore": 0,
+    "headline": "Kein bekanntes Anbieter-Muster in den MX-Namen",
+    "description": "Die beobachteten MX-Namen passen zu keinem Gateway-Anbietermuster dieser Erkennung. Zur Einordnung: Die Erkennung arbeitet mit bekannten MX-Mustern — nicht gelistete oder individuell gehostete Gateways erfasst sie nicht. Ein fehlender Anbieterhinweis ist kein Sicherheitsmangel und beeinflusst die Note nicht.",
+    "details": {
+     "mxHosts": [
+      "mx1.weak.test",
+      "mx2.weak.test"
+     ],
+     "gatewayProtectionVerified": false
+    }
+   },
+   {
+    "name": "SPF-DKIM-Abdeckung",
+    "status": "info",
+    "score": 0,
+    "maxScore": 0,
+    "headline": "Anbieter-DKIM-Zuordnung aus DNS-Hinweisen nicht nachweisbar",
+    "description": "SPF-Zielnamen und bekannte DKIM-Selektornamen werden heuristisch zugeordnet. Eigene Server, unbekannte Anbieter und individuelle oder dynamische Selektoren sind zulässig. Auch passende Namen beweisen weder die Zuordnung des Schlüssels zum Versanddienst noch tatsächliche DKIM-Signaturen oder DMARC-Alignment. Für diesen optionalen Hinweis gibt es keine Sicherheits- oder Bonuspunkte.",
+    "details": {
+     "providers": [],
+     "unknownIncludes": [
+      "_spf.weak.test",
+      "mail.weak.test"
+     ],
+     "matchedSelectorCount": 0,
+     "messageSignaturesVerified": false
+    }
+   },
+   {
+    "name": "DNSSEC",
+    "status": "warning",
+    "score": 0,
+    "maxScore": 8,
+    "headline": "DNSSEC-Authentizität nicht durchgängig bestätigt",
+    "description": "MX weak.test: RRset vorhanden; DNSSEC-Authentizität nicht bestätigt. RCODE: 0. Messzeit: 2026-12-07T09:00:00.000Z. Resolverkanal: loopback-udp. RRset-Namen: weak.test.\n\nTXT weak.test: RRset vorhanden; DNSSEC-Authentizität nicht bestätigt. RCODE: 0. Messzeit: 2026-12-07T09:00:00.000Z. Resolverkanal: loopback-udp. RRset-Namen: weak.test.\n\nEine definitive Antwort ohne AD belegt die fehlende DNSSEC-Bestätigung dieser Antwort. Das ist kein Beweis, dass alle beteiligten Records physisch unsigniert sind oder ein Angriff stattgefunden hat.\n\nDer aktuelle DNSSEC-Messweg prüft die Antworten auf MX und TXT am eingegebenen DNS-Namen. AD ist der Validierungsbeleg des über Loopback oder HTTPS angebundenen, als validierend vorausgesetzten Resolvers; der Scanner validiert die Signaturen nicht selbst. Eine authentisierte negative Antwort belegt das Fehlen der angefragten Daten, keinen Maildienst. Die Zonengrenze wird nicht gesondert ermittelt. Die Abfragezeit bezeichnet den Abruf; Antworten können aus dem Resolvercache stammen. Andere MX-Zonen, TLSA, SPF-include/redirect-Ziele und DKIM-Selektoren sind damit nicht automatisch bestätigt. DNSSEC verschlüsselt keine Nachricht und belegt weder Zustellung noch den Resolverbetrieb des Mailanbieters.",
+    "recommendation": "Prüfen Sie DNSSEC-Aktivierung und Vertrauenskette beim DNS-Provider für die genannten Antworten. Für DANE müssen außerdem MX- und TLSA-Pfade sicher auflösbar sein.",
+    "evidence": {
+     "assessment": "deviation",
+     "reason": "dnssec_insecure",
+     "severity": "medium"
+    },
+    "details": {
+     "measurementVersion": "mx-txt-1",
+     "validationStatus": "insecure",
+     "enabled": false,
+     "observations": [
+      {
+       "queryName": "weak.test",
+       "queryType": "MX",
+       "measuredAt": "2026-12-07T09:00:00.000Z",
+       "rcode": 0,
+       "authenticatedData": false,
+       "resolver": {
+        "requested": true,
+        "checkingDisabled": false,
+        "transport": "loopback-udp",
+        "trusted": true
+       },
+       "extendedErrors": [],
+       "answerKind": "positive",
+       "validationStatus": "insecure",
+       "records": [
+        {
+         "name": "weak.test",
+         "type": 15,
+         "data": "10 mx1.weak.test."
+        },
+        {
+         "name": "weak.test",
+         "type": 15,
+         "data": "20 mx2.weak.test."
+        }
+       ],
+       "aliases": [],
+       "reason": "authentication_not_confirmed"
+      },
+      {
+       "queryName": "weak.test",
+       "queryType": "TXT",
+       "measuredAt": "2026-12-07T09:00:00.000Z",
+       "rcode": 0,
+       "authenticatedData": false,
+       "resolver": {
+        "requested": true,
+        "checkingDisabled": false,
+        "transport": "loopback-udp",
+        "trusted": true
+       },
+       "extendedErrors": [],
+       "answerKind": "positive",
+       "validationStatus": "insecure",
+       "records": [
+        {
+         "name": "weak.test",
+         "type": 16,
+         "data": "\"v=spf1 a mx ptr include:_spf.weak.test include:mail.weak.test ?all\""
+        },
+        {
+         "name": "weak.test",
+         "type": 16,
+         "data": "\"google-site-verification=synthetic-site-token-000000000000000000\""
+        }
+       ],
+       "aliases": [],
+       "reason": "authentication_not_confirmed"
+      }
+     ],
+     "inconsistent": false,
+     "partial": false,
+     "mxValidationStatus": "insecure",
+     "zoneBoundaryMeasured": false,
+     "mailOperatorResolverMeasured": false
+    },
+    "rawRecord": "weak.test IN MX 10 mx1.weak.test.\nweak.test IN MX 20 mx2.weak.test.\nweak.test IN TXT \"v=spf1 a mx ptr include:_spf.weak.test include:mail.weak.test ?all\"\nweak.test IN TXT \"google-site-verification=synthetic-site-token-000000000000000000\"",
+    "_dnssecEnabled": false,
+    "_mxDnssecStatus": "insecure",
+    "_queryFailed": false
+   },
+   {
+    "name": "DANE",
+    "status": "info",
+    "score": 0,
+    "maxScore": 10,
+    "headline": "Sichere MX-Zuordnung für DANE nicht bestätigt",
+    "evidence": {
+     "assessment": "unknown",
+     "reason": "dnssec_prerequisite_missing"
+    },
+    "description": "Die MX-Antwort am eingegebenen DNS-Namen wurde nicht als DNSSEC-validiert bestätigt. Eine sichere Zuordnung des empfangenden MX zur beabsichtigten Domain ist damit nicht belegt. Das sagt weder, dass alle Zonen unsigniert sind, noch dass am MX keine TLSA-Records existieren. Gemessen wurde der einzige ausgewählte MX der niedrigsten numerischen Präferenz (mx1.weak.test). Backup-MX anderer Präferenzstufen (mx2.weak.test) wurden nicht gemessen.",
+    "recommendation": "Klären Sie zunächst den DNSSEC-Befund der MX-Antwort. Für SMTP-DANE sind anschließend sichere TLSA-Antworten und der tatsächliche Zertifikatsabgleich erforderlich.",
+    "_attackScenario": "DANE",
+    "details": {
+     "measurementVersion": "equal-priority-mx-1",
+     "primaryPriority": 10,
+     "measuredMxHosts": [
+      "mx1.weak.test"
+     ],
+     "unmeasuredEqualPriorityMxHosts": [],
+     "backupMxHosts": [
+      "mx2.weak.test"
+     ],
+     "selectionLimit": 3,
+     "scopeComplete": true,
+     "hostResults": [
+      {
+       "host": "mx1.weak.test",
+       "status": "info",
+       "score": 0,
+       "maxScore": 10,
+       "headline": "Sichere MX-Zuordnung für DANE nicht bestätigt",
+       "description": "Die MX-Antwort am eingegebenen DNS-Namen wurde nicht als DNSSEC-validiert bestätigt. Eine sichere Zuordnung des empfangenden MX zur beabsichtigten Domain ist damit nicht belegt. Das sagt weder, dass alle Zonen unsigniert sind, noch dass am MX keine TLSA-Records existieren.",
+       "evidence": {
+        "assessment": "unknown",
+        "reason": "dnssec_prerequisite_missing"
+       },
+       "queryFailed": false
+      }
+     ],
+     "transportValidated": false,
+     "certificateMatched": false,
+     "certificateComparison": "not_checked",
+     "mxHost": "mx1.weak.test",
+     "mxRrsetValidated": false,
+     "mxQueryName": "weak.test"
+    }
+   },
+   {
+    "name": "SMTP-TLS",
+    "status": "fail",
+    "score": 5,
+    "maxScore": 13,
+    "headline": "SMTP-Zertifikatsabweichung beobachtet",
+    "description": "Untersuchter MX/Host: mx1.weak.test. STARTTLS-Angebot: beobachtet. TLS-Handshake: erfolgreich.\n\nTLS-Version: TLSv1; Cipher: AES128-SHA. Zertifikatsvertrauenskette: nicht bestätigt; Hostnamenzuordnung: nicht bestätigt. Zertifikat zum Messzeitpunkt abgelaufen. Selbstsigniertes Zertifikat beobachtet.\n\nSMTP-Messzeit: 2026-12-07T09:00:00.000Z.\n\nZertifikatsrestlaufzeit zum Messzeitpunkt: -1 Tage.\n\nPrüfstandorte: primär: vollständige Antwort, Versuch ab 2026-12-07T09:00:00.000Z bis 2026-12-07T09:00:00.000Z, TLS-Version TLSv1, Zertifikatsabweichung beobachtet. Ein Fallback-Erfolg vervollständigt den Befund des anderen Standorts nicht.\n\nDer Befund gilt für diesen beobachteten Verbindungsabschnitt vom Prüfstandort aus. Weitere MX, Fallback-Standorte und Transportstrecken sind kein Vollnachweis. Keine Ende-zu-Ende-Verschlüsselung oder tatsächliche Zustellung wurde geprüft. Ein Verbindungs-, EHLO- oder Handshakefehler allein beweist keine fehlende Verschlüsselungsfähigkeit.\n\nDie Zertifikatsabweichung bleibt als eigener Befund bestehen, auch bei erfolgreicher TLS-Aushandlung. DANE kann andere Vertrauensregeln verwenden; ein TLSA-Zertifikatsabgleich wurde hier nicht nachgewiesen. Gemessen wurde der einzige ausgewählte MX der niedrigsten numerischen Präferenz (mx1.weak.test). Backup-MX anderer Präferenzstufen (mx2.weak.test) wurden nicht gemessen.",
+    "recommendation": "Prüfen Sie Zertifikatskette, Hostnamen und Gültigkeit am untersuchten MX; bei DANE zusätzlich den tatsächlichen TLSA-Abgleich.",
+    "details": {
+     "selectedProbe": "primary",
+     "probes": [
+      {
+       "source": "primary",
+       "startedAt": "2026-12-07T09:00:00.000Z",
+       "outcome": "complete",
+       "result": {
+        "success": true,
+        "mxHost": "mx1.weak.test",
+        "port": 25,
+        "banner": "220 mx1.fixture.test ESMTP",
+        "starttlsSupported": true,
+        "ehloCompleted": true,
+        "tlsVersion": "TLSv1",
+        "tlsCipher": "AES128-SHA",
+        "error": null,
+        "responseTime": 120,
+        "certificate": {
+         "authorized": false,
+         "hostnameValid": false,
+         "isNotYetValid": false,
+         "subject": "localhost",
+         "issuer": "localhost",
+         "validFrom": "2026-11-07T09:00:00.000Z",
+         "validTo": "2026-12-06T09:00:00.000Z",
+         "fingerprint": "AA:BB:CC",
+         "serialNumber": "01",
+         "selfSigned": true,
+         "daysUntilExpiry": -1,
+         "isExpired": true,
+         "expiringSoon": false
+        }
+       },
+       "completedAt": "2026-12-07T09:00:00.000Z"
+      }
+     ],
+     "measuredAt": "2026-12-07T09:00:00.000Z",
+     "fromCache": false,
+     "mxHost": "mx1.weak.test",
+     "banner": "220 mx1.fixture.test ESMTP",
+     "ehloCompleted": true,
+     "responseTime": 120,
+     "starttls": true,
+     "tlsVersion": "TLSv1",
+     "cipher": "AES128-SHA",
+     "certificate": {
+      "subject": "localhost",
+      "issuer": "localhost",
+      "daysUntilExpiry": -1,
+      "selfSigned": true,
+      "authorized": false,
+      "hostnameValid": false,
+      "isNotYetValid": false,
+      "isExpired": true,
+      "expiringSoon": false
+     },
+     "handshakeCompleted": true,
+     "measurementVersion": "equal-priority-mx-1",
+     "primaryPriority": 10,
+     "measuredMxHosts": [
+      "mx1.weak.test"
+     ],
+     "unmeasuredEqualPriorityMxHosts": [],
+     "backupMxHosts": [
+      "mx2.weak.test"
+     ],
+     "selectionLimit": 3,
+     "scopeComplete": true,
+     "hostResults": [
+      {
+       "host": "mx1.weak.test",
+       "status": "fail",
+       "score": 5,
+       "maxScore": 13,
+       "headline": "SMTP-Zertifikatsabweichung beobachtet",
+       "description": "Untersuchter MX/Host: mx1.weak.test. STARTTLS-Angebot: beobachtet. TLS-Handshake: erfolgreich.\n\nTLS-Version: TLSv1; Cipher: AES128-SHA. Zertifikatsvertrauenskette: nicht bestätigt; Hostnamenzuordnung: nicht bestätigt. Zertifikat zum Messzeitpunkt abgelaufen. Selbstsigniertes Zertifikat beobachtet.\n\nSMTP-Messzeit: 2026-12-07T09:00:00.000Z.\n\nZertifikatsrestlaufzeit zum Messzeitpunkt: -1 Tage.\n\nPrüfstandorte: primär: vollständige Antwort, Versuch ab 2026-12-07T09:00:00.000Z bis 2026-12-07T09:00:00.000Z, TLS-Version TLSv1, Zertifikatsabweichung beobachtet. Ein Fallback-Erfolg vervollständigt den Befund des anderen Standorts nicht.\n\nDer Befund gilt für diesen beobachteten Verbindungsabschnitt vom Prüfstandort aus. Weitere MX, Fallback-Standorte und Transportstrecken sind kein Vollnachweis. Keine Ende-zu-Ende-Verschlüsselung oder tatsächliche Zustellung wurde geprüft. Ein Verbindungs-, EHLO- oder Handshakefehler allein beweist keine fehlende Verschlüsselungsfähigkeit.\n\nDie Zertifikatsabweichung bleibt als eigener Befund bestehen, auch bei erfolgreicher TLS-Aushandlung. DANE kann andere Vertrauensregeln verwenden; ein TLSA-Zertifikatsabgleich wurde hier nicht nachgewiesen.",
+       "evidence": {
+        "assessment": "deviation",
+        "reason": "certificate_fault",
+        "severity": "medium"
+       },
+       "queryFailed": false,
+       "details": {
+        "selectedProbe": "primary",
+        "probes": [
+         {
+          "source": "primary",
+          "startedAt": "2026-12-07T09:00:00.000Z",
+          "outcome": "complete",
+          "result": {
+           "success": true,
+           "mxHost": "mx1.weak.test",
+           "port": 25,
+           "banner": "220 mx1.fixture.test ESMTP",
+           "starttlsSupported": true,
+           "ehloCompleted": true,
+           "tlsVersion": "TLSv1",
+           "tlsCipher": "AES128-SHA",
+           "error": null,
+           "responseTime": 120,
+           "certificate": {
+            "authorized": false,
+            "hostnameValid": false,
+            "isNotYetValid": false,
+            "subject": "localhost",
+            "issuer": "localhost",
+            "validFrom": "2026-11-07T09:00:00.000Z",
+            "validTo": "2026-12-06T09:00:00.000Z",
+            "fingerprint": "AA:BB:CC",
+            "serialNumber": "01",
+            "selfSigned": true,
+            "daysUntilExpiry": -1,
+            "isExpired": true,
+            "expiringSoon": false
+           }
+          },
+          "completedAt": "2026-12-07T09:00:00.000Z"
+         }
+        ],
+        "measuredAt": "2026-12-07T09:00:00.000Z",
+        "fromCache": false,
+        "mxHost": "mx1.weak.test",
+        "banner": "220 mx1.fixture.test ESMTP",
+        "ehloCompleted": true,
+        "responseTime": 120,
+        "starttls": true,
+        "tlsVersion": "TLSv1",
+        "cipher": "AES128-SHA",
+        "certificate": {
+         "subject": "localhost",
+         "issuer": "localhost",
+         "daysUntilExpiry": -1,
+         "selfSigned": true,
+         "authorized": false,
+         "hostnameValid": false,
+         "isNotYetValid": false,
+         "isExpired": true,
+         "expiringSoon": false
+        },
+        "handshakeCompleted": true
+       }
+      }
+     ],
+     "mxHosts": [
+      "mx1.weak.test",
+      "mx2.weak.test"
+     ]
+    },
+    "_smtpResult": {
+     "success": true,
+     "mxHost": "mx1.weak.test",
+     "port": 25,
+     "banner": "220 mx1.fixture.test ESMTP",
+     "starttlsSupported": true,
+     "ehloCompleted": true,
+     "tlsVersion": "TLSv1",
+     "tlsCipher": "AES128-SHA",
+     "error": null,
+     "responseTime": 120,
+     "certificate": {
+      "authorized": false,
+      "hostnameValid": false,
+      "isNotYetValid": false,
+      "subject": "localhost",
+      "issuer": "localhost",
+      "validFrom": "2026-11-07T09:00:00.000Z",
+      "validTo": "2026-12-06T09:00:00.000Z",
+      "fingerprint": "AA:BB:CC",
+      "serialNumber": "01",
+      "selfSigned": true,
+      "daysUntilExpiry": -1,
+      "isExpired": true,
+      "expiringSoon": false
+     }
+    },
+    "evidence": {
+     "assessment": "deviation",
+     "reason": "certificate_fault",
+     "severity": "medium"
+    }
+   },
+   {
+    "name": "PTR/FCrDNS",
+    "status": "fail",
+    "score": 0,
+    "maxScore": 4,
+    "headline": "FCrDNS fehlgeschlagen",
+    "description": "Der PTR-Record host-25.provider.test löst zu 198.51.100.99 auf, nicht zur erwarteten IP 198.51.100.25. Dies ist eine DNS-Fehlkonfiguration.",
+    "recommendation": "Klären Sie mit dem Betreiber, ob die geprüfte Empfangsadresse auch sendet. Dann kann die Zustellung leiden. Prüfen Sie mit ihm, dass die Adresse auf einen Namen (PTR) und dieser wieder auf die Adresse (A) verweist. Der Name darf vom Mailservernamen (MX) abweichen. Testen Sie den Versand. Stellen Sie bei Ausfällen die alten Einträge wieder her.",
+    "details": {
+     "ip": "198.51.100.25",
+     "mxHost": "mx1.weak.test",
+     "ptrHostname": "host-25.provider.test",
+     "fcrdnsValid": false,
+     "fcrdnsIp": "198.51.100.99"
+    },
+    "_attackScenario": "PTR"
+   },
+   {
+    "name": "CAA",
+    "status": "info",
+    "score": 0,
+    "maxScore": 2,
+    "headline": "Kein CAA-Record",
+    "evidence": {
+     "assessment": "unknown",
+     "reason": "caa_inheritance_unchecked"
+    },
+    "details": {
+     "localRecordFound": false,
+     "inheritedPolicyChecked": false
+    },
+    "description": "Am abgefragten Namen wurde kein CAA-Record gefunden. Eine geerbte CAA-Policy an übergeordneten Namen wurde nicht vollständig ermittelt; uneingeschränkte Ausstellung ist deshalb nicht bewiesen. CAA beschränkt gegebenenfalls die Zertifikatsausstellung, nicht den Nachrichtenversand.",
+    "recommendation": "Ermitteln Sie zuerst übergeordnete Regeln und alle nötigen Aussteller, auch für Wildcard-Zertifikate (mehrere Unterdomains). Eine Beschränkung ist freiwillig. Stimmen Sie die Freigaben (issue, issuewild) mit den Anbietern ab. Testen Sie jede Erneuerung. Bei Fehlern stellen Sie die bisherigen Regeln wieder her."
+   },
+   {
+    "name": "DKIM-Ed25519",
+    "status": "info",
+    "evidence": {
+     "assessment": "hardening",
+     "reason": "additional_key_algorithms"
+    },
+    "score": 0,
+    "maxScore": 5,
+    "headline": "Zusätzliche DKIM-Kryptographie nicht nachgewiesen",
+    "description": "Bewertet werden ausschließlich die gefundenen öffentlichen Schlüssel. Ein RSA-/Ed25519-Paar ermöglicht parallele Signaturen; tatsächliches Dual-Signing und Empfängerkompatibilität sind ohne Nachrichten nicht nachgewiesen. RSA-2048 entspricht der Empfehlung von RFC 8301. Mehr Bonuspunkte sind eine Produktgewichtung, keine Pflicht zur Umstellung.",
+    "details": {
+     "ed25519Selectors": [],
+     "dualSigning": false,
+     "algorithmPair": false,
+     "messageSignaturesVerified": false
+    }
+   },
+   {
+    "name": "DKIM-Redundanz",
+    "status": "info",
+    "evidence": {
+     "assessment": "hardening",
+     "reason": "observed_key_diversity"
+    },
+    "score": 0,
+    "maxScore": 3,
+    "headline": "0 unterschiedliche DKIM-Schlüssel gefunden",
+    "description": "Mehrere veröffentlichte Schlüssel können einen kontrollierten Wechsel vorbereiten. Identische Schlüssel unter verschiedenen Selektoren zählen nicht mehrfach. DNS belegt weder aktive Nutzung noch unabhängige Versanddienste oder unterbrechungsfreie Rotation. Auch mit einem aktuellen Selektor ist sichere Rotation durch rechtzeitiges Veröffentlichen eines neuen Schlüssels möglich.",
+    "recommendation": "Veröffentlichen Sie den neuen öffentlichen Schlüssel vor dem Signaturwechsel. Behalten Sie den alten Schlüssel für noch unterwegs befindliche Nachrichten und berücksichtigen Sie DNS-TTL sowie Laufzeiten. Prüfen Sie anschließend Signaturen tatsächlicher Nachrichten.",
+    "details": {
+     "selectorCount": 0,
+     "selectors": [],
+     "messageSignaturesVerified": false
+    }
+   },
+   {
+    "name": "SPF-Qualität",
+    "status": "warning",
+    "score": 0,
+    "maxScore": 2,
+    "headline": "SPF-Struktur verbesserungswürdig",
+    "description": "PTR-Mechanismus ist veraltet und sollte nicht verwendet werden (RFC 7208)",
+    "recommendation": "Klären Sie, welche Sender ptr brauchen. Richten Sie zuerst eine gleichwertige Freigabe ein. Entfernen Sie ptr erst, wenn alle Sender im Test ohne ptr SPF-Pass erhalten. Bei Fehlern zur alten Regel zurückkehren.",
+    "details": {
+     "hasInclude": true,
+     "hasDirectA": true,
+     "hasDirectMx": true,
+     "hasPtr": true,
+     "hasRedirect": false,
+     "issues": [
+      "PTR-Mechanismus ist veraltet und sollte nicht verwendet werden (RFC 7208)"
+     ]
+    }
+   },
+   {
+    "name": "SMTP-Zertifikat",
+    "status": "fail",
+    "score": 0,
+    "maxScore": 3,
+    "headline": "SMTP-Zertifikat ABGELAUFEN!",
+    "description": "Das SSL-Zertifikat Ihres Mailservers ist abgelaufen! Gemessen wurde der einzige ausgewählte MX der niedrigsten numerischen Präferenz (mx1.weak.test). Backup-MX anderer Präferenzstufen (mx2.weak.test) wurden nicht gemessen.",
+    "recommendation": "Prüfen Sie vor dem Wechsel die Zertifikatsbindung im DNS (DANE). Erneuern Sie das Zertifikat und prüfen Sie die automatische Verlängerung. Kontrollieren Sie danach die tatsächlich gezeigte Restlaufzeit auf jedem gleichrangigen Mailserver (MX). Messen Sie erneut. Bei Problemen nutzen Sie ein noch gültiges, passendes Zertifikat.",
+    "details": {
+     "validTo": "2026-12-06T09:00:00.000Z",
+     "issuer": "localhost",
+     "daysUntilExpiry": -1,
+     "measurementVersion": "equal-priority-mx-1",
+     "primaryPriority": 10,
+     "measuredMxHosts": [
+      "mx1.weak.test"
+     ],
+     "unmeasuredEqualPriorityMxHosts": [],
+     "backupMxHosts": [
+      "mx2.weak.test"
+     ],
+     "selectionLimit": 3,
+     "scopeComplete": true,
+     "hostResults": [
+      {
+       "host": "mx1.weak.test",
+       "status": "fail",
+       "score": 0,
+       "maxScore": 3,
+       "headline": "SMTP-Zertifikat ABGELAUFEN!",
+       "description": "Das SSL-Zertifikat Ihres Mailservers ist abgelaufen!",
+       "queryFailed": false,
+       "details": {
+        "validTo": "2026-12-06T09:00:00.000Z",
+        "issuer": "localhost",
+        "daysUntilExpiry": -1
+       }
+      }
+     ],
+     "mxHost": "mx1.weak.test"
+    }
+   },
+   {
+    "name": "DMARC-Report-Auth",
+    "status": "info",
+    "score": 0,
+    "maxScore": 0,
+    "_queryFailed": true,
+    "headline": "Report-Autorisierung nicht abschließend prüfbar",
+    "description": "Für reports.other.test wurde kein passender Autorisierungs-TXT gefunden. Ob eine externe Freigabe nach RFC 9990 §4 benötigt wird, hängt von der gemeinsamen Organizational Domain ab; deren Grenze wurde für diese Empfänger nicht vollständig erhoben. Eine fehlende erforderliche Freigabe ist deshalb nicht bewiesen.",
+    "recommendation": "Klären Sie mit dem Empfänger, ob eine externe Freigabe nötig und gewollt ist. Ändern Sie bis dahin nichts. Prüfen Sie danach den Texteintrag (TXT) beim Empfänger.",
+    "details": {
+     "ruaAddresses": [
+      "jane.doe@reports.other.test"
+     ],
+     "authorizedDomains": [],
+     "unauthorizedDomains": [
+      "reports.other.test"
+     ]
+    }
+   }
+  ],
+  "gradeCaps": [],
+  "mxProvider": "Self-Hosted",
+  "mxCategory": "Eigener Mailserver",
+  "mxIsSEG": false,
+  "dnsUnanswered": 0,
+  "scanReliability": "normal"
+ }
+}

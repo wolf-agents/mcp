@@ -3,8 +3,8 @@
 // Provenance of test/fixtures/engine/*.json: each file is one complete result
 // envelope, written by a generator in the platform's source repository. The
 // generator calls the platform's own Web, API and e-mail measurement engines and
-// its envelope builder, at the state in which the Web catalog is 1.11, the
-// e-mail catalog 1.10 and the API catalog 1.5. Only the network boundary is
+// its envelope builder, at the state in which the Web catalog is 1.15, the
+// e-mail catalog 1.12 and the API catalog 1.7. Only the network boundary is
 // synthetic: HTTP exchanges, DNS answers and the SMTP probe answer from small
 // tables (reserved `.test` names, documentation addresses). Analyzers, scoring,
 // reliability assessment and envelope are unmodified engine code. Nothing in a
@@ -20,7 +20,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { summarizeJob, qualityGate, supportedVersions } from '../src/summary.mjs';
+import { answerJob, summarizeJob, qualityGate, supportedVersions } from '../src/summary.mjs';
 import { runCi } from '../src/ci.mjs';
 import { WolfError } from '../src/errors.mjs';
 import { sha256 } from '../src/files.mjs';
@@ -57,7 +57,16 @@ test('every fixture is an intact envelope in a version this release reads', () =
     assert.equal(chargeable, result.scanReliability !== 'low', name);
     assert.equal(summary(name).measurement.integrity_verified, true, name);
   }
-  assert.equal(fixtures['web-complete'].envelope.versions.catalog, '1.11');
+  assert.equal(fixtures['web-complete'].envelope.versions.catalog, '1.15');
+  assert.equal(fixtures['api-hardened'].envelope.versions.catalog, '1.7');
+  assert.equal(fixtures['email-sending'].envelope.versions.catalog, '1.12');
+  for (const [name, catalog] of [['web-complete', '1.14'], ['web-complete', '1.13'], ['api-hardened', '1.6'], ['email-sending', '1.11']]) {
+    const saved = changed(name, value => ({ ...value, catalogVersion: catalog }), { catalog });
+    const reopened = summarizeJob(saved);
+    assert.equal(reopened.measurement.supported_schema, true);
+    assert.equal(reopened.assessment.score, summary(name).assessment.score);
+    assert.equal(reopened.assessment.grade, summary(name).assessment.grade);
+  }
 });
 
 test('the raw measurement belongs to the target and time in its envelope', () => {
@@ -134,7 +143,7 @@ test('E-mail: complete results pass although evidence is absent on several check
     assert.equal(value.measurement.complete_for_gate, true, name);
     assert.deepEqual(value.measurement.missing_measurements, [], name);
     assert.deepEqual(value.assessment, { source: 'platform_engine', score: result.totalScore, grade: result.grade,
-      max_score: result.maxScore, measured_max_score: result.measuredMaxScore, catalog: '1.10', model: '1.10',
+      max_score: result.maxScore, measured_max_score: result.measuredMaxScore, catalog: '1.12', model: '1.10',
       version_supported: true, comparable_only_with_same_kind_and_versions: true }, name);
     assert.equal(value.findings_total, result.checks.length, name);
     assert.deepEqual(value.findings[1], { id: 'SPF', status: result.checks[1].status, evidence_assessment: null, title: result.checks[1].headline }, name);
@@ -193,7 +202,7 @@ test('E-mail: an unmeasured base check or an unreliable scan never passes', () =
   blocked(summarizeJob(changed('email-sending', result => ({ ...result, totalScore: undefined }))));
 });
 
-test('Web catalog 1.11: grade, findings and gate follow the engine result', () => {
+test('Web catalog 1.15: grade, findings and gate follow the engine result', () => {
   const result = raw('web-complete'), value = summary('web-complete');
   assert.deepEqual({ status: result.ssl.legacyTLSProbeStatus, reason: result.ssl.legacyTLSProbeReason }, { status: 'not_supported', reason: 'protocol_rejected' });
   assert.equal(value.measurement.version_status, 'supported');
@@ -201,7 +210,7 @@ test('Web catalog 1.11: grade, findings and gate follow the engine result', () =
   assert.equal(value.measurement.complete_for_gate, true);
   assert.deepEqual(value.measurement.not_evaluated, []);
   assert.deepEqual({ score: value.assessment.score, grade: value.assessment.grade, catalog: value.assessment.catalog },
-    { score: result.score.totalScore, grade: result.grade.grade, catalog: '1.11' });
+    { score: result.score.totalScore, grade: result.grade.grade, catalog: '1.15' });
   assert.equal(value.findings_total, result.headers.length);
   assert.deepEqual(value.findings.map(item => item.id), result.headers.map(item => item.checkId));
   assert.ok(value.findings.every((item, index) => item.title === result.headers[index].title_de && item.status === result.headers[index].status));
@@ -227,7 +236,7 @@ test('Web: an http:// address without a usable answer is named and does not bloc
   assert.deepEqual(both.measurement.not_evaluated.map(item => item.address), ['http://fixture.test', 'http://www.fixture.test']);
 });
 
-test('Web catalog 1.11: unobserved probes never pass', () => {
+test('Web catalog 1.15: unobserved probes never pass', () => {
   const failed = summary('web-resolver-failure');
   assert.equal(raw('web-resolver-failure').scanReliability, 'normal');
   blocked(failed);
@@ -291,6 +300,36 @@ test('an unknown version is reported as unknown, relayed as the platform stated 
     assert.equal(value.assessment, null);
     assert.deepEqual(value.findings, []);
     blocked(value);
+  }
+});
+
+test('unsupported results explain how to reopen the same job without a new scan', async () => {
+  for (const name of ['web-complete', 'email-sending', 'api-hardened']) {
+    const future = changed(name, value => ({ ...value, catalogVersion: '1.99' }), { catalog: '1.99' });
+    const conflict = changed(name, value => value, { catalog: '1.99' });
+    for (const value of [future, conflict]) {
+      const ci = await runCi({ runId: 'version-warning', kind: value.kind, target: value.target, minimumScore: 0,
+        client: { startScan: async () => value, waitFor: async () => ({ outcome: 'finished', value }) } });
+      assert.equal(ci.exitCode, 1);
+      assert.equal(ci.gate.passed, false);
+      for (const locale of ['de', 'en']) {
+        const reply = answerJob(value, locale);
+        const message = reply.measurement.message?.[locale];
+        assert.match(message ?? '', /scan_status/u);
+        assert.match(message, locale === 'de' ? /keinen neuen Check/iu : /do not start a new check/iu);
+        assert.match(message, value === future ? /aktualisieren|update/iu : /Support/u);
+        assert.deepEqual(ci.gate.message, reply.measurement.message);
+        assert.equal(reply.measurement.complete_for_gate, false);
+        assert.ok(reply.findings.every(row => !row.next_step && row.deduction === undefined));
+        if (value === future) {
+          assert.equal(reply.assessment.version_supported, false);
+          assert.equal(reply.assessment.grade, summary(name).assessment.grade);
+          // Only relay the recorded findings. Never synthesize passed areas using an old rule.
+          assert.equal(reply.findings_total, summarizeJob(value).findings_total);
+        } else assert.equal(reply.assessment, null);
+      }
+    }
+    assert.equal(answerJob(job(name)).measurement.message, undefined);
   }
 });
 
@@ -368,5 +407,51 @@ test('CI does not pass a valid result for a different request or job', async () 
     assert.equal(answer.exitCode, 1);
     assert.equal(answer.error.code, 'response_contract_invalid');
     assert.equal(answer.job_id, initial.id);
+  }
+});
+
+test('a report decision also accompanies an unfamiliar catalogue, without certifying that catalogue', async () => {
+  for (const name of ['web-complete', 'email-sending', 'api-hardened']) {
+    const source = changed(name, value => ({ ...value, catalogVersion: '1.99' }), { catalog: '1.99' });
+    const grade = summary(name).assessment.grade;
+    const valid = { version: 1, digest: source.result.digest, grade, total: 6,
+      passed: 5, failed: 0, info: 0, not_applicable: 0, open: 1, open_checks: ['check-one'] };
+    for (const assessment of [null, { ...valid, grade: null }, { ...valid, digest: '' }, { ...valid, passed: 6 }, valid]) {
+      const current = { ...source, assessment }, snapshot = structuredClone(current);
+      const ci = await runCi({ runId: 'earlier', kind: current.kind, target: current.target, minimumScore: 0,
+        client: { startScan: async () => current, waitFor: async () => ({ outcome: 'finished', value: current }) } });
+      assert.equal(ci.exitCode, 1);
+      assert.equal(ci.gate.passed, false);
+      assert.equal(ci.gate.reason, 'unknown_version');
+      for (const locale of ['de', 'en']) {
+        const reply = answerJob(current, locale);
+        assert.equal(reply.measurement.supported_schema, false);
+        assert.equal(reply.measurement.complete_for_gate, false);
+        assert.match(reply.measurement.message[locale], /scan_status/u);
+        assert.match(reply.measurement.message[locale], /aktualisieren|update/iu);
+        assert.ok(reply.findings.every(row => !row.next_step && row.deduction === undefined));
+        const phrase = locale === 'de' ? '1 Prüfpunkt ist offen.' : '1 check remains open.';
+        if (assessment === valid) {
+          assert.equal(reply.assessment.grade, grade);
+          assert.equal(reply.assessment.version_supported, false);
+          assert.equal(reply.assessment.open, 1);
+          assert.equal(reply.assessment.open_notice, phrase);
+          assert.deepEqual(reply.findings.filter(row => row.id === 'check-one'), [{ id: 'check-one', status: 'not_measured' }]);
+          assert.deepEqual(reply.assessment.open_checks, ['check-one']);
+          assert.deepEqual(ci.summary.assessment.open_checks, ['check-one']);
+          assert.equal(ci.summary.assessment.grade, grade);
+          assert.equal(ci.summary.assessment.open_notice[locale], phrase);
+        } else {
+          assert.equal(reply.assessment === null, true);
+          assert.equal(ci.summary.assessment === null, true);
+          if (assessment?.grade === null) {
+            assert.deepEqual(reply.measurement.open_checks, ['check-one']);
+            assert.deepEqual(ci.summary.measurement.open_checks, ['check-one']);
+            assert.deepEqual(reply.findings.filter(row => row.id === 'check-one'), [{ id: 'check-one', status: 'not_measured' }]);
+          }
+        }
+      }
+      assert.equal(JSON.stringify(current) === JSON.stringify(snapshot), true);
+    }
   }
 });

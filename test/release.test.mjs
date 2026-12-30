@@ -89,7 +89,8 @@ test('sensitive content markers flag secrets, local paths and foreign addresses 
   const findings = sensitiveFindings([file('a.md', 'see /', 'Users/someone/project/file'), file('b.md', 'token npm', '_', 'A1'.repeat(18)),
     file('c.md', '-----BEGIN OPENSSH ', 'PRIVATE KEY-----'), file('d.md', 'mail someone', '@gmail.com'), file('.env', 'X=1'),
     file('e.md', 'security@wolf-agents.com info@wolf-agents.com user:pass@portal.example.test /var/', 'folders/x/T/'),
-    file('f.md', 'host 10.', '20.30.40 and C:', '\\Users\\someone'), file('g.md', 'see https:/', '/unlisted-host.net/x and https://docs.github.com/y http://127.0.0.1:9/')]);
+    file('f.md', 'host 10.', '20.30.40 and C:', '\\Users\\someone'), file('g.md', 'see https:/', '/unlisted-host.net/x and https://docs.github.com/y http://127.0.0.1:9/'),
+    file('h.md', 'an address with http://. Another one')]);
   assert.deepEqual(findings.map(item => `${item.path}:${item.rule}`), ['a.md:local_user_path', 'b.md:npm_token', 'c.md:private_key',
     'd.md:email_address', '.env:file_name', 'e.md:local_temp_path', 'f.md:local_user_path', 'f.md:private_network_address', 'g.md:url_host']);
 });
@@ -291,7 +292,11 @@ test('fresh-install acceptance passes the candidate and detects a server that po
   assert.equal(clean.package.private, JSON.parse(await fs.readFile(path.join(packageRoot, 'package.json'), 'utf8')).private === true);
   const root = await copyPackage(t), noisy = await temporary(t, 'wolf-mcp-pack-');
   const entryFile = path.join(root, 'bin/mcp.mjs');
-  await fs.writeFile(entryFile, (await fs.readFile(entryFile, 'utf8')).replace("import { serveStdio }", "process.stdout.write('not protocol\\n');\nimport { serveStdio }"));
+  const quiet = await fs.readFile(entryFile, 'utf8');
+  // Inject the same noise immediately after the shebang, independent of the import list.
+  const loud = quiet.replace(/^#![^\n]*\n/u, line => line + "process.stdout.write('not protocol\\n');\n");
+  assert.notEqual(loud, quiet);
+  await fs.writeFile(entryFile, loud);
   const polluted = await accept({ tarball: (await pack(root, noisy)).file });
   assert.equal(polluted.ok, false);
   // Every check that relies on a clean protocol channel fails; nothing else does.

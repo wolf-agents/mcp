@@ -1,5 +1,83 @@
 # Changelog
 
+## 1.1.0
+
+One command now connects your program, see "Quick setup" in the README.
+Existing connections keep working with a supported Node.js version. No tool
+was renamed or removed. The answer of
+`scan_start` and `scan_status` now holds every finding.
+
+- Reads Web 1.15, email 1.12 and API 1.7 and the supported earlier catalogues.
+  Update older clients before switching catalogues. Unknown versions never
+  pass CI. The reply explains how to reopen the same job without a new scan.
+
+- New: `cd ~ && npx -y @wolf-agents/mcp@latest setup --program claude-code --key-from-clipboard`
+  (Windows PowerShell:
+  `cd ~; npx.cmd -y @wolf-agents/mcp@latest setup --program claude-code --key-from-clipboard`)
+  connects Claude Code. Omit `--program claude-code` to choose from a list
+  that also includes Claude Desktop, ChatGPT / Codex, Google Antigravity,
+  VS Code and Cursor / Grok Build.
+  Claude Desktop on Windows has to be connected by hand. The command waits for the
+  API key in the clipboard, up to 10 minutes in your own terminal and up to 100
+  seconds when an assistant runs it. It names the file, checks the key with free
+  requests and changes only the entry `wolf-agents`. It tries to clear the clipboard
+  if it still holds that key. Clear any clipboard history separately. An
+  assistant can run it without a key in the chat. Projects of Claude Code with an
+  entry `wolf-agents` of their own keep it.
+- A connection that works stays until the new key is confirmed. Setup first
+  asks the platform whether the key may run checks. A key without
+  this permission needs your yes in your own terminal. A key that was in the clipboard
+  before setup started never replaces another one without asking. An entry
+  `wolf-agents` that starts something else is not changed.
+- `--program other` is for every other program. It puts the package on your
+  computer and shows the finished entry. It changes no settings, does not read the
+  clipboard and does not ask for the key.
+- In your own terminal, setup can ask for the key at a hidden prompt if you
+  omit `--key-from-clipboard` or the clipboard is unavailable. In a recognized assistant
+  terminal, setup never asks you to type a key. Run the command in your own
+  terminal if the assistant cannot use the clipboard. Setup takes only API keys that contain
+  `wolfagents_` after the number at the start, so that no key of another
+  application is taken for one.
+- `scan_start` and `scan_status` name the findings of every area. A Web check
+  used to list only its headers, now also certificate and TLS, single findings
+  on CSP and HSTS, cookies, redirects, embedded files (SRI), DNSSEC, CAA,
+  Cache-Control and security.txt. An e-mail check used to stop after 12 of 21
+  checks. The headers still come first, in their order.
+- A passed check in this answer is an ID and a status. All others carry the
+  measured `value`, points (`score` and `max_score`, or `deduction`) and
+  `next_step` where the platform states one. `not_measured` is a gap and never
+  counts as passed. `findings_total` and `summary_truncated` cover all areas;
+  only an unusually large result is shortened.
+- `next_step` replaces `recommendations`, which named three findings at most.
+- In 1.0.4, `scan_start` and `scan_status` returned titles in German.
+  In 1.1.0, both tools default to English (`en`). Set `locale: de` to keep
+  German titles. Next steps use the same language where available.
+- `scan_start` now says that `dkim_selectors` takes names only. The platform
+  refuses a whole header line with `invalid_dkim_selectors`.
+- Values from the checked target are shortened and lose control characters,
+  query strings, credentials and mailbox names. Cookies appear by name only.
+- `wolf-agents-ci` and `runCi` keep their summary, including `recommendations`.
+- Setup keeps a copy of this package in `~/.wolf-agents/mcp/1.1.0` and starts
+  that one, because the cache of `npx` can be emptied at any time. Run setup
+  once for each program to switch to a later version.
+- The API key is in plain text in the settings of your program. Setup lets only
+  your user account read the file. It refuses linked settings and, on Windows,
+  a file that anybody besides you, the system and administrators could read.
+- Setup names the setting that helps behind a company proxy or with company
+  certificates, and enters it for your program as well.
+- CI and MCP scan summaries omit URL credentials, queries and fragments,
+  even on redirects and errors. The check and its identity still use the full
+  accepted address, so an unfinished run can be resumed. If a program of yours
+  reads `target` from the output, expect it without the query. The Actions
+  example now reads the target from a secret as well.
+- Use a stable Node.js 24 from 24.24.0 or 26 from 26.15.1. Earlier Node.js 26
+  versions have a critical JSON vulnerability (CVE-2026-143945). Check
+  `node --version` before npm or npx. Setup, MCP and CI refuse an unsupported
+  runtime before reading customer data. Check the Node path in existing
+  entries when switching to this release.
+- The Agent Skill is shorter and describes how to close findings in your own
+  project: measure, propose, change after your yes, measure again.
+
 ## 1.0.4
 
 Use this version with the current platform. 1.0.3 reports the current catalogs

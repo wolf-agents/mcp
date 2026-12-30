@@ -8,15 +8,15 @@
   "measuredAt": "2026-12-07T09:00:00.000Z",
   "sourceExpiresAt": "2026-12-07T09:15:00.000Z",
   "provenance": "fresh",
-  "digest": "a3974e20ebd0200d4510b83bc3bd96275d4b0ab2694e66501bc39482d43aea0b",
+  "digest": "a523d251b347b96e046b3a31d48151cfc70018969414962d949c8ae43f50b290",
   "versions": {
    "publicSource": "4b9dd5605c308ba496656625c133be78eab86a5f",
    "model": "1.4",
-   "catalog": "1.5"
+   "catalog": "1.7"
   }
  },
  "result": {
-  "catalogVersion": "1.5",
+  "catalogVersion": "1.7",
   "url": "https://api.fixture.test/v1",
   "scanTime": "2026-12-07T09:00:00.000Z",
   "score": {
@@ -52,7 +52,8 @@
    "allowCredentials": false,
    "maxAge": null,
    "quality": "missing",
-   "findings": []
+   "findings": [],
+   "measurementIncomplete": true
   },
   "rateLimit": {
    "isConfigured": true,
@@ -114,7 +115,7 @@
   "appliedGradeCaps": [],
   "rawHeaders": {},
   "scanReliability": "low",
-  "scanReliabilityReason": "analyzers_unreachable",
+  "scanReliabilityReason": "analyzers_incomplete",
   "endpoint": {
    "statusCode": 200,
    "website": false

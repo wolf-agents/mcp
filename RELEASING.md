@@ -5,7 +5,7 @@ package. Run its commands from the package source root. Replace example paths,
 stage IDs and hash placeholders with the actual reviewed values before running
 commands.
 
-This procedure covers release 1.0.4 of the existing `@wolf-agents/mcp` package.
+This procedure covers release 1.1.0 of the existing `@wolf-agents/mcp` package.
 Check the actual registry versions and dist-tags before uploading. Never
 overwrite a published version. Candidate preparation does not authorize any
 registry change, including deprecation. Keep current approval and publication evidence
@@ -13,7 +13,9 @@ in the operator's release record, separately from immutable package contents.
 
 The release path is **local `npm stage publish`**, followed by download and
 verification of the staged tarball, explicit release approval and interactive
-2FA approval. Use **Node.js 24.22.0 with npm 11.19.1** for packing and staging.
+2FA approval. Use **Node.js 24.24.0 with npm 11.19.1** for packing and staging.
+Test the package on stable Node.js 24.24.0 and 26.15.1, the minimum versions
+in the two supported lines. Check the runtime before any npm command.
 The CI trusted-publishing template remains inactive; connecting it and obtaining
 CI provenance are separate future decisions.
 
@@ -40,19 +42,28 @@ node --version
 npm --version
 ```
 
-The expected outputs are `v24.22.0` and `11.19.1`. From the intended source
-commit, install locked development dependencies, run the package checks and
-pack exactly once into an empty output directory:
+The expected outputs for the local release are `v24.24.0` and `11.19.1`.
+[Node.js 24.24.0](https://nodejs.org/en/download/archive/v24.24.0) bundles
+npm 11.21.3. Supply the reviewed local npm separately. Record the actual
+versions in CI and locally, and compare the candidate bytes before staging.
+From the intended source commit, install locked development dependencies,
+run the package checks and pack exactly once into an empty output directory:
 
 ```sh
 npm ci --ignore-scripts
 npm run check
 npm test
 npm pack --ignore-scripts --pack-destination /absolute/path/empty-release-directory
-node scripts/release-check.mjs candidate --tarball /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.4.tgz
-node scripts/acceptance.mjs --tarball /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.4.tgz
-node scripts/registry-fixture.mjs --tarball /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.4.tgz
+node scripts/release-check.mjs candidate --tarball /absolute/path/empty-release-directory/wolf-agents-mcp-1.1.0.tgz
+node scripts/acceptance.mjs --tarball /absolute/path/empty-release-directory/wolf-agents-mcp-1.1.0.tgz
+node scripts/registry-fixture.mjs --tarball /absolute/path/empty-release-directory/wolf-agents-mcp-1.1.0.tgz
+node scripts/setup-acceptance.mjs --tarball /absolute/path/empty-release-directory/wolf-agents-mcp-1.1.0.tgz
 ```
+
+The last command runs the documented `npx` setup in a temporary home folder with
+stand-ins for the platform and the clipboard. Run it on macOS, Linux and Windows.
+On Windows it needs `--real-clipboard`, which overwrites the clipboard of that
+computer, so use a disposable machine there.
 
 Retain the source commit, successful check results and candidate inventory:
 
@@ -87,7 +98,7 @@ the existing setting **"Require two-factor authentication and disallow bypass 2f
 
 ```sh
 npm login
-npm stage publish /absolute/path/empty-release-directory/wolf-agents-mcp-1.0.4.tgz --access public --registry=https://registry.npmjs.org/ --tag=latest --ignore-scripts
+npm stage publish /absolute/path/empty-release-directory/wolf-agents-mcp-1.1.0.tgz --access public --registry=https://registry.npmjs.org/ --tag=latest --ignore-scripts
 npm stage list @wolf-agents/mcp
 ```
 
@@ -125,14 +136,14 @@ Use a new empty directory for the registry download and another for the customer
 installation:
 
 ```sh
-npm view @wolf-agents/mcp@1.0.4 dist.integrity --json
+npm view @wolf-agents/mcp@1.1.0 dist.integrity --json
 npm view @wolf-agents/mcp dist-tags --json
-npm pack @wolf-agents/mcp@1.0.4 --pack-destination /absolute/path/empty-registry-directory
-node scripts/release-check.mjs published --tarball /absolute/path/empty-registry-directory/wolf-agents-mcp-1.0.4.tgz \
+npm pack @wolf-agents/mcp@1.1.0 --pack-destination /absolute/path/empty-registry-directory
+node scripts/release-check.mjs published --tarball /absolute/path/empty-registry-directory/wolf-agents-mcp-1.1.0.tgz \
   --integrity 'REPLACE_WITH_REGISTRY_DIST_INTEGRITY' \
   --expect-tar-sha256 'REPLACE_WITH_APPROVED_TAR_SHA256'
-node scripts/acceptance.mjs --tarball /absolute/path/empty-registry-directory/wolf-agents-mcp-1.0.4.tgz --install-spec @wolf-agents/mcp@1.0.4
-npm install --prefix /absolute/path/empty-customer-directory --save-exact --ignore-scripts @wolf-agents/mcp@1.0.4
+node scripts/acceptance.mjs --tarball /absolute/path/empty-registry-directory/wolf-agents-mcp-1.1.0.tgz --install-spec @wolf-agents/mcp@1.1.0
+npm install --prefix /absolute/path/empty-customer-directory --save-exact --ignore-scripts @wolf-agents/mcp@1.1.0
 npm ls --all --json --prefix /absolute/path/empty-customer-directory
 npm audit signatures --prefix /absolute/path/empty-customer-directory
 ```
@@ -194,9 +205,9 @@ the approved `inventory.tar.sha256` content binding must still match.
 
 Published versions are immutable. A confirmed defective release can be replaced
 by a new version; deprecation or a `latest` tag change requires its own approved
-registry action. Leave 1.0.1 unchanged. For 1.0.2, issue any approved warning
-only after registry acceptance of the replacement. Versions through 1.0.2
-cannot pass the CI gate with the current platform results.
+registry action. All versions before 1.0.4 carry a warning to update, because
+they do not know the current check catalogs and cannot pass the CI gate. 1.0.4
+stays usable without a warning.
 Customers install exact versions and choose when to
 switch. Already accepted platform operations remain resumable with their
 original request keys.

@@ -8,18 +8,18 @@
   "measuredAt": "2026-12-07T09:00:00.000Z",
   "sourceExpiresAt": "2026-12-14T09:00:00.000Z",
   "provenance": "fresh",
-  "digest": "caed358fa81009a43c812c0a29a96f52b782f017081f1617eb8371c2574e8dd3",
-  "gatewayDigest": "c3c56d48937ad5a1717e76bad049886b7a7f2a4e6af769d97f0d0b5f2f2a1ecf",
+  "digest": "2d0c71e98b782de07dbdbac4f339a2d17bfd72b0cfb4d5e5db411be5ad33948d",
+  "gatewayDigest": "d7941e445eb965a62a4ee4e5fb84a2e22cbfd09b015a24afe7bbffa616f8cd27",
   "versions": {
    "publicSource": "4b9dd5605c308ba496656625c133be78eab86a5f",
    "model": "1.10",
-   "catalog": "1.10"
+   "catalog": "1.12"
   }
  },
  "result": {
   "domain": "parked.test",
-  "catalogVersion": "1.10",
-  "interpretationVersion": "1.9",
+  "catalogVersion": "1.12",
+  "interpretationVersion": "1.10",
   "dnsMeasurementVersion": "1.0",
   "scanTime": "2026-12-07T09:00:00.000Z",
   "totalScore": 30,
@@ -31,7 +31,7 @@
   "grade": "A+",
   "gradeLabel": "Vollständig gehärtet",
   "gradeColor": "#064e3b",
-  "assessment": "Vollständig gehärtet. Alle drei empfohlenen DNS-Einträge (SPF -all, DMARC reject, Null MX) sind korrekt konfiguriert. Damit ist die Domainkonfiguration gehärtet; Empfängerentscheidungen, missbrauchte Konten und ähnlich geschriebene Absenderdomains sind nicht abgedeckt.",
+  "assessment": "Vollständig gehärtet im geprüften Profil. SPF schließt alle Absender aus, DMARC bittet um Ablehnung und Null MX erklärt den Empfangsverzicht. DMARC kann von der übergeordneten Domain stammen. Die tatsächliche Nutzung und Zustellung sind damit nicht belegt.",
   "checks": [
    {
     "name": "SPF-Härtung",
@@ -50,7 +50,7 @@
     "score": 10,
     "maxScore": 10,
     "headline": "DMARC-Härtung aktiv (p=reject)",
-    "description": "DMARC-Policy weist empfangende Server an, gefälschte E-Mails abzuweisen.",
+    "description": "Die Domain bittet Empfänger, Nachrichten bei einem DMARC-Fehlschlag abzuweisen. Die Empfänger entscheiden über die Zustellung.",
     "details": {
      "record": "v=DMARC1; p=reject",
      "policy": "reject"

@@ -1,6 +1,6 @@
 {
   "name": "@wolf-agents/mcp",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "description": "Local stdio MCP adapter and bounded CI client for the Wolf-Agents REST API",
   "mcpName": "io.github.wolf-agents/mcp",
   "keywords": [
@@ -16,9 +16,10 @@
   },
   "homepage": "https://github.com/wolf-agents/mcp#readme",
   "engines": {
-    "node": ">=24.0.0 <25"
+    "node": ">=24.24.0 <25 || >=26.15.1 <27"
   },
   "bin": {
+    "mcp": "bin/mcp.mjs",
     "wolf-agents-mcp": "bin/mcp.mjs",
     "wolf-agents-ci": "bin/ci.mjs"
   },
@@ -40,7 +41,7 @@
   ],
   "scripts": {
     "test": "node --test --test-concurrency=1 test/*.test.mjs",
-    "check": "node --check bin/mcp.mjs && node --check bin/ci.mjs && node --check src/client.mjs && node --check src/config.mjs && node --check src/errors.mjs && node --check src/files.mjs && node --check src/presentation.mjs && node --check src/server.mjs && node --check src/summary.mjs && node --check src/target.mjs && node --check src/ci.mjs && node --check examples/sdk-probe.mjs && node --check scripts/tarball.mjs && node --check scripts/release-check.mjs && node --check scripts/acceptance.mjs && node --check scripts/registry-fixture.mjs",
+    "check": "node --check bin/mcp.mjs && node --check bin/ci.mjs && node --check src/client.mjs && node --check src/config.mjs && node --check src/errors.mjs && node --check src/files.mjs && node --check src/presentation.mjs && node --check src/server.mjs && node --check src/clipboard.mjs && node --check src/setup.mjs && node --check src/setup-files.mjs && node --check src/setup-format.mjs && node --check src/setup-program.mjs && node --check src/setup-text.mjs && node --check src/summary.mjs && node --check src/target.mjs && node --check src/ci.mjs && node --check examples/sdk-probe.mjs && node --check scripts/tarball.mjs && node --check scripts/release-check.mjs && node --check scripts/acceptance.mjs && node --check scripts/registry-fixture.mjs && node --check scripts/setup-acceptance.mjs",
     "pack:check": "npm pack --dry-run --ignore-scripts"
   },
   "publishConfig": {
